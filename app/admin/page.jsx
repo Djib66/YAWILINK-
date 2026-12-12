@@ -1,0 +1,172 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { supabase, lienWhatsApp, initiales } from '@/lib/supabase';
+
+const LIBELLES = { nouvelle: 'Nouvelle', en_cours: 'En cours', terminee: 'Terminée', annulee: 'Annulée' };
+
+export default function Admin() {
+  const router = useRouter();
+  const [ok, setOk] = useState(false);
+  const [onglet, setOnglet] = useState('valider');
+  const [dossiers, setDossiers] = useState([]);
+  const [demandes, setDemandes] = useState([]);
+  const [plaintes, setPlaintes] = useState([]);
+  const [ouvert, setOuvert] = useState(null); // dossier affiché en détail
+  const [identiteUrl, setIdentiteUrl] = useState('');
+
+  async function charger() {
+    const [d, dem, pl] = await Promise.all([
+      supabase.from('prestataires')
+        .select('id, nom, whatsapp, photo_url, piece_identite_path, created_at, metiers(nom), prestataire_communes(communes(nom)), photos_travaux(id, url)')
+        .eq('statut', 'en_attente').order('created_at'),
+      supabase.from('demandes')
+        .select('id, besoin, statut, created_at, prestataires(nom, metiers(nom))')
+        .order('created_at', { ascending: false }).limit(100),
+      supabase.from('plaintes')
+        .select('id, message, traitee, created_at, demandes(besoin, client_telephone, prestataires(id, nom, statut))')
+        .order('created_at', { ascending: false }),
+    ]);
+    setDossiers(d.data || []);
+    setDemandes(dem.data || []);
+    setPlaintes(pl.data || []);
+  }
+
+  useEffect(() => {
+    supabase.auth.getSession().then(async ({ data }) => {
+      const u = data.session?.user;
+      if (!u) { router.replace('/pro/connexion'); return; }
+      const { data: a } = await supabase.from('admins').select('user_id').eq('user_id', u.id).maybeSingle();
+      if (!a) { router.replace('/'); return; }
+      setOk(true);
+      charger();
+    });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function voir(d) {
+    setOuvert(d.id === ouvert ? null : d.id);
+    setIdentiteUrl('');
+    if (d.id !== ouvert && d.piece_identite_path) {
+      const { data } = await supabase.storage.from('identites').createSignedUrl(d.piece_identite_path, 600);
+      setIdentiteUrl(data?.signedUrl || '');
+    }
+  }
+
+  async function valider(d) {
+    const { error } = await supabase.from('prestataires').update({ statut: 'valide', valide_le: new Date().toISOString(), motif_refus: null }).eq('id', d.id);
+    if (error) { alert(error.message); return; }
+    setDossiers((ds) => ds.filter((x) => x.id !== d.id));
+    window.open(lienWhatsApp(d.whatsapp, `Bonjour ${d.nom}, votre profil Yawilink est validé ! Vous êtes maintenant visible par les clients.`), '_blank');
+  }
+
+  async function refuser(d) {
+    const motif = prompt('Motif du refus (envoyé au prestataire) :');
+    if (motif === null) return;
+    const { error } = await supabase.from('prestataires').update({ statut: 'refuse', motif_refus: motif }).eq('id', d.id);
+    if (error) { alert(error.message); return; }
+    setDossiers((ds) => ds.filter((x) => x.id !== d.id));
+    window.open(lienWhatsApp(d.whatsapp, `Bonjour ${d.nom}, votre dossier Yawilink n'a pas été validé. Motif : ${motif}`), '_blank');
+  }
+
+  async function suspendre(prestaId) {
+    if (!confirm('Suspendre ce prestataire ? Il ne sera plus visible.')) return;
+    await supabase.from('prestataires').update({ statut: 'suspendu' }).eq('id', prestaId);
+    charger();
+  }
+
+  async function traiter(pl) {
+    await supabase.from('plaintes').update({ traitee: true }).eq('id', pl.id);
+    setPlaintes((ps) => ps.map((x) => (x.id === pl.id ? { ...x, traitee: true } : x)));
+  }
+
+  if (!ok) return <p className="vide">Chargement…</p>;
+  const ouvertes = plaintes.filter((p) => !p.traitee).length;
+
+  return (
+    <>
+      <div className="entete">
+        <span className="logo">Yawilink <span>· Admin</span></span>
+        <button className="btn btn-blanc btn-petit" style={{ width: 'auto' }} onClick={async () => { await supabase.auth.signOut(); router.replace('/'); }}>Quitter</button>
+      </div>
+      <div className="onglets">
+        <button className={`onglet ${onglet === 'valider' ? 'on' : ''}`} onClick={() => setOnglet('valider')}>À valider · {dossiers.length}</button>
+        <button className={`onglet ${onglet === 'demandes' ? 'on' : ''}`} onClick={() => setOnglet('demandes')}>Demandes</button>
+        <button className={`onglet ${onglet === 'plaintes' ? 'on' : ''}`} onClick={() => setOnglet('plaintes')}>Plaintes{ouvertes ? ` · ${ouvertes}` : ''}</button>
+      </div>
+
+      {onglet === 'valider' && (
+        <>
+          <h1 style={{ fontSize: 22 }}>Dossiers à valider</h1>
+          {dossiers.length === 0 && <p className="vide">Aucun dossier en attente.</p>}
+          {dossiers.map((d) => (
+            <div key={d.id} className="carte">
+              <div className="ligne">
+                {d.photo_url ? <img src={d.photo_url} alt="" className="avatar" style={{ width: 52, height: 52 }} /> : <div className="avatar" style={{ width: 52, height: 52, fontSize: 16 }}>{initiales(d.nom)}</div>}
+                <div className="pile" style={{ gap: 3 }}>
+                  <b style={{ fontSize: 16 }}>{d.nom}</b>
+                  <span className="petit">{d.metiers?.nom} · {d.prestataire_communes.map((z) => z.communes?.nom).join(', ')}</span>
+                  <span className="petit">{d.whatsapp}</span>
+                </div>
+              </div>
+              <button className="btn btn-blanc btn-petit" onClick={() => voir(d)}>{ouvert === d.id ? 'Masquer le dossier' : `Voir le dossier (${d.photos_travaux.length} photos)`}</button>
+              {ouvert === d.id && (
+                <div className="pile">
+                  <div className="grille3">{d.photos_travaux.map((ph) => <a key={ph.id} href={ph.url} target="_blank" rel="noreferrer"><img src={ph.url} alt="Travail" className="photo" /></a>)}</div>
+                  {identiteUrl ? <a href={identiteUrl} target="_blank" rel="noreferrer">Ouvrir la pièce d'identité</a> : <span className="petit">Pièce d'identité indisponible</span>}
+                </div>
+              )}
+              <div className="grille2" style={{ gap: 8 }}>
+                <button className="btn btn-rouge btn-petit" onClick={() => refuser(d)}>Refuser</button>
+                <button className="btn btn-vert btn-petit" onClick={() => valider(d)}>Valider</button>
+              </div>
+            </div>
+          ))}
+          <p className="petit">Un prestataire validé apparaît aussitôt dans la liste client. Le bouton ouvre WhatsApp pour le prévenir.</p>
+        </>
+      )}
+
+      {onglet === 'demandes' && (
+        <>
+          <h1 style={{ fontSize: 22 }}>Toutes les demandes</h1>
+          {demandes.length === 0 && <p className="vide">Aucune demande.</p>}
+          {demandes.map((d) => (
+            <div key={d.id} className="carte" style={{ gap: 8 }}>
+              <div className="entete">
+                <span className={`etat etat-${d.statut}`}>{LIBELLES[d.statut]}</span>
+                <span className="petit" style={{ fontSize: 12 }}>{new Date(d.created_at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</span>
+              </div>
+              <b style={{ fontSize: 14 }}>{d.prestataires?.nom} · {d.prestataires?.metiers?.nom}</b>
+              <p style={{ fontSize: 14 }}>{d.besoin}</p>
+            </div>
+          ))}
+        </>
+      )}
+
+      {onglet === 'plaintes' && (
+        <>
+          <h1 style={{ fontSize: 22 }}>Plaintes</h1>
+          {plaintes.length === 0 && <p className="vide">Aucune plainte.</p>}
+          {plaintes.map((pl) => (
+            <div key={pl.id} className="carte" style={{ opacity: pl.traitee ? 0.6 : 1 }}>
+              <div className="entete">
+                <b style={{ fontSize: 15 }}>{pl.demandes?.prestataires?.nom}</b>
+                <span className="petit" style={{ fontSize: 12 }}>{new Date(pl.created_at).toLocaleDateString('fr-FR')}</span>
+              </div>
+              <p style={{ fontSize: 14 }}>{pl.message}</p>
+              <span className="petit">Demande : {pl.demandes?.besoin}</span>
+              <a href={lienWhatsApp(pl.demandes?.client_telephone, 'Bonjour, ici l\'équipe Yawilink au sujet de votre signalement.')} target="_blank" rel="noreferrer">Contacter le client</a>
+              {!pl.traitee && (
+                <div className="grille2" style={{ gap: 8 }}>
+                  {pl.demandes?.prestataires?.statut === 'valide'
+                    ? <button className="btn btn-rouge btn-petit" onClick={() => suspendre(pl.demandes.prestataires.id)}>Suspendre</button>
+                    : <span className="petit" style={{ alignSelf: 'center' }}>Prestataire {pl.demandes?.prestataires?.statut}</span>}
+                  <button className="btn btn-blanc btn-petit" onClick={() => traiter(pl)}>Marquer traitée</button>
+                </div>
+              )}
+            </div>
+          ))}
+        </>
+      )}
+    </>
+  );
+}
