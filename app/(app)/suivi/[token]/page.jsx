@@ -22,7 +22,7 @@ export default function Suivi() {
     return () => { actif = false; clearInterval(minuteur); };
   }, [token]);
 
-  const entete = <span className="logo">Yawilink</span>;
+  const entete = null;
   if (s === undefined) return <p className="vide">Chargement…</p>;
   if (s === null) return <>{entete}<p className="vide">Ce lien n'est pas valide.</p></>;
 

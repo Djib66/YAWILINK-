@@ -8,7 +8,9 @@ Stack : Next.js 15 + Supabase + carte OpenStreetMap (Leaflet).
 
 | Adresse | Pour qui | Rôle |
 |---|---|---|
-| `/` | Client | Choix du métier et de la commune |
+| `/` | Tous | Landing page (présentation, services, FAQ) |
+| `/rechercher` | Client | Choix du métier, position ou commune |
+| `/conditions`, `/confidentialite`, `/mentions-legales` | Tous | Pages légales (à compléter : champs surlignés en jaune) |
 | `/prestataires` | Client | Liste des prestataires vérifiés |
 | `/p/[id]` | Client | Profil, photos, avis, contact WhatsApp |
 | `/avis/[token]` | Client | Laisser un avis ou signaler un problème (lien unique) |
@@ -20,7 +22,7 @@ Stack : Next.js 15 + Supabase + carte OpenStreetMap (Leaflet).
 
 ## Mise en route
 
-1. Supabase › SQL Editor : exécuter dans l'ordre les fichiers de `supabase/migrations/` (`0001_init.sql`, puis `0002_geolocalisation.sql`). Chaque nouveau fichier ajouté plus tard s'exécute une seule fois.
+1. Supabase › SQL Editor : exécuter dans l'ordre les fichiers de `supabase/migrations/` (`0001_init.sql`, `0002_geolocalisation.sql`, puis `0003_profils_exemples.sql`). Chaque nouveau fichier ajouté plus tard s'exécute une seule fois.
 2. Créer son compte sur `/pro/connexion`, puis se donner les droits admin dans SQL Editor :
    ```sql
    insert into public.admins (user_id)
@@ -43,3 +45,11 @@ Option : dans Supabase › Authentication › Sign In / Providers › Email, dé
 1. Avant de coder : `git pull`.
 2. Une branche par changement, puis une Pull Request sur GitHub.
 3. L'autre relit et fusionne. Chacun refait `git pull` sur `main`.
+
+## Charte graphique
+
+Voir `docs/charte-graphique.md`. Couleurs et styles dans `app/globals.css`, logo dans `components/Logo.jsx`, icônes dans `components/Icones.jsx`.
+
+## Profils exemples
+
+`0003_profils_exemples.sql` ajoute 9 prestataires marqués « Exemple » pour que la plateforme ne paraisse pas vide. Ils n'ont ni note ni avis, et ne peuvent pas recevoir de demandes. Pour les supprimer : onglet Carte de l'admin, ou `delete from public.prestataires where demo;`.
