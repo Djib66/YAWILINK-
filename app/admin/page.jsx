@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase, lienWhatsApp, initiales } from '@/lib/supabase';
+import Carte, { Legende } from '@/components/Carte';
 
 const LIBELLES = { nouvelle: 'Nouvelle', en_cours: 'En cours', terminee: 'Terminée', annulee: 'Annulée' };
 
@@ -12,13 +13,14 @@ export default function Admin() {
   const [dossiers, setDossiers] = useState([]);
   const [demandes, setDemandes] = useState([]);
   const [plaintes, setPlaintes] = useState([]);
+  const [actifs, setActifs] = useState([]);
   const [ouvert, setOuvert] = useState(null); // dossier affiché en détail
   const [identiteUrl, setIdentiteUrl] = useState('');
 
   async function charger() {
-    const [d, dem, pl] = await Promise.all([
+    const [d, dem, pl, act] = await Promise.all([
       supabase.from('prestataires')
-        .select('id, nom, whatsapp, photo_url, piece_identite_path, created_at, metiers(nom), prestataire_communes(communes(nom)), photos_travaux(id, url)')
+        .select('id, nom, whatsapp, photo_url, piece_identite_path, created_at, latitude, longitude, adresse, metiers(nom), prestataire_communes(communes(nom)), photos_travaux(id, url)')
         .eq('statut', 'en_attente').order('created_at'),
       supabase.from('demandes')
         .select('id, besoin, statut, created_at, prestataires(nom, metiers(nom))')
@@ -26,10 +28,12 @@ export default function Admin() {
       supabase.from('plaintes')
         .select('id, message, traitee, created_at, demandes(besoin, client_telephone, prestataires(id, nom, statut))')
         .order('created_at', { ascending: false }),
+      supabase.from('prestataires').select('id, nom, latitude, longitude, metiers(nom)').eq('statut', 'valide'),
     ]);
     setDossiers(d.data || []);
     setDemandes(dem.data || []);
     setPlaintes(pl.data || []);
+    setActifs(act.data || []);
   }
 
   useEffect(() => {
@@ -92,6 +96,7 @@ export default function Admin() {
         <button className={`onglet ${onglet === 'valider' ? 'on' : ''}`} onClick={() => setOnglet('valider')}>À valider · {dossiers.length}</button>
         <button className={`onglet ${onglet === 'demandes' ? 'on' : ''}`} onClick={() => setOnglet('demandes')}>Demandes</button>
         <button className={`onglet ${onglet === 'plaintes' ? 'on' : ''}`} onClick={() => setOnglet('plaintes')}>Plaintes{ouvertes ? ` · ${ouvertes}` : ''}</button>
+        <button className={`onglet ${onglet === 'carte' ? 'on' : ''}`} onClick={() => setOnglet('carte')}>Carte</button>
       </div>
 
       {onglet === 'valider' && (
@@ -112,6 +117,9 @@ export default function Admin() {
               {ouvert === d.id && (
                 <div className="pile">
                   <div className="grille3">{d.photos_travaux.map((ph) => <a key={ph.id} href={ph.url} target="_blank" rel="noreferrer"><img src={ph.url} alt="Travail" className="photo" /></a>)}</div>
+                  {d.latitude != null
+                    ? <><Carte hauteur={200} points={[{ lat: d.latitude, lng: d.longitude, type: 'presta', titre: d.nom }]} />{d.adresse && <span className="petit">{d.adresse}</span>}</>
+                    : <span className="petit">Position de l'atelier non indiquée</span>}
                   {identiteUrl ? <a href={identiteUrl} target="_blank" rel="noreferrer">Ouvrir la pièce d'identité</a> : <span className="petit">Pièce d'identité indisponible</span>}
                 </div>
               )}
@@ -139,6 +147,15 @@ export default function Admin() {
               <p style={{ fontSize: 14 }}>{d.besoin}</p>
             </div>
           ))}
+        </>
+      )}
+
+      {onglet === 'carte' && (
+        <>
+          <h1 style={{ fontSize: 22 }}>Prestataires actifs · {actifs.length}</h1>
+          <Carte hauteur={460} points={actifs.map((a) => ({ lat: a.latitude, lng: a.longitude, type: 'presta', titre: `${a.nom} · ${a.metiers?.nom || ''}`, lien: `/p/${a.id}` }))} />
+          <Legende elements={[['presta', 'Prestataire validé']]} />
+          {actifs.some((a) => a.latitude == null) && <p className="petit">{actifs.filter((a) => a.latitude == null).length} prestataire(s) sans position ne sont pas sur la carte.</p>}
         </>
       )}
 

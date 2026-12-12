@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase, lienWhatsApp, initiales } from '@/lib/supabase';
+import { positionGardee, distanceKm, formaterDistance } from '@/lib/position';
+import Carte, { Legende } from '@/components/Carte';
 
 export default function Profil() {
   const { id } = useParams();
@@ -14,10 +16,12 @@ export default function Profil() {
   const [besoin, setBesoin] = useState('');
   const [erreur, setErreur] = useState('');
   const [envoi, setEnvoi] = useState(false);
+  const [moi, setMoi] = useState(null);
 
   useEffect(() => {
+    setMoi(positionGardee());
     supabase.from('prestataires')
-      .select('id, nom, whatsapp, photo_url, note_moyenne, nb_avis, nb_terminees, statut, metiers(nom), prestataire_communes(communes(nom))')
+      .select('id, nom, whatsapp, photo_url, note_moyenne, nb_avis, nb_terminees, statut, latitude, longitude, adresse, metiers(nom), prestataire_communes(communes(nom))')
       .eq('id', id).eq('statut', 'valide').maybeSingle()
       .then(({ data }) => (data ? setP(data) : setIntrouvable(true)));
     supabase.from('photos_travaux').select('id, url').eq('prestataire_id', id).order('created_at')
@@ -31,7 +35,7 @@ export default function Profil() {
     setErreur('');
     if (!tel.trim() || besoin.trim().length < 3) { setErreur('Indiquez votre numéro et votre besoin.'); return; }
     setEnvoi(true);
-    const { error } = await supabase.rpc('creer_demande', { p_prestataire_id: id, p_telephone: tel.trim(), p_besoin: besoin.trim() });
+    const { error } = await supabase.rpc('creer_demande', { p_prestataire_id: id, p_telephone: tel.trim(), p_besoin: besoin.trim(), p_lat: moi?.lat ?? null, p_lng: moi?.lng ?? null });
     setEnvoi(false);
     if (error) { setErreur(error.message); return; }
     window.location.href = lienWhatsApp(p.whatsapp, `Bonjour, je vous contacte via Yawilink.\n\n${besoin.trim()}`);
@@ -39,6 +43,8 @@ export default function Profil() {
 
   if (introuvable) return <p className="vide">Ce prestataire n'est pas disponible.</p>;
   if (!p) return <p className="vide">Chargement…</p>;
+  const aLieu = p.latitude != null && p.longitude != null;
+  const distance = aLieu && moi ? distanceKm(moi, { lat: p.latitude, lng: p.longitude }) : null;
 
   return (
     <>
@@ -49,6 +55,7 @@ export default function Profil() {
           <h1 style={{ fontSize: 22 }}>{p.nom}</h1>
           <span className="badge">✔ Prestataire vérifié</span>
           <span className="petit">{p.nb_avis ? `★ ${p.note_moyenne} · ${p.nb_avis} avis` : 'Pas encore d\'avis'}</span>
+          {distance != null && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--vert)' }}>{formaterDistance(distance)} de vous</span>}
         </div>
       </div>
       <div className="carte">
@@ -56,6 +63,15 @@ export default function Profil() {
         <div className="entete" style={{ fontSize: 14 }}><span className="petit" style={{ fontSize: 14 }}>Zones couvertes</span><b style={{ textAlign: 'right' }}>{p.prestataire_communes.map((z) => z.communes?.nom).join(', ')}</b></div>
         <div className="entete" style={{ fontSize: 14 }}><span className="petit" style={{ fontSize: 14 }}>Interventions</span><b>{p.nb_terminees} terminées</b></div>
       </div>
+      {aLieu && (
+        <div className="pile">
+          <h2>Où le trouver</h2>
+          {p.adresse && <p className="petit" style={{ fontSize: 14 }}>{p.adresse}</p>}
+          <Carte hauteur={220} points={[{ lat: p.latitude, lng: p.longitude, type: 'presta', titre: p.nom }, ...(moi ? [{ ...moi, type: 'moi', titre: 'Vous' }] : [])]} />
+          {moi && <Legende elements={[['presta', p.nom], ['moi', 'Vous']]} />}
+          <a href={`https://www.openstreetmap.org/directions?route=${moi ? `${moi.lat},${moi.lng}` : ''};${p.latitude},${p.longitude}`} target="_blank" rel="noreferrer" style={{ fontSize: 14, fontWeight: 600 }}>Itinéraire</a>
+        </div>
+      )}
       {photos.length > 0 && (
         <div className="pile">
           <h2>Photos des travaux</h2>
