@@ -1,0 +1,92 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import { supabase, lienWhatsApp, initiales } from '@/lib/supabase';
+
+export default function Profil() {
+  const { id } = useParams();
+  const router = useRouter();
+  const [p, setP] = useState(null);
+  const [introuvable, setIntrouvable] = useState(false);
+  const [photos, setPhotos] = useState([]);
+  const [avis, setAvis] = useState([]);
+  const [tel, setTel] = useState('');
+  const [besoin, setBesoin] = useState('');
+  const [erreur, setErreur] = useState('');
+  const [envoi, setEnvoi] = useState(false);
+
+  useEffect(() => {
+    supabase.from('prestataires')
+      .select('id, nom, whatsapp, photo_url, note_moyenne, nb_avis, nb_terminees, statut, metiers(nom), prestataire_communes(communes(nom))')
+      .eq('id', id).eq('statut', 'valide').maybeSingle()
+      .then(({ data }) => (data ? setP(data) : setIntrouvable(true)));
+    supabase.from('photos_travaux').select('id, url').eq('prestataire_id', id).order('created_at')
+      .then(({ data }) => setPhotos(data || []));
+    supabase.from('avis').select('id, note, commentaire, created_at').eq('prestataire_id', id)
+      .order('created_at', { ascending: false }).limit(20)
+      .then(({ data }) => setAvis(data || []));
+  }, [id]);
+
+  async function contacter() {
+    setErreur('');
+    if (!tel.trim() || besoin.trim().length < 3) { setErreur('Indiquez votre numéro et votre besoin.'); return; }
+    setEnvoi(true);
+    const { error } = await supabase.rpc('creer_demande', { p_prestataire_id: id, p_telephone: tel.trim(), p_besoin: besoin.trim() });
+    setEnvoi(false);
+    if (error) { setErreur(error.message); return; }
+    window.location.href = lienWhatsApp(p.whatsapp, `Bonjour, je vous contacte via Yawilink.\n\n${besoin.trim()}`);
+  }
+
+  if (introuvable) return <p className="vide">Ce prestataire n'est pas disponible.</p>;
+  if (!p) return <p className="vide">Chargement…</p>;
+
+  return (
+    <>
+      <button className="retour" aria-label="Retour" onClick={() => router.back()}>‹</button>
+      <div className="ligne" style={{ gap: 16 }}>
+        {p.photo_url ? <img src={p.photo_url} alt="" className="avatar" style={{ width: 84, height: 84 }} /> : <div className="avatar" style={{ width: 84, height: 84 }}>{initiales(p.nom)}</div>}
+        <div className="pile" style={{ gap: 6 }}>
+          <h1 style={{ fontSize: 22 }}>{p.nom}</h1>
+          <span className="badge">✔ Prestataire vérifié</span>
+          <span className="petit">{p.nb_avis ? `★ ${p.note_moyenne} · ${p.nb_avis} avis` : 'Pas encore d\'avis'}</span>
+        </div>
+      </div>
+      <div className="carte">
+        <div className="entete" style={{ fontSize: 14 }}><span className="petit" style={{ fontSize: 14 }}>Métier</span><b>{p.metiers?.nom}</b></div>
+        <div className="entete" style={{ fontSize: 14 }}><span className="petit" style={{ fontSize: 14 }}>Zones couvertes</span><b style={{ textAlign: 'right' }}>{p.prestataire_communes.map((z) => z.communes?.nom).join(', ')}</b></div>
+        <div className="entete" style={{ fontSize: 14 }}><span className="petit" style={{ fontSize: 14 }}>Interventions</span><b>{p.nb_terminees} terminées</b></div>
+      </div>
+      {photos.length > 0 && (
+        <div className="pile">
+          <h2>Photos des travaux</h2>
+          <div className="grille3">{photos.map((ph) => <img key={ph.id} src={ph.url} alt="Travail réalisé" className="photo" />)}</div>
+        </div>
+      )}
+      <div className="carte" style={{ gap: 14 }}>
+        <h2>Contacter ce prestataire</h2>
+        <div className="champ">
+          <label htmlFor="tel">Votre numéro WhatsApp</label>
+          <input id="tel" type="tel" inputMode="tel" placeholder="+224" value={tel} onChange={(e) => setTel(e.target.value)} />
+        </div>
+        <div className="champ">
+          <label htmlFor="besoin">Votre besoin</label>
+          <textarea id="besoin" rows={3} placeholder="Décrivez la panne ou le travail en quelques mots" value={besoin} onChange={(e) => setBesoin(e.target.value)} />
+        </div>
+        {erreur && <div className="erreur">{erreur}</div>}
+        <button className="btn btn-vert" disabled={envoi} onClick={contacter}>{envoi ? 'Envoi…' : 'Envoyer sur WhatsApp'}</button>
+        <a className="btn btn-blanc" href={`tel:${p.whatsapp}`}>Appeler</a>
+        <p className="petit" style={{ fontSize: 12 }}>Votre numéro sert uniquement à recevoir la réponse et le lien pour laisser un avis.</p>
+      </div>
+      <div className="pile">
+        <h2>Avis des clients</h2>
+        {avis.length === 0 && <p className="petit">Aucun avis pour le moment.</p>}
+        {avis.map((a) => (
+          <div key={a.id} className="carte" style={{ gap: 6, padding: 14 }}>
+            <b style={{ fontSize: 13 }}>{'★'.repeat(a.note)}{'☆'.repeat(5 - a.note)} <span className="petit" style={{ fontWeight: 400 }}>· {new Date(a.created_at).toLocaleDateString('fr-FR')}</span></b>
+            {a.commentaire && <p style={{ fontSize: 14 }}>{a.commentaire}</p>}
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
