@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 
@@ -32,7 +31,7 @@ export default function Connexion() {
 
   return (
     <>
-      <Link href="/" className="logo">Yawilink <span>· Espace pro</span></Link>
+      <span className="surtitre">Espace pro</span>
       <div className="pile" style={{ gap: 8 }}>
         <h1>{nouveau ? 'Recevez des clients près de chez vous' : 'Connexion'}</h1>
         <p className="sous">{nouveau ? 'Créez votre compte, puis remplissez votre dossier.' : 'Accédez à vos demandes.'}</p>

@@ -15,10 +15,10 @@ export default function Accueil() {
 
   return (
     <>
-      <div className="entete">
-        <span className="logo">Yawilink</span>
-        <a href={lienAppel()} className="pastille-appel" aria-label="Appeler Yawilink">📞 24h/24</a>
-      </div>
+      <a href={lienAppel()} className="bandeau-appel">
+        <span>📞 Besoin d'aide tout de suite ?</span>
+        <b>Appelez-nous 24h/24</b>
+      </a>
 
       <div className="pile" style={{ gap: 6 }}>
         <h1>De quoi avez-vous besoin ?</h1>

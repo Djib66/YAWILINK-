@@ -30,7 +30,7 @@ export default function Avis() {
     if (error) setErreur(error.message); else setMode('merci');
   }
 
-  const entete = <span className="logo">Yawilink</span>;
+  const entete = null;
   if (infos === undefined) return <p className="vide">Chargement…</p>;
   if (infos === null) return <>{entete}<p className="vide">Ce lien n'est pas valide.</p></>;
   if (mode === 'merci') return <>{entete}<h1>Merci !</h1><p className="sous">Votre retour a bien été envoyé.</p></>;

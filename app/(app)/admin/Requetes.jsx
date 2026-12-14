@@ -42,7 +42,7 @@ export default function Requetes({ onCompte }) {
 
   useEffect(() => {
     supabase.from('prestataires').select('id, nom, whatsapp, latitude, longitude, adresse, metiers(slug), prestataire_communes(communes(nom))')
-      .eq('statut', 'valide').order('nom').then(({ data }) => setPrestataires(data || []));
+      .eq('statut', 'valide').eq('demo', false).order('nom').then(({ data }) => setPrestataires(data || []));
 
     // Nouvelle requête : on recharge automatiquement (Supabase Realtime, s'il est activé sur la table)
     const canal = supabase.channel('requetes')

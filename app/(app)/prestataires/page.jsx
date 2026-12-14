@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { supabase, initiales } from '@/lib/supabase';
 import { formaterDistance } from '@/lib/position';
 import Carte, { Legende } from '@/components/Carte';
+import { Retour, Chevron, Bouclier } from '@/components/Icones';
 
 function Liste() {
   const params = useSearchParams();
@@ -48,7 +49,7 @@ function Liste() {
   return (
     <>
       <div className="ligne">
-        <Link href="/" className="retour" aria-label="Retour">‹</Link>
+        <Link href={`/rechercher?metier=${metier || ''}`} className="retour" aria-label="Retour"><Retour /></Link>
         <div className="pile" style={{ gap: 2 }}>
           <h1 style={{ fontSize: 20 }}>{titre.metier}</h1>
           <span className="petit">{titre.commune} · prestataires vérifiés</span>
@@ -74,13 +75,13 @@ function Liste() {
         <Link key={p.id} href={`/p/${p.id}${aPosition ? `?lat=${lat}&lng=${lng}` : ''}`} className="carte" style={{ flexDirection: 'row', alignItems: 'center', gap: 14, textDecoration: 'none', color: 'inherit', padding: 14 }}>
           {p.photo_url ? <img src={p.photo_url} alt="" className="avatar" /> : <div className="avatar">{initiales(p.nom)}</div>}
           <div className="pile" style={{ gap: 5, flex: 1, minWidth: 0 }}>
-            <span style={{ fontSize: 16, fontWeight: 600 }}>{p.nom} <span title="Vérifié" style={{ color: 'var(--vert)' }}>✔</span></span>
-            <span className="petit">{p.nb_avis ? `★ ${p.note_moyenne} · ${p.nb_avis} avis` : 'Nouveau · pas encore d\'avis'}</span>
+            <span style={{ fontSize: 16, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}>{p.nom} {p.demo ? <span className="badge badge-demo">Exemple</span> : <span title="Vérifié" style={{ color: 'var(--vert)', display: 'inline-flex' }}><Bouclier taille={16} /></span>}</span>
+            <span className="petit">{p.nb_avis ? <><span className="note">★ {p.note_moyenne}</span> · {p.nb_avis} avis</> : 'Nouveau · pas encore d\'avis'}</span>
             <span className="petit">{p.communes}</span>
           </div>
           {aPosition && p.distance_km != null
             ? <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--vert)', whiteSpace: 'nowrap' }}>{formaterDistance(p.distance_km)}</span>
-            : <span className="petit" aria-hidden="true">›</span>}
+            : <span className="petit" aria-hidden="true"><Chevron taille={18} /></span>}
         </Link>
       ))}
       <p className="petit" style={{ textAlign: 'center' }}>Seuls les prestataires validés par notre équipe apparaissent ici.</p>

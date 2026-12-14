@@ -8,8 +8,11 @@ Stack : Next.js 15 + Supabase + carte OpenStreetMap (Leaflet).
 
 | Adresse | Pour qui | Rôle |
 |---|---|---|
-| `/` | Client | Choix du métier (27 métiers par catégorie) |
+| `/` | Client | Accueil : les métiers (27, par catégorie) |
 | `/service/[métier]` | Client | Appeler Yawilink 24h/24 ou envoyer une demande écrite (photo + position) |
+| `/decouvrir` | Tous | Présentation de Yawilink (services, fonctionnement, FAQ) |
+| `/rechercher` | Client | Recherche d'un prestataire par métier, position ou commune |
+| `/conditions`, `/confidentialite`, `/mentions-legales` | Tous | Pages légales (à compléter : champs surlignés en jaune) |
 | `/prestataires` | Client | Liste des prestataires vérifiés |
 | `/p/[id]` | Client | Profil, photos, avis, contact WhatsApp |
 | `/avis/[token]` | Client | Laisser un avis ou signaler un problème (lien unique) |
@@ -21,7 +24,7 @@ Stack : Next.js 15 + Supabase + carte OpenStreetMap (Leaflet).
 
 ## Mise en route
 
-1. Supabase › SQL Editor : exécuter dans l'ordre les fichiers de `supabase/migrations/` (`0001_init.sql`, `0002_geolocalisation.sql`, puis `0003_parcours_client.sql`). Chaque nouveau fichier ajouté plus tard s'exécute une seule fois.
+1. Supabase › SQL Editor : exécuter dans l'ordre les fichiers de `supabase/migrations/` (`0001_init.sql`, `0002_geolocalisation.sql`, `0003_profils_exemples.sql`, puis `0004_parcours_client.sql`). Chaque nouveau fichier ajouté plus tard s'exécute une seule fois.
 2. Créer son compte sur `/pro/connexion`, puis se donner les droits admin dans SQL Editor :
    ```sql
    insert into public.admins (user_id)
@@ -46,6 +49,14 @@ Option : dans Supabase › Authentication › Sign In / Providers › Email, dé
 2. Une branche par changement, puis une Pull Request sur GitHub.
 3. L'autre relit et fusionne. Chacun refait `git pull` sur `main`.
 
+## Charte graphique
+
+Voir `docs/charte-graphique.md`. Couleurs et styles dans `app/globals.css`, logo dans `components/Logo.jsx`, icônes dans `components/Icones.jsx`.
+
+## Profils exemples
+
+`0003_profils_exemples.sql` ajoute 9 prestataires marqués « Exemple » pour que la plateforme ne paraisse pas vide. Ils n'ont ni note ni avis, et ne peuvent pas recevoir de demandes. Pour les supprimer : onglet Carte de l'admin, ou `delete from public.prestataires where demo;`.
+
 ## Parcours client v2 : métiers → appel direct ou demande écrite
 
 1. `/` : le client ne voit que les métiers (27, classés par catégorie, avec recherche).
@@ -54,5 +65,5 @@ Option : dans Supabase › Authentication › Sign In / Providers › Email, dé
    - **Écrire et envoyer une photo** : description, jusqu'à 3 photos (réduites avant l'envoi), position GPS automatique ou repère, numéro de rappel.
 3. Les demandes écrites arrivent dans `/admin`, onglet **Clients** : photos, lien carte, appel / WhatsApp du client, envoi au prestataire par WhatsApp, suivi du statut.
 
-Mise en route : exécuter `supabase/migrations/0003_parcours_client.sql` dans Supabase › SQL Editor, puis ajouter `NEXT_PUBLIC_TELEPHONE_YAWILINK` aux variables d'environnement.
+Mise en route : exécuter `supabase/migrations/0004_parcours_client.sql` dans Supabase › SQL Editor, puis ajouter `NEXT_PUBLIC_TELEPHONE_YAWILINK` aux variables d'environnement.
 Pour que l'onglet Clients se mette à jour tout seul : Supabase › Database › Replication › activer Realtime sur la table `requetes`.
