@@ -5,8 +5,9 @@ import { trouverMetier } from '@/lib/metiers';
 import { lienAppel } from '@/lib/config';
 import { distanceKm, formaterDistance } from '@/lib/position';
 import Carte, { Legende } from '@/components/Carte';
+import { ETAPES, gnf } from '@/lib/mission';
 
-const LIBELLES = { nouvelle: 'Nouvelle', en_traitement: 'En traitement', assignee: 'Prestataire envoyé', terminee: 'Terminée', annulee: 'Annulée' };
+const LIBELLES = { nouvelle: 'Nouvelle', en_traitement: 'En traitement', assignee: 'Chez le prestataire', terminee: 'Terminée', annulee: 'Annulée' };
 const FILTRES = [
   { id: 'a_traiter', nom: 'À traiter', statuts: ['nouvelle', 'en_traitement', 'assignee'] },
   { id: 'toutes', nom: 'Toutes', statuts: null },
@@ -66,7 +67,8 @@ export default function Requetes({ onCompte }) {
     window.open(lienWhatsApp(p.whatsapp,
       `Bonjour ${p.nom}, nouvelle mission Yawilink (${m?.nom || r.metier_slug}).\n` +
       `Problème : ${r.description}\nLieu : ${lieu}${r.latitude && r.repere ? ` (${r.repere})` : ''}\n` +
-      `Client : ${r.client_nom || ''} ${r.client_telephone}\nMerci de l'appeler tout de suite.`), '_blank');
+      `Client : ${r.client_nom || ''} ${r.client_telephone}\n` +
+      `Acceptez la mission et faites le diagnostic et le devis ici : ${window.location.origin}/pro/mission/${r.id}`), '_blank');
   }
 
   if (requetes === null) return <p className="vide">Chargement…</p>;
@@ -99,6 +101,17 @@ export default function Requetes({ onCompte }) {
               <span className="petit" style={{ fontSize: 12 }}>{new Date(r.created_at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</span>
             </div>
             <b style={{ fontSize: 16 }}>{m?.icone} {m?.nom || r.metier_slug}</b>
+            {r.prestataires && r.etape && (
+              <div className="info" style={{ padding: 10 }}>
+                <b>{r.prestataires.nom}</b> · {ETAPES[r.etape]?.nom}
+                {r.montant_total ? <> · {gnf(r.montant_total)}</> : null}
+                {r.facture_numero ? <> · facture {r.facture_numero}</> : null}
+                {['devis_envoye', 'devis_accepte', 'devis_refuse', 'facturee'].includes(r.etape) && (
+                  <> · <a href={`/mission/${r.client_token}`} target="_blank" rel="noreferrer">voir {r.etape === 'facturee' ? 'la facture' : 'le devis'}</a></>
+                )}
+              </div>
+            )}
+            {r.note_admin && <span className="petit" style={{ whiteSpace: 'pre-line' }}>📝 {r.note_admin}</span>}
             <p style={{ fontSize: 15 }}>{r.description}</p>
 
             {photos[r.id]?.length > 0 && (

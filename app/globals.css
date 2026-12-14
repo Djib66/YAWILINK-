@@ -228,3 +228,30 @@ input[type="search"] { -webkit-appearance: none; appearance: none; }
 .etat-assignee { background: #F1E8FB; color: #5B2A8A; }
 .bandeau-appel { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--vert); color: #fff; border-radius: 14px; padding: 12px 16px; font-size: 14px; text-decoration: none; }
 .bandeau-appel:hover { color: #fff; background: var(--vert-fonce); }
+
+/* ===== Missions prestataire : frise, devis, facture ===== */
+.frise { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.frise li { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: var(--gris); text-align: center; position: relative; }
+.frise li:not(:first-child)::before { content: ''; position: absolute; top: 15px; right: 50%; width: 100%; height: 2px; background: var(--bord); z-index: 0; }
+.frise li.fait::before, .frise li.actuel::before { background: var(--vert); }
+.frise-rond { position: relative; z-index: 1; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 2px solid var(--bord); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+.frise li.fait .frise-rond { background: var(--vert); border-color: var(--vert); color: #fff; }
+.frise li.actuel { color: var(--encre); font-weight: 600; }
+.frise li.actuel .frise-rond { border-color: var(--vert); color: var(--vert); }
+.ligne-devis { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--bord); border-radius: 12px; background: var(--fond); }
+.ligne-devis input { height: 44px; }
+.retirer-ligne { margin-left: auto; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--bord); background: #fff; cursor: pointer; font-size: 16px; }
+.total-devis { display: flex; justify-content: space-between; align-items: baseline; border-top: 2px solid var(--encre); padding-top: 10px; font-size: 16px; }
+.total-devis b { font-size: 22px; }
+.tableau-devis { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tableau-devis td { padding: 10px 0; border-bottom: 1px solid var(--bord); vertical-align: top; }
+.facture-entete .entete { font-size: 14px; }
+.carte-lien { text-decoration: none; color: var(--encre); }
+.carte-lien:hover { border-color: var(--vert); color: var(--encre); }
+.carte-alerte { border-color: #E0A100; box-shadow: 0 0 0 3px #FFF4DB; }
+.action-suivante { font-size: 14px; font-weight: 600; color: var(--vert); }
+@media print {
+  .barre, .pas-imprimer { display: none !important; }
+  body { background: #fff; }
+  .carte { border-color: #ccc; break-inside: avoid; }
+}

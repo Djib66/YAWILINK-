@@ -2,7 +2,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase, lienWhatsApp, masquerNumero } from '@/lib/supabase';
+import Link from 'next/link';
 import { demanderPosition, distanceKm, formaterDistance } from '@/lib/position';
+import { trouverMetier } from '@/lib/metiers';
+import { ETAPES, gnf } from '@/lib/mission';
 
 const LIBELLES = { nouvelle: 'Nouvelle', en_cours: 'En cours', terminee: 'Terminée', annulee: 'Annulée' };
 const STATUTS = {
@@ -15,6 +18,7 @@ export default function EspacePro() {
   const router = useRouter();
   const [p, setP] = useState(null);
   const [demandes, setDemandes] = useState([]);
+  const [missions, setMissions] = useState([]);
   const [suivi, setSuivi] = useState(null); // id de la demande suivie en direct
   const [message, setMessage] = useState('');
   const veille = useRef(null);
@@ -29,6 +33,11 @@ export default function EspacePro() {
       .select('id, client_telephone, besoin, statut, created_at, client_lat, client_lng, communes(nom), avis(note)')
       .eq('prestataire_id', presta.id).order('created_at', { ascending: false }).limit(100);
     setDemandes(data || []);
+    // Missions envoyées par l'équipe Yawilink (demandes clients des pages /service)
+    const { data: mis } = await supabase.from('requetes')
+      .select('id, metier_slug, description, etape, statut, montant_total, repere, created_at, latitude, longitude')
+      .eq('prestataire_id', presta.id).order('created_at', { ascending: false }).limit(50);
+    setMissions(mis || []);
   }
 
   useEffect(() => {
@@ -127,7 +136,29 @@ export default function EspacePro() {
       )}
       {message && <div className="info">{message}</div>}
       {suivi && <div className="info"><b>Suivi en direct actif.</b> Gardez cette page ouverte pendant le trajet : le client voit votre position.</div>}
-      <h1 style={{ fontSize: 24 }}>Mes demandes</h1>
+      <h1 style={{ fontSize: 24 }}>Mes missions Yawilink</h1>
+      {missions.length === 0 && <p className="petit">Aucune mission pour le moment. L'équipe Yawilink vous envoie ici les clients proches de vous.</p>}
+      {missions.map((x) => {
+        const met = trouverMetier(x.metier_slug);
+        const et = ETAPES[x.etape];
+        const aFaire = x.etape && x.etape !== 'facturee' && x.etape !== 'devis_envoye';
+        return (
+          <Link key={x.id} href={`/pro/mission/${x.id}`} className={`carte carte-lien ${x.etape === 'a_accepter' ? 'carte-alerte' : ''}`} style={{ gap: 8 }}>
+            <div className="entete">
+              <span className={`etat ${et?.classe || ''}`}>{et?.court || x.statut}</span>
+              <span className="petit" style={{ fontSize: 12 }}>{new Date(x.created_at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</span>
+            </div>
+            <b style={{ fontSize: 15 }}>{met?.icone} {x.description}</b>
+            <span className="petit">
+              {x.latitude != null && p.latitude != null ? `${formaterDistance(distanceKm({ lat: p.latitude, lng: p.longitude }, { lat: x.latitude, lng: x.longitude }))} de l'atelier` : (x.repere || '')}
+              {x.montant_total ? ` · ${gnf(x.montant_total)}` : ''}
+            </span>
+            {aFaire && <span className="action-suivante">{x.etape === 'a_accepter' ? 'Accepter ou refuser →' : 'Continuer →'}</span>}
+          </Link>
+        );
+      })}
+
+      <h2 style={{ fontSize: 18, marginTop: 8 }}>Demandes directes</h2>
       <div className="grille3">
         <div className="carte" style={{ gap: 4, padding: 12 }}><b style={{ fontSize: 20 }}>{nb('nouvelle')}</b><span className="petit" style={{ fontSize: 12 }}>Nouvelles</span></div>
         <div className="carte" style={{ gap: 4, padding: 12 }}><b style={{ fontSize: 20 }}>{nb('en_cours')}</b><span className="petit" style={{ fontSize: 12 }}>En cours</span></div>
