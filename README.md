@@ -29,3 +29,14 @@ Stack : Next.js 15 + Supabase.
 4. Local : `npm install` puis `npm run dev`.
 
 Option : dans Supabase › Authentication › Sign In / Providers › Email, désactiver « Confirm email » pour que les prestataires n'aient pas à confirmer leur e-mail.
+
+## Parcours client v2 (branche `parcours-client-v2`)
+
+1. `/` : le client ne voit que les métiers (27, classés par catégorie, avec recherche).
+2. `/service/[métier]` : deux options.
+   - **Appeler maintenant** (recommandé) : appelle le centre Yawilink 24h/24 (`NEXT_PUBLIC_TELEPHONE_YAWILINK`).
+   - **Écrire et envoyer une photo** : description, jusqu'à 3 photos (réduites avant l'envoi), position GPS automatique ou repère, numéro de rappel.
+3. Les demandes écrites arrivent dans `/admin`, onglet **Clients** : photos, lien carte, appel / WhatsApp du client, envoi au prestataire par WhatsApp, suivi du statut.
+
+Mise en route : exécuter `supabase/migrations/0002_parcours_client.sql` dans Supabase › SQL Editor, puis ajouter `NEXT_PUBLIC_TELEPHONE_YAWILINK` aux variables d'environnement.
+Pour que l'onglet Clients se mette à jour tout seul : Supabase › Database › Replication › activer Realtime sur la table `requetes`.

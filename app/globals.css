@@ -77,3 +77,37 @@ textarea { padding: 12px 14px; resize: vertical; }
 
 .fichier { display: flex; gap: 12px; align-items: center; border: 1.5px dashed #C9C6BC; border-radius: 14px; background: var(--fond); padding: 16px; cursor: pointer; }
 .fichier input { display: none; }
+
+/* ===== Parcours client v2 : accueil métiers + 2 options ===== */
+input[type="search"] { -webkit-appearance: none; appearance: none; }
+.pastille-appel { display: inline-flex; align-items: center; gap: 6px; background: var(--vert); color: #fff; font-weight: 600; font-size: 14px; border-radius: 20px; padding: 8px 14px; text-decoration: none; }
+.pastille-appel:hover { color: #fff; background: var(--vert-fonce); }
+.titre-categorie { font-size: 13px; font-weight: 600; color: var(--gris); text-transform: uppercase; letter-spacing: 0.4px; }
+.grille-metiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tuile-metier { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; min-height: 104px; padding: 12px 6px; background: #fff; border: 1px solid var(--bord); border-radius: 16px; color: var(--encre); text-decoration: none; font-size: 13px; font-weight: 600; line-height: 1.25; }
+.tuile-metier:hover, .tuile-metier:active { border-color: var(--vert); color: var(--encre); background: var(--vert-clair); }
+.tuile-icone { font-size: 32px; line-height: 1; }
+.icone-titre { font-size: 30px; line-height: 1; }
+
+.option { font: inherit; text-align: left; width: 100%; display: flex; flex-direction: column; gap: 6px; border-radius: 20px; padding: 20px; text-decoration: none; cursor: pointer; position: relative; }
+.option-appel { background: var(--vert); color: #fff; border: none; box-shadow: 0 6px 20px rgba(11, 110, 79, 0.25); }
+.option-appel:hover { background: var(--vert-fonce); color: #fff; }
+.option-ecrire { background: #fff; color: var(--encre); border: 1px solid var(--bord); }
+.option-ecrire:hover { border-color: var(--vert); }
+.option-badge { align-self: flex-start; background: rgba(255, 255, 255, 0.18); border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600; }
+.option-icone { font-size: 34px; line-height: 1; margin-top: 4px; }
+.option-titre { font-size: 20px; font-weight: 700; }
+.option-texte { font-size: 14px; line-height: 1.45; opacity: 0.9; }
+.option-ecrire .option-texte { color: var(--gris); opacity: 1; }
+.option-numero { margin-top: 6px; font-size: 22px; font-weight: 700; letter-spacing: 0.5px; }
+
+.ajout-photo { font: inherit; font-size: 12px; font-weight: 600; aspect-ratio: 1 / 1; border: 1.5px dashed #C9C6BC; border-radius: 12px; background: #fff; color: var(--gris); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+.vignette { position: relative; }
+.vignette-retirer { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+.position { display: flex; flex-direction: column; gap: 10px; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.45; }
+.position-attente { background: #F0EFEA; color: var(--gris); }
+.position-ok { background: var(--vert-clair); color: var(--vert-texte); font-weight: 600; }
+.position-refuse, .position-indispo { background: #FFF4DB; color: #8A4B0B; }
+.succes-rond { width: 72px; height: 72px; border-radius: 50%; background: var(--vert); color: #fff; font-size: 36px; display: flex; align-items: center; justify-content: center; }
+.etat-en_traitement { background: #E6EEF8; color: #1E4F8A; }
+.etat-assignee { background: #F1E8FB; color: #5B2A8A; }

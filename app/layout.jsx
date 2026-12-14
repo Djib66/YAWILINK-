@@ -1,8 +1,8 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'Yawilink — Trouvez un pro vérifié à Conakry',
-  description: 'Mécaniciens, électriciens, plombiers et frigoristes vérifiés près de chez vous. Contact direct sur WhatsApp, sans compte.',
+  title: 'Yawilink — Un pro vérifié près de vous, 24h/24',
+  description: 'Mécanicien, plombier, électricien, soudeur, coiffeur… Appelez Yawilink ou envoyez une photo : on vous envoie le professionnel vérifié le plus proche.',
   manifest: '/manifest.json',
 };
 

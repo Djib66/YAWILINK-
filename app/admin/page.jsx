@@ -2,13 +2,15 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase, lienWhatsApp, initiales } from '@/lib/supabase';
+import Requetes from './Requetes';
 
 const LIBELLES = { nouvelle: 'Nouvelle', en_cours: 'En cours', terminee: 'Terminée', annulee: 'Annulée' };
 
 export default function Admin() {
   const router = useRouter();
   const [ok, setOk] = useState(false);
-  const [onglet, setOnglet] = useState('valider');
+  const [onglet, setOnglet] = useState('requetes');
+  const [nouvelles, setNouvelles] = useState(0);
   const [dossiers, setDossiers] = useState([]);
   const [demandes, setDemandes] = useState([]);
   const [plaintes, setPlaintes] = useState([]);
@@ -89,9 +91,15 @@ export default function Admin() {
         <button className="btn btn-blanc btn-petit" style={{ width: 'auto' }} onClick={async () => { await supabase.auth.signOut(); router.replace('/'); }}>Quitter</button>
       </div>
       <div className="onglets">
+        <button className={`onglet ${onglet === 'requetes' ? 'on' : ''}`} onClick={() => setOnglet('requetes')}>Clients{nouvelles ? ` · ${nouvelles}` : ''}</button>
         <button className={`onglet ${onglet === 'valider' ? 'on' : ''}`} onClick={() => setOnglet('valider')}>À valider · {dossiers.length}</button>
-        <button className={`onglet ${onglet === 'demandes' ? 'on' : ''}`} onClick={() => setOnglet('demandes')}>Demandes</button>
+        <button className={`onglet ${onglet === 'demandes' ? 'on' : ''}`} onClick={() => setOnglet('demandes')}>Anciennes</button>
         <button className={`onglet ${onglet === 'plaintes' ? 'on' : ''}`} onClick={() => setOnglet('plaintes')}>Plaintes{ouvertes ? ` · ${ouvertes}` : ''}</button>
+      </div>
+
+      {/* Toujours monté pour garder le compteur et l'écoute en temps réel */}
+      <div style={{ display: onglet === 'requetes' ? 'contents' : 'none' }}>
+        <Requetes onCompte={setNouvelles} />
       </div>
 
       {onglet === 'valider' && (
