@@ -85,7 +85,7 @@ export default function EspacePro() {
       {missions.map((x) => {
         const met = trouverMetier(x.metier_slug);
         const et = ETAPES[x.etape];
-        const aFaire = x.etape && x.etape !== 'facturee' && x.etape !== 'devis_envoye';
+        const aFaire = x.etape && !['facturee', 'devis_envoye', 'devis_a_valider'].includes(x.etape);
         return (
           <Link key={x.id} href={`/pro/mission/${x.id}`} className={`carte carte-lien ${x.etape === 'a_accepter' ? 'carte-alerte' : ''}`} style={{ gap: 8 }}>
             <div className="entete">

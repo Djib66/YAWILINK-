@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase, lienWhatsApp, initiales } from '@/lib/supabase';
 import Requetes from './Requetes';
+import Direct from './Direct';
 import Carte, { Legende } from '@/components/Carte';
 
 const LIBELLES = { nouvelle: 'Nouvelle', en_cours: 'En cours', terminee: 'Terminée', annulee: 'Annulée' };
@@ -10,7 +11,8 @@ const LIBELLES = { nouvelle: 'Nouvelle', en_cours: 'En cours', terminee: 'Termin
 export default function Admin() {
   const router = useRouter();
   const [ok, setOk] = useState(false);
-  const [onglet, setOnglet] = useState('requetes');
+  const [onglet, setOnglet] = useState('direct');
+  const [aTraiter, setATraiter] = useState(0);
   const [nouvelles, setNouvelles] = useState(0);
   const [dossiers, setDossiers] = useState([]);
   const [demandes, setDemandes] = useState([]);
@@ -96,10 +98,11 @@ export default function Admin() {
   return (
     <>
       <div className="entete">
-        <span className="surtitre">Administration</span>
+        <span className="surtitre">Back-office Yawilink</span>
         <button className="btn btn-blanc btn-petit" style={{ width: 'auto' }} onClick={async () => { await supabase.auth.signOut(); router.replace('/'); }}>Quitter</button>
       </div>
       <div className="onglets">
+        <button className={`onglet ${onglet === 'direct' ? 'on' : ''}`} onClick={() => setOnglet('direct')}>En direct{aTraiter ? ` · ${aTraiter}` : ''}</button>
         <button className={`onglet ${onglet === 'requetes' ? 'on' : ''}`} onClick={() => setOnglet('requetes')}>Clients{nouvelles ? ` · ${nouvelles}` : ''}</button>
         <button className={`onglet ${onglet === 'valider' ? 'on' : ''}`} onClick={() => setOnglet('valider')}>À valider · {dossiers.length}</button>
         <button className={`onglet ${onglet === 'demandes' ? 'on' : ''}`} onClick={() => setOnglet('demandes')}>Anciennes</button>
@@ -107,7 +110,10 @@ export default function Admin() {
         <button className={`onglet ${onglet === 'carte' ? 'on' : ''}`} onClick={() => setOnglet('carte')}>Carte</button>
       </div>
 
-      {/* Toujours monté pour garder le compteur et l'écoute en temps réel */}
+      {/* Toujours montés pour garder les compteurs, les bulles et l'écoute en temps réel */}
+      <div style={{ display: onglet === 'direct' ? 'contents' : 'none' }}>
+        <Direct onCompte={setATraiter} />
+      </div>
       <div style={{ display: onglet === 'requetes' ? 'contents' : 'none' }}>
         <Requetes onCompte={setNouvelles} />
       </div>

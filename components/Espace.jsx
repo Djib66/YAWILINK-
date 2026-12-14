@@ -1,0 +1,58 @@
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import Logo from '@/components/Logo';
+import Cloche from '@/components/Cloche';
+import { lienAppel } from '@/lib/config';
+
+// Trois espaces bien séparés :
+//  - client (accueil, services, « Mes demandes »)        → en-tête clair, onglets en bas
+//  - prestataire (/pro…)                                  → en-tête vert foncé « Espace prestataire »
+//  - back-office Yawilink (/admin)                        → en-tête noir « Back-office »
+export function espaceDe(chemin) {
+  if (chemin.startsWith('/admin')) return 'admin';
+  if (chemin.startsWith('/pro')) return 'pro';
+  return 'client';
+}
+
+const ONGLETS = {
+  client: [
+    { href: '/', icone: '🏠', nom: 'Accueil', actif: (c) => c === '/' || c.startsWith('/service') },
+    { href: '/mes-demandes', icone: '📋', nom: 'Mes demandes', actif: (c) => c.startsWith('/mes-demandes') },
+    { href: 'appel', icone: '📞', nom: 'Appeler 24h/24' },
+  ],
+  pro: [
+    { href: '/pro', icone: '🧰', nom: 'Mes missions', actif: (c) => c === '/pro' || c.startsWith('/pro/mission') },
+    { href: 'appel', icone: '📞', nom: 'Appeler Yawilink' },
+  ],
+};
+
+export default function Espace({ children }) {
+  const chemin = usePathname() || '/';
+  const espace = espaceDe(chemin);
+  // Pas d'onglets sur la connexion / l'inscription des prestataires
+  const onglets = espace === 'pro' && /^\/pro\/(connexion|inscription)/.test(chemin) ? null : ONGLETS[espace];
+
+  return (
+    <div className={`espace espace-${espace} ${onglets ? 'avec-onglets' : ''}`}>
+      <header className="barre">
+        <div className="barre-int" style={{ maxWidth: espace === 'admin' ? 1160 : 520 }}>
+          <div className="ligne" style={{ gap: 10 }}>
+            <Logo taille={22} sombre={espace !== 'client'} lien={espace === 'client' ? '/' : `/${espace}`} />
+            {espace === 'pro' && <span className="pastille-espace">Espace prestataire</span>}
+            {espace === 'admin' && <span className="pastille-espace">Back-office</span>}
+          </div>
+          <Cloche />
+        </div>
+      </header>
+      <main className="page" style={espace === 'admin' ? { maxWidth: 1160 } : undefined}>{children}</main>
+      {onglets && (
+        <nav className="barre-onglets" aria-label={espace === 'pro' ? 'Espace prestataire' : 'Espace client'}>
+          {onglets.map((o) => (o.href === 'appel'
+            ? <a key={o.nom} href={lienAppel()} className="onglet-bas"><span aria-hidden>{o.icone}</span>{o.nom}</a>
+            : <Link key={o.nom} href={o.href} className={`onglet-bas ${o.actif(chemin) ? 'on' : ''}`}><span aria-hidden>{o.icone}</span>{o.nom}</Link>))}
+        </nav>
+      )}
+    </div>
+  );
+}

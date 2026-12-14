@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { trouverMetier } from '@/lib/metiers';
-import { gnf, SUIVI_CLIENT, rangEtape } from '@/lib/mission';
+import { gnf, SUIVI, rangEtape, etapeVue } from '@/lib/mission';
 
 // Espace client : toutes les demandes faites depuis ce téléphone
 export default function MesDemandes() {
@@ -13,7 +13,7 @@ export default function MesDemandes() {
     supabase.auth.getSession().then(async ({ data }) => {
       if (!data.session) { setListe([]); return; }
       const { data: r } = await supabase.from('requetes')
-        .select('id, metier_slug, description, etape, statut, montant_total, facture_numero, created_at')
+        .select('id, metier_slug, description, etape, statut, montant_total, facture_numero, created_at, arrivee_le, arrivee_confirmee_le')
         .eq('client_user_id', data.session.user.id).order('created_at', { ascending: false });
       setListe(r || []);
     });
@@ -33,15 +33,16 @@ export default function MesDemandes() {
       {liste.map((r) => {
         const m = trouverMetier(r.metier_slug);
         const etat = r.statut === 'annulee' ? 'Annulée'
-          : [...SUIVI_CLIENT].reverse().find((s) => rangEtape(s.etapes[0]) <= rangEtape(r.etape))?.nom;
+          : [...SUIVI].reverse().find((s) => rangEtape(s.etapes[0]) <= rangEtape(etapeVue(r.etape, 'client')))?.client;
+        const aConfirmer = r.arrivee_le && !r.arrivee_confirmee_le && r.etape === 'arrive';
         return (
-          <Link key={r.id} href={`/mes-demandes/${r.id}`} className={`carte carte-lien ${r.etape === 'devis_envoye' ? 'carte-alerte' : ''}`} style={{ gap: 6 }}>
+          <Link key={r.id} href={`/mes-demandes/${r.id}`} className={`carte carte-lien ${r.etape === 'devis_envoye' || aConfirmer ? 'carte-alerte' : ''}`} style={{ gap: 6 }}>
             <div className="entete">
               <b>{m?.icone} {m?.nom}</b>
               <span className="petit" style={{ fontSize: 12 }}>{new Date(r.created_at).toLocaleDateString('fr-FR')}</span>
             </div>
             <span style={{ fontSize: 14 }}>{r.description}</span>
-            <span className="action-suivante">{r.etape === 'devis_envoye' ? `Devis à accepter · ${gnf(r.montant_total)} →` : `${etat} →`}</span>
+            <span className="action-suivante">{r.etape === 'devis_envoye' ? `Devis à accepter · ${gnf(r.montant_total)} →` : aConfirmer ? 'Le prestataire est-il arrivé ? Confirmez →' : `${etat} →`}</span>
           </Link>
         );
       })}

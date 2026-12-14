@@ -78,7 +78,7 @@ export default function MissionClient() {
         <span className="petit">Votre demande : « {m.description} »</span>
       </section>
 
-      <DevisLecture lignes={m.lignes} total={m.total} titre={facture ? 'Détail de la facture' : 'Détail du devis'} />
+      <DevisLecture lignes={m.lignes} total={m.total} frais={m.frais} titre={facture ? 'Détail de la facture' : 'Détail du devis'} />
 
       {erreur && <div className="erreur">{erreur}</div>}
 

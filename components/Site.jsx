@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import Logo from '@/components/Logo';
-import Cloche from '@/components/Cloche';
 
 export function EnTeteSite() {
   return (
@@ -16,17 +15,6 @@ export function EnTeteSite() {
           </span>
           <Link href="/" className="btn btn-vert btn-petit btn-auto">Trouver un pro</Link>
         </nav>
-      </div>
-    </header>
-  );
-}
-
-export function EnTeteApp() {
-  return (
-    <header className="barre">
-      <div className="barre-int" style={{ maxWidth: 520 }}>
-        <Logo taille={22} />
-        <Cloche />
       </div>
     </header>
   );

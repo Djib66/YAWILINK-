@@ -5,12 +5,14 @@ import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { trouverMetier } from '@/lib/metiers';
 import { lienAppel, TELEPHONE_YAWILINK } from '@/lib/config';
-import { gnf, SUIVI_CLIENT, rangEtape } from '@/lib/mission';
+import { gnf, BULLES, rangEtape } from '@/lib/mission';
 import { distanceKm, formaterDistance } from '@/lib/position';
 import Carte, { Legende } from '@/components/Carte';
 import Chat from '@/components/Chat';
 import DevisLecture from '@/components/DevisLecture';
 import FactureCarte from '@/components/FactureCarte';
+import SuiviEtapes from '@/components/SuiviEtapes';
+import Papillon from '@/components/Papillon';
 
 // Suivi d'une demande par le client, en direct : étapes, carte, devis, facture, messages
 export default function SuiviDemande() {
@@ -21,16 +23,22 @@ export default function SuiviDemande() {
   const [erreur, setErreur] = useState('');
   const [envoi, setEnvoi] = useState(false);
   const etapeActuelle = useRef(null);
+  const [bulle, setBulle] = useState(null); // étape qui vient d'arriver en direct
+  const [pasEncore, setPasEncore] = useState(false); // le client a répondu « Pas encore »
 
   async function charger() {
     const { data } = await supabase.from('requetes').select('*, devis_lignes(*)').eq('id', id).maybeSingle();
     if (!data) { setR(null); return; }
     data.devis_lignes = (data.devis_lignes || []).sort((a, b) => a.position - b.position);
-    etapeActuelle.current = `${data.etape}/${data.statut}`;
+    const avant = etapeActuelle.current;
+    etapeActuelle.current = `${data.etape}/${data.statut}/${data.arrivee_confirmee_le || ''}`;
+    // Nouvelle étape pendant que la page est ouverte : petite bulle animée
+    if (avant && !avant.startsWith(`${data.etape}/`) && BULLES.client[data.etape] && data.etape !== 'arrive') setBulle(BULLES.client[data.etape]);
+    if (data.etape !== 'arrive') setPasEncore(false);
     setR(data);
     const { data: ev } = await supabase.from('mission_evenements').select('etape, created_at').eq('requete_id', id).order('id');
     setEvenements(ev || []);
-    if (data.prestataire_id && ['acceptee', 'en_route', 'arrive', 'diagnostic_fait', 'devis_envoye', 'devis_accepte', 'devis_refuse', 'travaux', 'facturee'].includes(data.etape)) {
+    if (data.prestataire_id && ['acceptee', 'en_route', 'arrive', 'diagnostic_fait', 'devis_a_valider', 'devis_envoye', 'devis_accepte', 'devis_refuse', 'travaux', 'facturee'].includes(data.etape)) {
       const { data: p } = await supabase.from('prestataires').select('nom, photo_url, note_moyenne, nb_avis, nb_terminees').eq('id', data.prestataire_id).maybeSingle();
       setPresta(p);
     } else setPresta(null);
@@ -41,7 +49,7 @@ export default function SuiviDemande() {
     // Étapes et position du prestataire en direct
     const canal = supabase.channel(`demande-${id}`)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'requetes', filter: `id=eq.${id}` }, (p) => {
-        if (`${p.new.etape}/${p.new.statut}` !== etapeActuelle.current) charger(); // nouvelle étape : tout relire
+        if (`${p.new.etape}/${p.new.statut}/${p.new.arrivee_confirmee_le || ''}` !== etapeActuelle.current) charger(); // nouvelle étape : tout relire
         else setR((x) => (x ? { ...x, presta_lat: p.new.presta_lat, presta_lng: p.new.presta_lng, presta_pos_le: p.new.presta_pos_le } : x)); // position
       })
       .subscribe();
@@ -58,15 +66,21 @@ export default function SuiviDemande() {
     if (error) setErreur(error.message); else charger();
   }
 
+  async function confirmerArrivee(oui) {
+    setEnvoi(true); setErreur('');
+    const { error } = await supabase.rpc('confirmer_arrivee', { p_id: id, p_oui: oui });
+    setEnvoi(false);
+    if (error) { setErreur(error.message); return; }
+    if (!oui) setPasEncore(true);
+    charger();
+  }
+
   if (r === undefined) return <p className="vide">Chargement…</p>;
   if (r === null) return <><Link href="/mes-demandes" className="retour">←</Link><p className="vide">Demande introuvable sur ce téléphone.</p></>;
 
   const m = trouverMetier(r.metier_slug);
   const rang = rangEtape(r.etape);
-  const heure = (etapes) => {
-    const e = [...evenements].reverse().find((x) => etapes.includes(x.etape));
-    return e ? new Date(e.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
-  };
+  const aConfirmer = r.etape === 'arrive' && r.arrivee_le && !r.arrivee_confirmee_le;
   const client = r.latitude != null ? { lat: r.latitude, lng: r.longitude } : null;
   const prestaPos = r.presta_lat != null ? { lat: r.presta_lat, lng: r.presta_lng } : null;
   const annulee = r.statut === 'annulee';
@@ -106,6 +120,21 @@ export default function SuiviDemande() {
         </section>
       )}
 
+      {/* ---------- Arrivée : le client confirme ---------- */}
+      {aConfirmer && (
+        <section className="carte carte-alerte">
+          <h2>📍 {presta?.nom || 'Le prestataire'} dit qu'il est arrivé</h2>
+          <p className="petit">{pasEncore ? 'Yawilink et le prestataire sont prévenus. Dès qu\'il est là, confirmez ici.' : 'Il est bien chez vous ? Confirmez pour qu\'il commence.'}</p>
+          <div className="grille2" style={{ gap: 8 }}>
+            <button className="btn btn-blanc btn-petit" disabled={envoi || pasEncore} onClick={() => confirmerArrivee(false)}>Pas encore</button>
+            <button className="btn btn-vert btn-petit" disabled={envoi} onClick={() => confirmerArrivee(true)}>Oui, il est arrivé</button>
+          </div>
+        </section>
+      )}
+      {['diagnostic_fait', 'devis_a_valider'].includes(r.etape) && (
+        <div className="info">🔎 Diagnostic fait. Le prestataire prépare votre devis, Yawilink le vérifie puis vous l'envoie ici.</div>
+      )}
+
       {/* ---------- Devis à accepter ---------- */}
       {['devis_envoye', 'devis_accepte', 'devis_refuse', 'travaux'].includes(r.etape) && r.diagnostic && (
         <section className="carte">
@@ -115,7 +144,7 @@ export default function SuiviDemande() {
       )}
       {r.etape === 'facturee' && <FactureCarte numero={r.facture_numero} le={r.facture_le} prestataire={presta?.nom} client={r.client_nom} service={m?.nom} total={r.montant_total} />}
       {['devis_envoye', 'devis_accepte', 'devis_refuse', 'travaux', 'facturee'].includes(r.etape) && r.devis_lignes.length > 0 && (
-        <DevisLecture lignes={r.devis_lignes} total={r.montant_total} titre={r.etape === 'facturee' ? 'Détail de la facture' : 'Devis'} />
+        <DevisLecture lignes={r.devis_lignes} total={r.montant_total} frais={r.frais_yawilink} titre={r.etape === 'facturee' ? 'Détail de la facture' : 'Devis'} />
       )}
       {erreur && <div className="erreur">{erreur}</div>}
       {r.etape === 'devis_envoye' && (
@@ -142,20 +171,7 @@ export default function SuiviDemande() {
       {!annulee && (
         <section className="carte pas-imprimer">
           <h2>Suivi</h2>
-          <ol className="suivi">
-            {SUIVI_CLIENT.map((s, i) => {
-              const atteint = rangEtape(s.etapes[0]) <= rang;
-              const suivant = SUIVI_CLIENT[i + 1];
-              const actuel = atteint && (!suivant || rangEtape(suivant.etapes[0]) > rang);
-              return (
-                <li key={s.id} className={actuel ? 'actuel' : atteint ? 'fait' : ''}>
-                  <span className="suivi-point">{atteint && !actuel ? '✓' : ''}</span>
-                  <span className="suivi-nom">{s.nom}</span>
-                  {atteint && <span className="petit">{heure(s.etapes)}</span>}
-                </li>
-              );
-            })}
-          </ol>
+          <SuiviEtapes mission={r} evenements={evenements} role="client" />
           {rang <= 1 && <p className="petit">Notre équipe cherche le prestataire le plus proche. Vous recevrez une notification ici.</p>}
         </section>
       )}
@@ -164,6 +180,15 @@ export default function SuiviDemande() {
         <Chat requeteId={r.id} monRole="client" titre={presta ? `Messages avec ${presta.nom}` : 'Messages avec Yawilink'} vide="Une précision, une question ? Écrivez ici." />
         <a href={lienAppel()} className="petit" style={{ textAlign: 'center' }}>Besoin d'aide ? Appelez Yawilink 24h/24 : {TELEPHONE_YAWILINK}</a>
       </div>
+
+      {/* Bulles animées : arrivée à confirmer, ou nouvelle étape */}
+      {aConfirmer && !pasEncore ? (
+        <Papillon ton="jaune" message={`📍 ${presta?.nom || 'Le prestataire'} dit qu'il est arrivé`} sous="Il est bien là ?"
+          actions={[
+            { label: 'Pas encore', onClick: () => confirmerArrivee(false), disabled: envoi },
+            { label: 'Oui, il est arrivé', classe: 'btn-vert', onClick: () => confirmerArrivee(true), disabled: envoi },
+          ]} />
+      ) : bulle && <Papillon message={bulle} onFermer={() => setBulle(null)} />}
     </>
   );
 }

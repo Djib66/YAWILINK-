@@ -6,14 +6,16 @@ import { supabase } from '@/lib/supabase';
 import { trouverMetier } from '@/lib/metiers';
 import { lienAppel } from '@/lib/config';
 import { compresserImage } from '@/lib/images';
-import { gnf, CATEGORIES_LIGNE, ETAPES, FRISE, indexFrise, totalLignes } from '@/lib/mission';
+import { gnf, CATEGORIES_LIGNE, ETAPES, FRISE, BULLES, indexFrise, totalLignes } from '@/lib/mission';
 import { demanderPosition } from '@/lib/position';
 import Chat from '@/components/Chat';
 import Carte from '@/components/Carte';
 import DevisLecture from '@/components/DevisLecture';
+import SuiviEtapes from '@/components/SuiviEtapes';
+import Papillon from '@/components/Papillon';
 
 const DIAG_MODIFIABLE = ['arrive', 'diagnostic_fait', 'devis_refuse'];
-const DEVIS_MODIFIABLE = ['diagnostic_fait', 'devis_envoye', 'devis_refuse'];
+const DEVIS_MODIFIABLE = ['diagnostic_fait', 'devis_a_valider', 'devis_envoye', 'devis_refuse'];
 const MAX_PHOTOS = 3;
 
 export default function Mission() {
@@ -22,12 +24,17 @@ export default function Mission() {
   const [m, setM] = useState(null);
   const [erreur, setErreur] = useState('');
   const [photosClient, setPhotosClient] = useState([]);
+  const [evenements, setEvenements] = useState([]);
+  const [question, setQuestion] = useState(null); // bulle de confirmation avant une action
+  const [bulle, setBulle] = useState(null); // bulle « c'est noté » ou nouvelle du client
 
   async function charger() {
     const { data, error } = await supabase.from('requetes').select('*, devis_lignes(*)').eq('id', id).maybeSingle();
     if (error || !data) { setErreur('Mission introuvable.'); return; }
     data.devis_lignes = (data.devis_lignes || []).sort((a, b) => a.position - b.position);
     setM(data);
+    const { data: ev } = await supabase.from('mission_evenements').select('etape, created_at').eq('requete_id', id).order('id');
+    setEvenements(ev || []);
     if (data.photos?.length) {
       const { data: s } = await supabase.storage.from('requetes').createSignedUrls(data.photos, 3600);
       setPhotosClient((s || []).map((x) => x.signedUrl).filter(Boolean));
@@ -59,16 +66,21 @@ export default function Mission() {
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'requetes', filter: `id=eq.${id}` }, (p) => {
         if (p.new.etape !== m?.etape) charger();
       })
+      // Réponses du client (arrivée confirmée, devis accepté…) : bulle animée
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mission_evenements', filter: `requete_id=eq.${id}` }, (p) => {
+        if (BULLES.pro[p.new.etape]) setBulle({ message: BULLES.pro[p.new.etape], ton: p.new.etape.endsWith('contestee') || p.new.etape === 'devis_refuse' ? 'rouge' : 'vert' });
+        charger();
+      })
       .subscribe();
     return () => { supabase.removeChannel(canal); };
   }, [id, m?.etape]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // En attente du client : on vérifie toutes les 20 s s'il a répondu au devis
   useEffect(() => {
-    if (m?.etape !== 'devis_envoye') return undefined;
+    if (!['devis_a_valider', 'devis_envoye'].includes(m?.etape) && !(m?.etape === 'arrive' && !m?.arrivee_confirmee_le)) return undefined;
     const t = setInterval(charger, 20000);
     return () => clearInterval(t);
-  }, [m?.etape]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [m?.etape, m?.arrivee_confirmee_le]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function appeler(fn, args) {
     setErreur('');
@@ -88,8 +100,24 @@ export default function Mission() {
   async function partir() {
     let pos = null;
     try { pos = await demanderPosition(); } catch { /* sans GPS : le client voit seulement l'étape */ }
-    appeler('partir_mission', { p_id: m.id, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null });
+    return appeler('partir_mission', { p_id: m.id, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null });
   }
+
+  // Chaque étape : bulle « êtes-vous sûr ? » puis bulle « c'est noté »
+  function demander(message, label, action, reussite) {
+    setBulle(null);
+    setQuestion({
+      message, label,
+      action: async () => {
+        setQuestion(null);
+        if (await action()) setBulle({ message: reussite, ton: 'vert' });
+      },
+    });
+  }
+  const bouger = () => demander('🚗 Vous partez maintenant chez le client ?', "Oui, j'ai bougé", partir,
+    "✅ C'est noté : vous avez bougé. Le client et Yawilink sont prévenus.");
+  const arriver = () => demander('📍 Vous êtes bien chez le client ?', 'Oui, je suis arrivé', () => appeler('arriver_mission', { p_id: m.id }),
+    '✅ Arrivée signalée. Le client va la confirmer.');
 
   return (
     <>
@@ -144,17 +172,26 @@ export default function Mission() {
       {m.etape === 'acceptee' && (
         <section className="carte">
           <h2>Prêt à partir ?</h2>
-          <p className="petit">Le client est prévenu dans l'application et suit votre trajet sur la carte. Gardez cette page ouverte pendant le trajet.</p>
-          <button className="btn btn-vert" onClick={partir}>🚗 Je pars chez le client</button>
-          <button className="btn btn-blanc btn-petit" onClick={() => appeler('arriver_mission', { p_id: m.id })}>Je suis déjà sur place</button>
+          <p className="petit">Appuyez quand vous bougez : le client et Yawilink sont prévenus, et le client suit votre trajet sur la carte. Gardez cette page ouverte pendant le trajet.</p>
+          <button className="btn btn-vert" onClick={bouger}>🚗 J'ai bougé</button>
+          <button className="btn btn-blanc btn-petit" onClick={arriver}>Je suis déjà sur place</button>
         </section>
       )}
       {m.etape === 'en_route' && (
         <section className="carte" style={{ borderColor: 'var(--vert)' }}>
-          <h2>🚗 En route</h2>
-          <p className="petit">Votre position est partagée avec le client tant que cette page reste ouverte.</p>
-          <button className="btn btn-vert" onClick={() => appeler('arriver_mission', { p_id: m.id })}>📍 Je suis arrivé</button>
+          <h2>✅ Vous avez bougé</h2>
+          <p className="petit">Le client et Yawilink le voient. Votre position est partagée avec le client tant que cette page reste ouverte.</p>
+          <button className="btn btn-vert" onClick={arriver}>📍 Je suis arrivé</button>
         </section>
+      )}
+
+      {m.arrivee_le && !['a_accepter', 'acceptee', 'en_route'].includes(m.etape) && m.etape !== 'facturee' && (
+        m.arrivee_confirmee_le
+          ? <div className="info">✅ Arrivée confirmée par le client à {new Date(m.arrivee_confirmee_le).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</div>
+          : <div className="carte carte-alerte" style={{ gap: 6 }}>
+              <b>📍 Vous avez signalé votre arrivée</b>
+              <span className="petit">En attente de la confirmation du client. Vous pouvez commencer le diagnostic.</span>
+            </div>
       )}
 
       {/* ---------- 3. Diagnostic ---------- */}
@@ -165,10 +202,10 @@ export default function Mission() {
       )}
 
       {/* ---------- 4. Devis ---------- */}
-      {m.diagnostic && ['diagnostic_fait', 'devis_envoye', 'devis_refuse', 'devis_accepte', 'travaux', 'facturee'].includes(m.etape) && (
+      {m.diagnostic && ['diagnostic_fait', 'devis_a_valider', 'devis_envoye', 'devis_refuse', 'devis_accepte', 'travaux', 'facturee'].includes(m.etape) && (
         DEVIS_MODIFIABLE.includes(m.etape)
           ? <Devis mission={m} onChange={charger} setErreur={setErreur} />
-          : <DevisLecture lignes={m.devis_lignes} total={m.montant_total} titre={m.etape === 'facturee' ? 'Détail facturé' : 'Devis accepté par le client'} />
+          : <DevisLecture lignes={m.devis_lignes} total={m.montant_total} frais={m.frais_yawilink} sousTotal={m.frais_yawilink > 0 ? m.montant_prestataire : null} titre={m.etape === 'facturee' ? 'Détail facturé' : 'Devis accepté par le client'} />
       )}
 
       {/* ---------- 5. Travaux et facture ---------- */}
@@ -176,27 +213,40 @@ export default function Mission() {
         <section className="carte" style={{ borderColor: 'var(--vert)' }}>
           <h2>✅ Le client a accepté le devis</h2>
           <p className="petit">Prévenez-le quand vous commencez : il suit l'avancement dans l'application.</p>
-          <button className="btn btn-vert" onClick={() => appeler('commencer_travaux', { p_id: m.id })}>🔧 Je commence les travaux</button>
+          <button className="btn btn-vert" onClick={() => demander('🔧 Vous commencez les travaux maintenant ?', 'Oui, je commence', () => appeler('commencer_travaux', { p_id: m.id }),
+            '✅ C\'est noté : le client voit que les travaux ont commencé.')}>🔧 Je commence les travaux</button>
         </section>
       )}
       {m.etape === 'travaux' && (
         <section className="carte" style={{ borderColor: 'var(--vert)' }}>
           <h2>🔧 Travaux en cours</h2>
           <p className="petit">Quand c'est fini, générez la facture : le client la reçoit aussitôt dans son espace Yawilink.</p>
-          <button className="btn btn-vert" onClick={async () => {
-            if (!confirm(`Travaux terminés ? La facture de ${gnf(m.montant_total)} va être envoyée au client.`)) return;
-            await appeler('terminer_mission', { p_id: m.id });
-          }}>Travaux terminés : envoyer la facture</button>
+          <button className="btn btn-vert" onClick={() => demander('✅ Les travaux sont terminés ?', 'Oui, envoyer la facture', () => appeler('terminer_mission', { p_id: m.id }),
+            `🧾 Facture de ${gnf(m.montant_total)} envoyée au client.`)}>Travaux terminés : envoyer la facture</button>
         </section>
       )}
       {m.etape === 'facturee' && (
         <section className="carte" style={{ borderColor: 'var(--vert)' }}>
           <h2>🧾 Facture {m.facture_numero} envoyée</h2>
-          <p>Total : <b>{gnf(m.montant_total)}</b> · {new Date(m.facture_le).toLocaleDateString('fr-FR')}</p>
+          <p>Total client : <b>{gnf(m.montant_total)}</b> · {new Date(m.facture_le).toLocaleDateString('fr-FR')}</p>
+          {m.frais_yawilink > 0 && <p className="petit">Votre part : {gnf(m.montant_prestataire)} · frais Yawilink : {gnf(m.frais_yawilink)}</p>}
           <p className="petit">Le client l'a reçue dans son espace Yawilink.</p>
           <a className="btn btn-blanc btn-petit" href={`/mission/${m.client_token}`} target="_blank" rel="noreferrer">Voir la facture</a>
         </section>
       )}
+
+      {m.etape && m.etape !== 'a_accepter' && (
+        <section className="carte">
+          <h2>Mes étapes</h2>
+          <SuiviEtapes mission={m} evenements={evenements} role="pro" />
+        </section>
+      )}
+
+      {question && (
+        <Papillon ton="jaune" message={question.message}
+          actions={[{ label: 'Pas encore', onClick: () => setQuestion(null) }, { label: question.label, classe: 'btn-vert', onClick: question.action }]} />
+      )}
+      {!question && bulle && <Papillon message={bulle.message} ton={bulle.ton} onFermer={() => setBulle(null)} />}
 
       {/* ---------- Messages avec le client ---------- */}
       {m.etape && m.etape !== 'a_accepter' && (
@@ -298,7 +348,7 @@ function Devis({ mission: m, onChange, setErreur }) {
     const propres = lignes.filter((l) => String(l.libelle).trim());
     if (!propres.length) { setErreur('Ajoutez au moins une ligne.'); return; }
     if (propres.some((l) => l.prix_unitaire === '' || Number(l.prix_unitaire) < 0 || !(Number(l.quantite) > 0))) { setErreur('Indiquez une quantité et un prix pour chaque ligne.'); return; }
-    if (envoyer && !confirm(`Envoyer ce devis de ${gnf(total)} au client ?`)) return;
+    if (envoyer && !confirm(`Envoyer ce devis de ${gnf(total)} à Yawilink ? L'équipe ajoute ses frais puis l'envoie au client.`)) return;
     setEnvoi(true);
     const { error } = await supabase.rpc('enregistrer_devis', {
       p_id: m.id,
@@ -314,7 +364,8 @@ function Devis({ mission: m, onChange, setErreur }) {
     <section className="carte">
       <div className="entete"><h2>Devis</h2><span className="petit">Montants en GNF</span></div>
       {m.etape === 'devis_refuse' && <div className="erreur">Le client a refusé le devis. Modifiez-le puis renvoyez-le, ou écrivez-lui ci-dessous.</div>}
-      {m.etape === 'devis_envoye' && <div className="info">Devis envoyé le {new Date(m.devis_envoye_le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}. En attente de la réponse du client… (vous pouvez encore le modifier)</div>}
+      {m.etape === 'devis_a_valider' && <div className="info">🧾 Devis chez Yawilink : l'équipe ajoute ses frais puis l'envoie au client. Vous serez prévenu.</div>}
+      {m.etape === 'devis_envoye' && <div className="info">📨 Envoyé au client par Yawilink le {new Date(m.devis_envoye_le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })} : {gnf(m.montant_total)} pour le client{m.frais_yawilink > 0 ? `, dont ${gnf(m.frais_yawilink)} de frais Yawilink` : ''}. En attente de sa réponse… (si vous le modifiez, il repasse par Yawilink)</div>}
 
       {lignes.map((l, i) => (
         <div key={i} className="ligne-devis">
@@ -341,11 +392,11 @@ function Devis({ mission: m, onChange, setErreur }) {
         <button type="button" className="puce" onClick={() => ajouter('autre')}>+ Autre</button>
       </div>
 
-      <div className="total-devis"><span>Total</span><b>{gnf(total)}</b></div>
+      <div className="total-devis"><span>Votre total</span><b>{gnf(total)}</b></div>
 
       <div className="grille2" style={{ gap: 8 }}>
         <button className="btn btn-blanc btn-petit" disabled={envoi} onClick={() => sauver(false)}>Enregistrer</button>
-        <button className="btn btn-vert btn-petit" disabled={envoi} onClick={() => sauver(true)}>{m.etape === 'diagnostic_fait' ? 'Envoyer au client' : 'Renvoyer au client'}</button>
+        <button className="btn btn-vert btn-petit" disabled={envoi} onClick={() => sauver(true)}>{m.etape === 'diagnostic_fait' ? 'Envoyer à Yawilink' : 'Renvoyer à Yawilink'}</button>
       </div>
     </section>
   );

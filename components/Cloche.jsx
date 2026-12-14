@@ -1,10 +1,9 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 
-// En-tête : notifications de l'application (client, prestataire, admin) + accès à l'espace de chacun
+// En-tête : notifications de l'application (client, prestataire, back-office)
 export default function Cloche() {
   const router = useRouter();
   const [session, setSession] = useState(null);
@@ -56,13 +55,9 @@ export default function Cloche() {
   }
 
   const nonLues = notifs.filter((n) => !n.lu).length;
-  const client = session?.user?.is_anonymous;
 
   return (
     <div className="entete-droite" ref={boite}>
-      {client
-        ? <Link href="/mes-demandes" className="lien-entete">Mes demandes</Link>
-        : <Link href={session ? '/pro' : '/pro/connexion'} className="lien-entete">Espace pro</Link>}
       {session && (
         <button className="cloche" onClick={() => setOuvert((o) => !o)} aria-label={`Notifications${nonLues ? ` (${nonLues} non lues)` : ''}`}>
           🔔{nonLues > 0 && <span className="cloche-nb">{nonLues > 9 ? '9+' : nonLues}</span>}

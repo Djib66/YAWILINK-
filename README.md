@@ -27,7 +27,7 @@ Stack : Next.js 15 + Supabase + carte OpenStreetMap (Leaflet).
 
 ## Mise en route
 
-1. Supabase › SQL Editor : exécuter dans l'ordre les fichiers de `supabase/migrations/` (`0001_init.sql`, `0002_geolocalisation.sql`, `0003_profils_exemples.sql`, `0004_parcours_client.sql`, `0005_missions.sql`, puis `0006_application.sql`). Chaque nouveau fichier ajouté plus tard s'exécute une seule fois.
+1. Supabase › SQL Editor : exécuter dans l'ordre les fichiers de `supabase/migrations/` (`0001_init.sql`, `0002_geolocalisation.sql`, `0003_profils_exemples.sql`, `0004_parcours_client.sql`, `0005_missions.sql`, `0006_application.sql`, puis `0007_etapes_confirmees.sql`). Chaque nouveau fichier ajouté plus tard s'exécute une seule fois.
 2. Créer son compte sur `/pro/connexion`, puis se donner les droits admin dans SQL Editor :
    ```sql
    insert into public.admins (user_id)
@@ -70,6 +70,22 @@ Voir `docs/charte-graphique.md`. Couleurs et styles dans `app/globals.css`, logo
 
 Mise en route : exécuter `supabase/migrations/0004_parcours_client.sql` dans Supabase › SQL Editor, puis ajouter `NEXT_PUBLIC_TELEPHONE_YAWILINK` aux variables d'environnement.
 Pour que l'onglet Clients se mette à jour tout seul : Supabase › Database › Replication › activer Realtime sur la table `requetes`.
+
+## Trois espaces : client, prestataire, back-office
+
+| Espace | Pages | En-tête |
+|---|---|---|
+| Client | `/` (accueil : les métiers), `/service/…`, `/mes-demandes` | clair, onglets en bas : Accueil · Mes demandes · Appeler 24h/24 |
+| Prestataire | `/pro`, `/pro/mission/[id]` | vert foncé « Espace prestataire », onglets : Mes missions · Appeler Yawilink |
+| Back-office | `/admin` (onglet « En direct » en premier) | noir « Back-office » |
+
+## Étapes confirmées et devis validé par Yawilink (0007)
+
+1. Le prestataire appuie **« J'ai bougé »**. Une bulle animée lui demande de confirmer, puis affiche « C'est noté ». Le client et le back-office le voient aussitôt.
+2. Il appuie **« Je suis arrivé »**. Chez le client, une bulle animée demande : « Il est bien là ? » → **Oui, il est arrivé** / **Pas encore**. Si c'est « Pas encore », l'équipe et le prestataire sont prévenus. Le back-office peut aussi confirmer à la place du client, après l'avoir appelé.
+3. Diagnostic, puis devis : le devis part **d'abord chez Yawilink**. Dans l'onglet « En direct », l'équipe ajoute les **frais Yawilink** (10 % proposés, modifiables) et l'envoie au client, ou le renvoie au prestataire pour correction.
+4. Le client voit le devis avec une ligne « Frais de service Yawilink », l'accepte, puis suit les travaux et reçoit la facture.
+5. Le back-office voit toutes les missions en direct : barre d'étapes, heures, carte des prestataires en route. Une bulle s'affiche à chaque étape franchie.
 
 ## Tout dans l'application (sans WhatsApp)
 
