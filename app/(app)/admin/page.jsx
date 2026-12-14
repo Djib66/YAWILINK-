@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase, lienWhatsApp, initiales } from '@/lib/supabase';
+import Requetes from './Requetes';
 import Carte, { Legende } from '@/components/Carte';
 
 const LIBELLES = { nouvelle: 'Nouvelle', en_cours: 'En cours', terminee: 'Terminée', annulee: 'Annulée' };
@@ -9,7 +10,8 @@ const LIBELLES = { nouvelle: 'Nouvelle', en_cours: 'En cours', terminee: 'Termin
 export default function Admin() {
   const router = useRouter();
   const [ok, setOk] = useState(false);
-  const [onglet, setOnglet] = useState('valider');
+  const [onglet, setOnglet] = useState('requetes');
+  const [nouvelles, setNouvelles] = useState(0);
   const [dossiers, setDossiers] = useState([]);
   const [demandes, setDemandes] = useState([]);
   const [plaintes, setPlaintes] = useState([]);
@@ -28,7 +30,7 @@ export default function Admin() {
       supabase.from('plaintes')
         .select('id, message, traitee, created_at, demandes(besoin, client_telephone, prestataires(id, nom, statut))')
         .order('created_at', { ascending: false }),
-      supabase.from('prestataires').select('id, nom, latitude, longitude, metiers(nom)').eq('statut', 'valide'),
+      supabase.from('prestataires').select('id, nom, latitude, longitude, demo, metiers(nom)').eq('statut', 'valide'),
     ]);
     setDossiers(d.data || []);
     setDemandes(dem.data || []);
@@ -78,6 +80,13 @@ export default function Admin() {
     charger();
   }
 
+  async function supprimerExemples() {
+    if (!confirm('Supprimer tous les profils exemples ? Les vrais prestataires ne sont pas touchés.')) return;
+    const { error } = await supabase.from('prestataires').delete().eq('demo', true);
+    if (error) { alert(error.message); return; }
+    charger();
+  }
+
   async function traiter(pl) {
     await supabase.from('plaintes').update({ traitee: true }).eq('id', pl.id);
     setPlaintes((ps) => ps.map((x) => (x.id === pl.id ? { ...x, traitee: true } : x)));
@@ -89,14 +98,20 @@ export default function Admin() {
   return (
     <>
       <div className="entete">
-        <span className="logo">Yawilink <span>· Admin</span></span>
+        <span className="surtitre">Administration</span>
         <button className="btn btn-blanc btn-petit" style={{ width: 'auto' }} onClick={async () => { await supabase.auth.signOut(); router.replace('/'); }}>Quitter</button>
       </div>
       <div className="onglets">
+        <button className={`onglet ${onglet === 'requetes' ? 'on' : ''}`} onClick={() => setOnglet('requetes')}>Clients{nouvelles ? ` · ${nouvelles}` : ''}</button>
         <button className={`onglet ${onglet === 'valider' ? 'on' : ''}`} onClick={() => setOnglet('valider')}>À valider · {dossiers.length}</button>
-        <button className={`onglet ${onglet === 'demandes' ? 'on' : ''}`} onClick={() => setOnglet('demandes')}>Demandes</button>
+        <button className={`onglet ${onglet === 'demandes' ? 'on' : ''}`} onClick={() => setOnglet('demandes')}>Anciennes</button>
         <button className={`onglet ${onglet === 'plaintes' ? 'on' : ''}`} onClick={() => setOnglet('plaintes')}>Plaintes{ouvertes ? ` · ${ouvertes}` : ''}</button>
         <button className={`onglet ${onglet === 'carte' ? 'on' : ''}`} onClick={() => setOnglet('carte')}>Carte</button>
+      </div>
+
+      {/* Toujours monté pour garder le compteur et l'écoute en temps réel */}
+      <div style={{ display: onglet === 'requetes' ? 'contents' : 'none' }}>
+        <Requetes onCompte={setNouvelles} />
       </div>
 
       {onglet === 'valider' && (
@@ -153,8 +168,14 @@ export default function Admin() {
       {onglet === 'carte' && (
         <>
           <h1 style={{ fontSize: 22 }}>Prestataires actifs · {actifs.length}</h1>
-          <Carte hauteur={460} points={actifs.map((a) => ({ lat: a.latitude, lng: a.longitude, type: 'presta', titre: `${a.nom} · ${a.metiers?.nom || ''}`, lien: `/p/${a.id}` }))} />
+          <Carte hauteur={460} points={actifs.map((a) => ({ lat: a.latitude, lng: a.longitude, type: 'presta', titre: `${a.nom} · ${a.metiers?.nom || ''}${a.demo ? ' (exemple)' : ''}`, lien: `/p/${a.id}` }))} />
           <Legende elements={[['presta', 'Prestataire validé']]} />
+          {actifs.some((a) => a.demo) && (
+            <div className="alerte-demo" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {actifs.filter((a) => a.demo).length} profil(s) exemple(s) sont affichés aux clients. Supprimez-les quand vous aurez assez de vrais prestataires.
+              <button className="btn btn-blanc btn-petit" onClick={supprimerExemples}>Supprimer les profils exemples</button>
+            </div>
+          )}
           {actifs.some((a) => a.latitude == null) && <p className="petit">{actifs.filter((a) => a.latitude == null).length} prestataire(s) sans position ne sont pas sur la carte.</p>}
         </>
       )}

@@ -86,7 +86,7 @@ export default function Inscription() {
 
   return (
     <>
-      <span className="logo">Yawilink <span>· Espace pro</span></span>
+      <span className="surtitre">Espace pro · Inscription</span>
       <div className="pile" style={{ gap: 8 }}>
         <h1>Votre dossier</h1>
         <p className="sous">Votre profil sera visible dès que notre équipe l'aura validé.</p>

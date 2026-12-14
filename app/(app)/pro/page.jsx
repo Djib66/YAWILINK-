@@ -111,7 +111,7 @@ export default function EspacePro() {
   return (
     <>
       <div className="entete">
-        <span className="logo">Yawilink <span>· Espace pro</span></span>
+        <span className="surtitre">Espace pro</span>
         {p.statut === 'valide' && <span className="badge">✔ Vérifié</span>}
       </div>
       {p.statut !== 'valide' && (

@@ -4,6 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { supabase, lienWhatsApp, initiales } from '@/lib/supabase';
 import { positionGardee, distanceKm, formaterDistance } from '@/lib/position';
 import Carte, { Legende } from '@/components/Carte';
+import { Retour, Bouclier, Bulle, Telephone, Route } from '@/components/Icones';
 
 export default function Profil() {
   const { id } = useParams();
@@ -21,7 +22,7 @@ export default function Profil() {
   useEffect(() => {
     setMoi(positionGardee());
     supabase.from('prestataires')
-      .select('id, nom, whatsapp, photo_url, note_moyenne, nb_avis, nb_terminees, statut, latitude, longitude, adresse, metiers(nom), prestataire_communes(communes(nom))')
+      .select('id, nom, whatsapp, photo_url, note_moyenne, nb_avis, nb_terminees, statut, latitude, longitude, adresse, demo, metiers(nom), prestataire_communes(communes(nom))')
       .eq('id', id).eq('statut', 'valide').maybeSingle()
       .then(({ data }) => (data ? setP(data) : setIntrouvable(true)));
     supabase.from('photos_travaux').select('id, url').eq('prestataire_id', id).order('created_at')
@@ -48,13 +49,14 @@ export default function Profil() {
 
   return (
     <>
-      <button className="retour" aria-label="Retour" onClick={() => router.back()}>‹</button>
+      <button className="retour" aria-label="Retour" onClick={() => router.back()}><Retour /></button>
+      {p.demo && <div className="alerte-demo"><b>Profil exemple.</b> Ce prestataire sert à montrer le fonctionnement de Yawilink : il ne reçoit pas de demandes.</div>}
       <div className="ligne" style={{ gap: 16 }}>
         {p.photo_url ? <img src={p.photo_url} alt="" className="avatar" style={{ width: 84, height: 84 }} /> : <div className="avatar" style={{ width: 84, height: 84 }}>{initiales(p.nom)}</div>}
         <div className="pile" style={{ gap: 6 }}>
           <h1 style={{ fontSize: 22 }}>{p.nom}</h1>
-          <span className="badge">✔ Prestataire vérifié</span>
-          <span className="petit">{p.nb_avis ? `★ ${p.note_moyenne} · ${p.nb_avis} avis` : 'Pas encore d\'avis'}</span>
+          {p.demo ? <span className="badge badge-demo">Profil exemple</span> : <span className="badge"><Bouclier taille={14} /> Prestataire vérifié</span>}
+          <span className="petit">{p.nb_avis ? <><span className="note">★ {p.note_moyenne}</span> · {p.nb_avis} avis</> : 'Pas encore d\'avis'}</span>
           {distance != null && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--vert)' }}>{formaterDistance(distance)} de vous</span>}
         </div>
       </div>
@@ -69,7 +71,7 @@ export default function Profil() {
           {p.adresse && <p className="petit" style={{ fontSize: 14 }}>{p.adresse}</p>}
           <Carte hauteur={220} points={[{ lat: p.latitude, lng: p.longitude, type: 'presta', titre: p.nom }, ...(moi ? [{ ...moi, type: 'moi', titre: 'Vous' }] : [])]} />
           {moi && <Legende elements={[['presta', p.nom], ['moi', 'Vous']]} />}
-          <a href={`https://www.openstreetmap.org/directions?route=${moi ? `${moi.lat},${moi.lng}` : ''};${p.latitude},${p.longitude}`} target="_blank" rel="noreferrer" style={{ fontSize: 14, fontWeight: 600 }}>Itinéraire</a>
+          <a href={`https://www.openstreetmap.org/directions?route=${moi ? `${moi.lat},${moi.lng}` : ''};${p.latitude},${p.longitude}`} target="_blank" rel="noreferrer" className="btn btn-blanc btn-petit"><Route taille={18} /> Itinéraire</a>
         </div>
       )}
       {photos.length > 0 && (
@@ -89,8 +91,8 @@ export default function Profil() {
           <textarea id="besoin" rows={3} placeholder="Décrivez la panne ou le travail en quelques mots" value={besoin} onChange={(e) => setBesoin(e.target.value)} />
         </div>
         {erreur && <div className="erreur">{erreur}</div>}
-        <button className="btn btn-vert" disabled={envoi} onClick={contacter}>{envoi ? 'Envoi…' : 'Envoyer sur WhatsApp'}</button>
-        <a className="btn btn-blanc" href={`tel:${p.whatsapp}`}>Appeler</a>
+        <button className="btn btn-vert" disabled={envoi || p.demo} onClick={contacter}><Bulle taille={20} /> {envoi ? 'Envoi…' : 'Envoyer sur WhatsApp'}</button>
+        {!p.demo && <a className="btn btn-blanc" href={`tel:${p.whatsapp}`}><Telephone taille={20} /> Appeler</a>}
         <p className="petit" style={{ fontSize: 12 }}>Votre numéro sert uniquement à recevoir la réponse et le lien pour laisser un avis.</p>
       </div>
       <div className="pile">

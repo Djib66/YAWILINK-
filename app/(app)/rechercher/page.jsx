@@ -1,15 +1,17 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { demanderPosition, positionGardee } from '@/lib/position';
+import { IconeMetier, Repere, Bouclier } from '@/components/Icones';
 
-export default function Accueil() {
+function Recherche() {
   const router = useRouter();
+  const params = useSearchParams();
   const [metiers, setMetiers] = useState([]);
   const [communes, setCommunes] = useState([]);
-  const [metier, setMetier] = useState('');
+  const [metier, setMetier] = useState(params.get('metier') || '');
   const [commune, setCommune] = useState('');
   const [position, setPosition] = useState(null);
   const [localisation, setLocalisation] = useState(''); // '' | 'attente' | message d'erreur
@@ -35,10 +37,6 @@ export default function Accueil() {
 
   return (
     <>
-      <div className="entete">
-        <span className="logo">Yawilink</span>
-        <span className="petit">Conakry</span>
-      </div>
       <div className="pile" style={{ gap: 8 }}>
         <h1>Trouvez un pro vérifié près de chez vous</h1>
         <p className="sous">Sans créer de compte. Contact direct sur WhatsApp.</p>
@@ -48,6 +46,7 @@ export default function Accueil() {
         <div className="grille2">
           {metiers.map((m) => (
             <button key={m.slug} className={`metier ${metier === m.slug ? 'actif' : ''}`} onClick={() => setMetier(m.slug)}>
+              <span className="ico"><IconeMetier slug={m.slug} /></span>
               {m.nom}
             </button>
           ))}
@@ -62,6 +61,7 @@ export default function Accueil() {
           </div>
         ) : (
           <button className="btn btn-blanc" disabled={localisation === 'attente'} onClick={localiser}>
+            <Repere taille={20} />
             {localisation === 'attente' ? 'Recherche de votre position…' : 'Utiliser ma position'}
           </button>
         )}
@@ -75,10 +75,14 @@ export default function Accueil() {
         </select>
       </div>
       <button className="btn btn-noir" disabled={!metier} onClick={chercher}>Voir les prestataires</button>
-      <div className="info">Chaque prestataire est vérifié (identité et travaux) avant d'apparaître. Les avis viennent uniquement de vrais clients.</div>
+      <div className="info" style={{ display: 'flex', gap: 10 }}><Bouclier taille={20} style={{ flex: 'none' }} /><span>Chaque prestataire est vérifié (identité et travaux) avant d'apparaître. Les avis viennent uniquement de vrais clients.</span></div>
       <p className="petit" style={{ marginTop: 'auto', textAlign: 'center', fontSize: 14 }}>
         Vous êtes prestataire ? <Link href="/pro/connexion" style={{ fontWeight: 600 }}>Inscrivez-vous</Link>
       </p>
     </>
   );
+}
+
+export default function Page() {
+  return <Suspense fallback={<p className="vide">Chargement…</p>}><Recherche /></Suspense>;
 }
