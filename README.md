@@ -21,12 +21,13 @@ Stack : Next.js 15 + Supabase + carte OpenStreetMap (Leaflet).
 | `/pro/inscription` | Prestataire | Envoyer son dossier |
 | `/pro` | Prestataire | Ses missions Yawilink et ses demandes directes |
 | `/pro/mission/[id]` | Prestataire | Mission : accepter, diagnostic (texte + photos), devis, facture |
-| `/mission/[jeton]` | Client | Lien WhatsApp : accepter le devis, puis voir et imprimer la facture |
+| `/mes-demandes`, `/mes-demandes/[id]` | Client | Espace client : suivi en direct, carte, devis à accepter, facture, messages |
+| `/mission/[jeton]` | Client | Lien de secours : devis et facture sans connexion |
 | `/admin` | Admin | Valider les dossiers, voir les demandes, traiter les plaintes |
 
 ## Mise en route
 
-1. Supabase › SQL Editor : exécuter dans l'ordre les fichiers de `supabase/migrations/` (`0001_init.sql`, `0002_geolocalisation.sql`, `0003_profils_exemples.sql`, `0004_parcours_client.sql`, puis `0005_missions.sql`). Chaque nouveau fichier ajouté plus tard s'exécute une seule fois.
+1. Supabase › SQL Editor : exécuter dans l'ordre les fichiers de `supabase/migrations/` (`0001_init.sql`, `0002_geolocalisation.sql`, `0003_profils_exemples.sql`, `0004_parcours_client.sql`, `0005_missions.sql`, puis `0006_application.sql`). Chaque nouveau fichier ajouté plus tard s'exécute une seule fois.
 2. Créer son compte sur `/pro/connexion`, puis se donner les droits admin dans SQL Editor :
    ```sql
    insert into public.admins (user_id)
@@ -70,12 +71,23 @@ Voir `docs/charte-graphique.md`. Couleurs et styles dans `app/globals.css`, logo
 Mise en route : exécuter `supabase/migrations/0004_parcours_client.sql` dans Supabase › SQL Editor, puis ajouter `NEXT_PUBLIC_TELEPHONE_YAWILINK` aux variables d'environnement.
 Pour que l'onglet Clients se mette à jour tout seul : Supabase › Database › Replication › activer Realtime sur la table `requetes`.
 
+## Tout dans l'application (sans WhatsApp)
+
+WhatsApp n'est plus utilisé entre client et prestataire. Seul l'admin garde des boutons WhatsApp facultatifs pour joindre quelqu'un.
+
+- **Compte client automatique** : à sa première demande, le téléphone du client reçoit un compte (connexion anonyme Supabase), sans formulaire. Il retrouve tout dans « Mes demandes ». À activer : Supabase › Authentication › Sign In / Providers › **Allow anonymous sign-ins**.
+- **Étapes en direct** : demande reçue → prestataire trouvé → en route (carte en direct) → arrivé → diagnostic et devis (le client accepte dans l'application) → travaux → terminé, la facture arrive dans l'espace du client.
+- **Messagerie** dans chaque demande : client, prestataire et équipe Yawilink.
+- **Notifications** (cloche en haut) : nouvelle mission pour le prestataire, chaque étape pour le client, nouvelles demandes et refus pour l'admin, validation du dossier pour le prestataire.
+- Depuis la fiche d'un prestataire, « Envoyer ma demande » crée une mission envoyée directement à ce prestataire.
+- Temps réel : `0006_application.sql` ajoute les tables à la publication `supabase_realtime`.
+
 ## Missions des prestataires (diagnostic, devis, facture)
 
-1. Admin › onglet Clients : « Envoyer à un prestataire ». Il reçoit sur WhatsApp le lien de la mission.
-2. `/pro/mission/[id]` : il **accepte** (ou refuse : la demande revient à l'admin avec le motif), ouvre l'itinéraire, fait le **diagnostic** (texte + 3 photos), puis le **devis** (lignes pièce / main-d'œuvre / déplacement, total en GNF) qu'il envoie au client sur WhatsApp.
-3. `/mission/[jeton]` : le client (sans compte) lit le diagnostic et **accepte ou refuse** le devis. Refusé : le prestataire peut le modifier et le renvoyer.
-4. Travaux finis : le prestataire génère la **facture** (numéro `YL-année-00001`), envoyée au client par WhatsApp, imprimable en PDF. L'admin voit l'étape, le montant et la facture de chaque demande.
+1. Admin › onglet Clients : « Envoyer à un prestataire ». Il reçoit une notification dans son espace pro.
+2. `/pro/mission/[id]` : il **accepte** (ou refuse : la demande revient à l'admin avec le motif), **part** (sa position est partagée avec le client), signale son **arrivée**, fait le **diagnostic** (texte + 3 photos), puis le **devis** (lignes pièce / main-d'œuvre / déplacement, total en GNF).
+3. Le client accepte ou refuse le devis dans son espace. Refusé : le prestataire peut le modifier et le renvoyer.
+4. Le prestataire **commence les travaux**, puis **termine** : la **facture** (numéro `YL-année-00001`) arrive dans l'espace du client, imprimable en PDF. L'admin voit l'étape, le montant et la facture de chaque demande.
 
 Paiement Orange Money / MTN MoMo : prochaine étape (pour l'instant le client paie le prestataire directement).
 

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Logo from '@/components/Logo';
+import Cloche from '@/components/Cloche';
 
 export function EnTeteSite() {
   return (
@@ -25,7 +26,7 @@ export function EnTeteApp() {
     <header className="barre">
       <div className="barre-int" style={{ maxWidth: 520 }}>
         <Logo taille={22} />
-        <Link href="/pro/connexion" style={{ fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>Espace pro</Link>
+        <Cloche />
       </div>
     </header>
   );
@@ -37,7 +38,7 @@ export function PiedDePage() {
       <div className="pied-int">
         <div className="pile" style={{ gap: 14 }}>
           <Logo sombre />
-          <p style={{ fontSize: 14, maxWidth: 320 }}>Le bon pro, tout près. Des artisans vérifiés à Conakry, contactés directement sur WhatsApp.</p>
+          <p style={{ fontSize: 14, maxWidth: 320 }}>Le bon pro, tout près. Des artisans vérifiés à Conakry : demande, suivi, devis et facture dans l'application.</p>
         </div>
         <div>
           <h4>Services</h4>

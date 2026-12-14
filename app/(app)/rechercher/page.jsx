@@ -39,7 +39,7 @@ function Recherche() {
     <>
       <div className="pile" style={{ gap: 8 }}>
         <h1>Trouvez un pro vérifié près de chez vous</h1>
-        <p className="sous">Sans créer de compte. Contact direct sur WhatsApp.</p>
+        <p className="sous">Sans inscription. Demande, suivi et facture dans l'application.</p>
       </div>
       <div className="pile">
         <h2 style={{ fontSize: 13 }}>1. De quoi avez-vous besoin ?</h2>

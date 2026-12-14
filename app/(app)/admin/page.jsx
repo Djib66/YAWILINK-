@@ -62,16 +62,14 @@ export default function Admin() {
     const { error } = await supabase.from('prestataires').update({ statut: 'valide', valide_le: new Date().toISOString(), motif_refus: null }).eq('id', d.id);
     if (error) { alert(error.message); return; }
     setDossiers((ds) => ds.filter((x) => x.id !== d.id));
-    window.open(lienWhatsApp(d.whatsapp, `Bonjour ${d.nom}, votre profil Yawilink est validé ! Vous êtes maintenant visible par les clients.`), '_blank');
   }
 
   async function refuser(d) {
-    const motif = prompt('Motif du refus (envoyé au prestataire) :');
+    const motif = prompt('Motif du refus (affiché dans l\'espace pro du prestataire) :');
     if (motif === null) return;
     const { error } = await supabase.from('prestataires').update({ statut: 'refuse', motif_refus: motif }).eq('id', d.id);
     if (error) { alert(error.message); return; }
     setDossiers((ds) => ds.filter((x) => x.id !== d.id));
-    window.open(lienWhatsApp(d.whatsapp, `Bonjour ${d.nom}, votre dossier Yawilink n'a pas été validé. Motif : ${motif}`), '_blank');
   }
 
   async function suspendre(prestaId) {
@@ -144,7 +142,7 @@ export default function Admin() {
               </div>
             </div>
           ))}
-          <p className="petit">Un prestataire validé apparaît aussitôt dans la liste client. Le bouton ouvre WhatsApp pour le prévenir.</p>
+          <p className="petit">Un prestataire validé apparaît aussitôt dans la liste client. Il est prévenu par une notification dans son espace pro.</p>
         </>
       )}
 

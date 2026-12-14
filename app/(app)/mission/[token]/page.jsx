@@ -6,7 +6,7 @@ import { lienAppel, TELEPHONE_YAWILINK } from '@/lib/config';
 import { gnf } from '@/lib/mission';
 import DevisLecture from '@/components/DevisLecture';
 
-// Page du client (sans compte), ouverte depuis le lien WhatsApp : devis à accepter, puis facture
+// Lien de secours du client (sans connexion) : devis à accepter, puis facture. Le suivi complet est dans /mes-demandes.
 export default function MissionClient() {
   const { token } = useParams();
   const [m, setM] = useState(undefined); // undefined = chargement, null = lien invalide

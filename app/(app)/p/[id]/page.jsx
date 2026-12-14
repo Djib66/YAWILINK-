@@ -1,7 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { supabase, lienWhatsApp, initiales } from '@/lib/supabase';
+import { supabase, initiales } from '@/lib/supabase';
+import { assurerSession } from '@/lib/compte';
+import { lienAppel } from '@/lib/config';
 import { positionGardee, distanceKm, formaterDistance } from '@/lib/position';
 import Carte, { Legende } from '@/components/Carte';
 import { Retour, Bouclier, Bulle, Telephone, Route } from '@/components/Icones';
@@ -15,6 +17,7 @@ export default function Profil() {
   const [avis, setAvis] = useState([]);
   const [tel, setTel] = useState('');
   const [besoin, setBesoin] = useState('');
+  const [repere, setRepere] = useState('');
   const [erreur, setErreur] = useState('');
   const [envoi, setEnvoi] = useState(false);
   const [moi, setMoi] = useState(null);
@@ -22,7 +25,7 @@ export default function Profil() {
   useEffect(() => {
     setMoi(positionGardee());
     supabase.from('prestataires')
-      .select('id, nom, whatsapp, photo_url, note_moyenne, nb_avis, nb_terminees, statut, latitude, longitude, adresse, demo, metiers(nom), prestataire_communes(communes(nom))')
+      .select('id, nom, photo_url, note_moyenne, nb_avis, nb_terminees, statut, latitude, longitude, adresse, demo, metiers(nom, slug), prestataire_communes(communes(nom))')
       .eq('id', id).eq('statut', 'valide').maybeSingle()
       .then(({ data }) => (data ? setP(data) : setIntrouvable(true)));
     supabase.from('photos_travaux').select('id, url').eq('prestataire_id', id).order('created_at')
@@ -32,14 +35,24 @@ export default function Profil() {
       .then(({ data }) => setAvis(data || []));
   }, [id]);
 
+  // Demande envoyée dans l'application, directement à ce prestataire (il l'accepte dans son espace pro)
   async function contacter() {
     setErreur('');
-    if (!tel.trim() || besoin.trim().length < 3) { setErreur('Indiquez votre numéro et votre besoin.'); return; }
+    const numero = tel.replace(/[^\d+]/g, '');
+    if (besoin.trim().length < 3) { setErreur('Décrivez votre besoin.'); return; }
+    if (numero.replace('+', '').length < 8) { setErreur('Indiquez votre numéro de téléphone.'); return; }
+    if (!moi && repere.trim().length < 3) { setErreur('Indiquez votre quartier ou un repère.'); return; }
     setEnvoi(true);
-    const { error } = await supabase.rpc('creer_demande', { p_prestataire_id: id, p_telephone: tel.trim(), p_besoin: besoin.trim(), p_lat: moi?.lat ?? null, p_lng: moi?.lng ?? null });
-    setEnvoi(false);
-    if (error) { setErreur(error.message); return; }
-    window.location.href = lienWhatsApp(p.whatsapp, `Bonjour, je vous contacte via Yawilink.\n\n${besoin.trim()}`);
+    try {
+      await assurerSession();
+      const { data: idDemande, error } = await supabase.rpc('creer_requete', {
+        p_metier: p.metiers?.slug, p_description: besoin.trim(), p_telephone: numero,
+        p_latitude: moi?.lat ?? null, p_longitude: moi?.lng ?? null, p_repere: repere.trim() || null,
+        p_prestataire_id: id,
+      });
+      if (error) throw new Error(error.message);
+      router.push(`/mes-demandes/${idDemande}`);
+    } catch (e) { setErreur(e.message); setEnvoi(false); }
   }
 
   if (introuvable) return <p className="vide">Ce prestataire n'est pas disponible.</p>;
@@ -81,19 +94,25 @@ export default function Profil() {
         </div>
       )}
       <div className="carte" style={{ gap: 14 }}>
-        <h2>Contacter ce prestataire</h2>
-        <div className="champ">
-          <label htmlFor="tel">Votre numéro WhatsApp</label>
-          <input id="tel" type="tel" inputMode="tel" placeholder="+224" value={tel} onChange={(e) => setTel(e.target.value)} />
-        </div>
+        <h2>Demander une intervention</h2>
         <div className="champ">
           <label htmlFor="besoin">Votre besoin</label>
           <textarea id="besoin" rows={3} placeholder="Décrivez la panne ou le travail en quelques mots" value={besoin} onChange={(e) => setBesoin(e.target.value)} />
         </div>
+        {!moi && (
+          <div className="champ">
+            <label htmlFor="repere">Où êtes-vous ?</label>
+            <input id="repere" type="text" placeholder="Quartier, repère" value={repere} onChange={(e) => setRepere(e.target.value)} />
+          </div>
+        )}
+        <div className="champ">
+          <label htmlFor="tel">Votre numéro de téléphone</label>
+          <input id="tel" type="tel" inputMode="tel" placeholder="6XX XX XX XX" value={tel} onChange={(e) => setTel(e.target.value)} />
+        </div>
         {erreur && <div className="erreur">{erreur}</div>}
-        <button className="btn btn-vert" disabled={envoi || p.demo} onClick={contacter}><Bulle taille={20} /> {envoi ? 'Envoi…' : 'Envoyer sur WhatsApp'}</button>
-        {!p.demo && <a className="btn btn-blanc" href={`tel:${p.whatsapp}`}><Telephone taille={20} /> Appeler</a>}
-        <p className="petit" style={{ fontSize: 12 }}>Votre numéro sert uniquement à recevoir la réponse et le lien pour laisser un avis.</p>
+        <button className="btn btn-vert" disabled={envoi || p.demo} onClick={contacter}><Bulle taille={20} /> {envoi ? 'Envoi…' : 'Envoyer ma demande'}</button>
+        <a className="btn btn-blanc" href={lienAppel()}><Telephone taille={20} /> Appeler Yawilink 24h/24</a>
+        <p className="petit" style={{ fontSize: 12 }}>Vous suivez ensuite chaque étape dans l'application : acceptation, trajet, devis, facture et messages.</p>
       </div>
       <div className="pile">
         <h2>Avis des clients</h2>

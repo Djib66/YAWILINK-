@@ -1,19 +1,20 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { trouverMetier } from '@/lib/metiers';
 import { TELEPHONE_YAWILINK, lienAppel } from '@/lib/config';
 import { compresserImage } from '@/lib/images';
 import { garderPosition } from '@/lib/position';
+import { assurerSession } from '@/lib/compte';
 
 const MAX_PHOTOS = 3;
 
 export default function Service() {
   const { slug } = useParams();
   const metier = trouverMetier(slug);
-  const [mode, setMode] = useState('choix'); // choix | ecrire | envoye
+  const [mode, setMode] = useState('choix'); // choix | ecrire
 
   if (!metier) {
     return (
@@ -37,8 +38,7 @@ export default function Service() {
       </div>
 
       {mode === 'choix' && <Choix metier={metier} onEcrire={() => setMode('ecrire')} />}
-      {mode === 'ecrire' && <Formulaire metier={metier} onEnvoye={() => setMode('envoye')} />}
-      {mode === 'envoye' && <Envoye metier={metier} />}
+      {mode === 'ecrire' && <Formulaire metier={metier} />}
     </>
   );
 }
@@ -61,7 +61,7 @@ function Choix({ metier, onEcrire }) {
       <button className="option option-ecrire" onClick={onEcrire}>
         <span className="option-icone" aria-hidden>📸</span>
         <span className="option-titre">Écrire et envoyer une photo</span>
-        <span className="option-texte">Décrivez le problème, ajoutez une photo. On vous rappelle tout de suite.</span>
+        <span className="option-texte">Décrivez le problème, ajoutez une photo. Suivez ensuite chaque étape ici, dans l'application.</span>
       </button>
 
       <div className="info">✓ Professionnels vérifiés (identité et travaux) &nbsp;·&nbsp; ✓ Sans créer de compte</div>
@@ -69,7 +69,8 @@ function Choix({ metier, onEcrire }) {
   );
 }
 
-function Formulaire({ metier, onEnvoye }) {
+function Formulaire({ metier }) {
+  const router = useRouter();
   const [description, setDescription] = useState('');
   const [photos, setPhotos] = useState([]); // { fichier, apercu }
   const [telephone, setTelephone] = useState('');
@@ -130,6 +131,9 @@ function Formulaire({ metier, onEnvoye }) {
 
     setEnvoi(true);
     try {
+      // 0. Espace client automatique (sans formulaire) pour suivre la demande dans l'application
+      await assurerSession();
+
       // 1. Envoi des photos (dossier unique pour cette demande)
       const dossier = crypto.randomUUID();
       const chemins = [];
@@ -142,7 +146,7 @@ function Formulaire({ metier, onEnvoye }) {
       }
 
       // 2. Enregistrement de la demande
-      const { error } = await supabase.rpc('creer_requete', {
+      const { data: id, error } = await supabase.rpc('creer_requete', {
         p_metier: metier.slug,
         p_description: description.trim() || '(photo uniquement)',
         p_telephone: tel,
@@ -154,7 +158,7 @@ function Formulaire({ metier, onEnvoye }) {
         p_photos: chemins,
       });
       if (error) throw new Error(error.message);
-      onEnvoye();
+      router.push(`/mes-demandes/${id}`); // suivi en direct de la demande
     } catch (err) {
       setErreur(err.message || 'Une erreur est survenue. Réessayez ou appelez-nous.');
     } finally {
@@ -217,7 +221,7 @@ function Formulaire({ metier, onEnvoye }) {
 
       {/* 4. Contact */}
       <div className="champ">
-        <label htmlFor="telephone">4. Votre numéro (on vous rappelle)</label>
+        <label htmlFor="telephone">4. Votre numéro (si on doit vous appeler)</label>
         <input id="telephone" type="tel" inputMode="tel" autoComplete="tel" placeholder="6XX XX XX XX" value={telephone} onChange={(e) => setTelephone(e.target.value)} />
         <input type="text" autoComplete="name" placeholder="Votre prénom (facultatif)" value={nom} onChange={(e) => setNom(e.target.value)} />
       </div>
@@ -229,17 +233,5 @@ function Formulaire({ metier, onEnvoye }) {
       </button>
       <a href={lienAppel()} className="petit" style={{ textAlign: 'center' }}>Pressé ? Appelez-nous : {TELEPHONE_YAWILINK}</a>
     </form>
-  );
-}
-
-function Envoye({ metier }) {
-  return (
-    <div className="pile" style={{ gap: 18, textAlign: 'center', alignItems: 'center', paddingTop: 24 }}>
-      <div className="succes-rond" aria-hidden>✓</div>
-      <h1 style={{ fontSize: 24 }}>Demande reçue !</h1>
-      <p className="sous">L'équipe Yawilink cherche le {metier.nom.toLowerCase()} le plus proche de vous. <b>On vous appelle dans quelques minutes.</b></p>
-      <a href={lienAppel()} className="btn btn-blanc">📞 Appeler Yawilink</a>
-      <Link href="/" className="petit">Retour à l'accueil</Link>
-    </div>
   );
 }

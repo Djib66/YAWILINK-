@@ -53,7 +53,7 @@ export default function Inscription() {
 
   async function envoyer() {
     setErreur('');
-    if (!nom.trim() || !whatsapp.trim() || !metier || zones.length === 0) { setErreur('Remplissez votre nom, WhatsApp, métier et au moins une commune.'); return; }
+    if (!nom.trim() || !whatsapp.trim() || !metier || zones.length === 0) { setErreur('Remplissez votre nom, téléphone, métier et au moins une commune.'); return; }
     if (!lieu) { setErreur('Indiquez où se trouve votre atelier sur la carte.'); return; }
     if (travaux.length < 3) { setErreur('Ajoutez au moins 3 photos de vos travaux.'); return; }
     if (!identite) { setErreur('Ajoutez votre pièce d\'identité.'); return; }
@@ -97,7 +97,7 @@ export default function Inscription() {
           <input id="nom" value={nom} onChange={(e) => setNom(e.target.value)} />
         </div>
         <div className="champ">
-          <label htmlFor="wa">Numéro WhatsApp</label>
+          <label htmlFor="wa">Numéro de téléphone</label>
           <input id="wa" type="tel" inputMode="tel" placeholder="+224" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
         </div>
         <div className="champ">
@@ -147,7 +147,7 @@ export default function Inscription() {
       </div>
       {erreur && <div className="erreur">{erreur}</div>}
       <button className="btn btn-vert" disabled={envoi} onClick={envoyer}>{envoi ? 'Envoi en cours…' : 'Envoyer mon dossier'}</button>
-      <p className="petit" style={{ textAlign: 'center' }}>Vous recevrez la réponse sur WhatsApp.</p>
+      <p className="petit" style={{ textAlign: 'center' }}>Vous recevrez la réponse par notification dans votre espace pro.</p>
     </>
   );
 }

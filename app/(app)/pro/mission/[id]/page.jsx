@@ -2,15 +2,17 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { supabase, lienWhatsApp } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase';
 import { trouverMetier } from '@/lib/metiers';
 import { lienAppel } from '@/lib/config';
 import { compresserImage } from '@/lib/images';
-import { gnf, CATEGORIES_LIGNE, ETAPES, FRISE, indexFrise, totalLignes, lienMissionClient } from '@/lib/mission';
+import { gnf, CATEGORIES_LIGNE, ETAPES, FRISE, indexFrise, totalLignes } from '@/lib/mission';
+import { demanderPosition } from '@/lib/position';
+import Chat from '@/components/Chat';
 import Carte from '@/components/Carte';
 import DevisLecture from '@/components/DevisLecture';
 
-const DIAG_MODIFIABLE = ['acceptee', 'diagnostic_fait', 'devis_refuse'];
+const DIAG_MODIFIABLE = ['arrive', 'diagnostic_fait', 'devis_refuse'];
 const DEVIS_MODIFIABLE = ['diagnostic_fait', 'devis_envoye', 'devis_refuse'];
 const MAX_PHOTOS = 3;
 
@@ -39,6 +41,28 @@ export default function Mission() {
     });
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // En route : la position est envoyée au client toutes les 15 s tant que cette page reste ouverte
+  useEffect(() => {
+    if (m?.etape !== 'en_route' || !('geolocation' in navigator)) return undefined;
+    let dernier = 0;
+    const veille = navigator.geolocation.watchPosition((x) => {
+      if (Date.now() - dernier < 15000) return;
+      dernier = Date.now();
+      supabase.rpc('maj_position_mission', { p_id: m.id, p_lat: x.coords.latitude, p_lng: x.coords.longitude });
+    }, () => {}, { enableHighAccuracy: true, maximumAge: 5000 });
+    return () => navigator.geolocation.clearWatch(veille);
+  }, [m?.etape, m?.id]);
+
+  // Le client répond au devis : mise à jour en direct (et relecture toutes les 20 s en secours)
+  useEffect(() => {
+    const canal = supabase.channel(`mission-${id}`)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'requetes', filter: `id=eq.${id}` }, (p) => {
+        if (p.new.etape !== m?.etape) charger();
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(canal); };
+  }, [id, m?.etape]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // En attente du client : on vérifie toutes les 20 s s'il a répondu au devis
   useEffect(() => {
     if (m?.etape !== 'devis_envoye') return undefined;
@@ -60,7 +84,12 @@ export default function Mission() {
   const metier = trouverMetier(m.metier_slug);
   const etape = ETAPES[m.etape] || { nom: m.statut, classe: '' };
   const client = m.latitude != null ? { lat: m.latitude, lng: m.longitude } : null;
-  const ouvrirWhatsApp = (texte) => window.open(lienWhatsApp(m.client_telephone, texte), '_blank');
+
+  async function partir() {
+    let pos = null;
+    try { pos = await demanderPosition(); } catch { /* sans GPS : le client voit seulement l'étape */ }
+    appeler('partir_mission', { p_id: m.id, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null });
+  }
 
   return (
     <>
@@ -91,10 +120,7 @@ export default function Mission() {
           </>
         )}
         {m.etape !== 'a_accepter' && (
-          <div className="grille2" style={{ gap: 8 }}>
-            <a className="btn btn-vert btn-petit" href={lienAppel(m.client_telephone)}>📞 Appeler</a>
-            <button className="btn btn-blanc btn-petit" onClick={() => ouvrirWhatsApp('Bonjour, ici votre prestataire Yawilink. J\'ai bien reçu votre demande, j\'arrive.')}>WhatsApp</button>
-          </div>
+          <a className="btn btn-blanc btn-petit" href={lienAppel(m.client_telephone)}>📞 Appeler le client</a>
         )}
       </section>
 
@@ -114,41 +140,67 @@ export default function Mission() {
         </section>
       )}
 
-      {/* ---------- 2. Diagnostic ---------- */}
-      {m.etape && m.etape !== 'a_accepter' && (
+      {/* ---------- 2. Trajet ---------- */}
+      {m.etape === 'acceptee' && (
+        <section className="carte">
+          <h2>Prêt à partir ?</h2>
+          <p className="petit">Le client est prévenu dans l'application et suit votre trajet sur la carte. Gardez cette page ouverte pendant le trajet.</p>
+          <button className="btn btn-vert" onClick={partir}>🚗 Je pars chez le client</button>
+          <button className="btn btn-blanc btn-petit" onClick={() => appeler('arriver_mission', { p_id: m.id })}>Je suis déjà sur place</button>
+        </section>
+      )}
+      {m.etape === 'en_route' && (
+        <section className="carte" style={{ borderColor: 'var(--vert)' }}>
+          <h2>🚗 En route</h2>
+          <p className="petit">Votre position est partagée avec le client tant que cette page reste ouverte.</p>
+          <button className="btn btn-vert" onClick={() => appeler('arriver_mission', { p_id: m.id })}>📍 Je suis arrivé</button>
+        </section>
+      )}
+
+      {/* ---------- 3. Diagnostic ---------- */}
+      {m.etape && !['a_accepter', 'acceptee', 'en_route'].includes(m.etape) && (
         DIAG_MODIFIABLE.includes(m.etape)
           ? <Diagnostic mission={m} onEnregistre={charger} setErreur={setErreur} />
           : <section className="carte"><h2>Diagnostic</h2><p style={{ fontSize: 15 }}>{m.diagnostic}</p></section>
       )}
 
-      {/* ---------- 3. Devis ---------- */}
-      {m.diagnostic && ['diagnostic_fait', 'devis_envoye', 'devis_refuse', 'devis_accepte', 'facturee'].includes(m.etape) && (
+      {/* ---------- 4. Devis ---------- */}
+      {m.diagnostic && ['diagnostic_fait', 'devis_envoye', 'devis_refuse', 'devis_accepte', 'travaux', 'facturee'].includes(m.etape) && (
         DEVIS_MODIFIABLE.includes(m.etape)
-          ? <Devis mission={m} onChange={charger} setErreur={setErreur} ouvrirWhatsApp={ouvrirWhatsApp} />
+          ? <Devis mission={m} onChange={charger} setErreur={setErreur} />
           : <DevisLecture lignes={m.devis_lignes} total={m.montant_total} titre={m.etape === 'facturee' ? 'Détail facturé' : 'Devis accepté par le client'} />
       )}
 
-      {/* ---------- 4. Facture ---------- */}
+      {/* ---------- 5. Travaux et facture ---------- */}
       {m.etape === 'devis_accepte' && (
         <section className="carte" style={{ borderColor: 'var(--vert)' }}>
           <h2>✅ Le client a accepté le devis</h2>
-          <p className="petit">Faites les travaux. Quand c'est fini, générez la facture : le client la reçoit sur WhatsApp.</p>
+          <p className="petit">Prévenez-le quand vous commencez : il suit l'avancement dans l'application.</p>
+          <button className="btn btn-vert" onClick={() => appeler('commencer_travaux', { p_id: m.id })}>🔧 Je commence les travaux</button>
+        </section>
+      )}
+      {m.etape === 'travaux' && (
+        <section className="carte" style={{ borderColor: 'var(--vert)' }}>
+          <h2>🔧 Travaux en cours</h2>
+          <p className="petit">Quand c'est fini, générez la facture : le client la reçoit aussitôt dans son espace Yawilink.</p>
           <button className="btn btn-vert" onClick={async () => {
-            if (!confirm(`Travaux terminés ? La facture de ${gnf(m.montant_total)} va être générée.`)) return;
-            const token = await appeler('terminer_mission', { p_id: m.id });
-            if (token) ouvrirWhatsApp(`Travaux terminés. Voici votre facture Yawilink de ${gnf(m.montant_total)} : ${lienMissionClient(token)}`);
-          }}>Travaux terminés : générer la facture</button>
+            if (!confirm(`Travaux terminés ? La facture de ${gnf(m.montant_total)} va être envoyée au client.`)) return;
+            await appeler('terminer_mission', { p_id: m.id });
+          }}>Travaux terminés : envoyer la facture</button>
         </section>
       )}
       {m.etape === 'facturee' && (
         <section className="carte" style={{ borderColor: 'var(--vert)' }}>
-          <h2>🧾 Facture {m.facture_numero}</h2>
+          <h2>🧾 Facture {m.facture_numero} envoyée</h2>
           <p>Total : <b>{gnf(m.montant_total)}</b> · {new Date(m.facture_le).toLocaleDateString('fr-FR')}</p>
-          <div className="grille2" style={{ gap: 8 }}>
-            <a className="btn btn-blanc btn-petit" href={`/mission/${m.client_token}`} target="_blank" rel="noreferrer">Voir la facture</a>
-            <button className="btn btn-blanc btn-petit" onClick={() => ouvrirWhatsApp(`Votre facture Yawilink : ${lienMissionClient(m.client_token)}`)}>Renvoyer au client</button>
-          </div>
+          <p className="petit">Le client l'a reçue dans son espace Yawilink.</p>
+          <a className="btn btn-blanc btn-petit" href={`/mission/${m.client_token}`} target="_blank" rel="noreferrer">Voir la facture</a>
         </section>
+      )}
+
+      {/* ---------- Messages avec le client ---------- */}
+      {m.etape && m.etape !== 'a_accepter' && (
+        <Chat requeteId={m.id} monRole="prestataire" titre="Messages avec le client" vide="Écrivez au client : heure d'arrivée, question sur la panne…" />
       )}
     </>
   );
@@ -208,7 +260,7 @@ function Diagnostic({ mission: m, onEnregistre, setErreur }) {
   return (
     <section className="carte">
       <h2>Diagnostic</h2>
-      <p className="petit">Sur place, décrivez la panne constatée et prenez-la en photo. Le client verra ce diagnostic avec le devis.</p>
+      <p className="petit">Décrivez la panne constatée et prenez-la en photo. Le client verra ce diagnostic avec le devis, dans l'application.</p>
       <textarea rows={4} maxLength={2000} placeholder="Ex. : thermostat bloqué fermé, plus de liquide de refroidissement. Durite en bon état." value={texte} onChange={(e) => setTexte(e.target.value)} />
       <div className="grille3">
         {photos.map((p) => (
@@ -231,7 +283,7 @@ function Diagnostic({ mission: m, onEnregistre, setErreur }) {
   );
 }
 
-function Devis({ mission: m, onChange, setErreur, ouvrirWhatsApp }) {
+function Devis({ mission: m, onChange, setErreur }) {
   const [lignes, setLignes] = useState(() => m.devis_lignes.length
     ? m.devis_lignes.map(({ categorie, libelle, quantite, prix_unitaire }) => ({ categorie, libelle, quantite: Number(quantite), prix_unitaire: Number(prix_unitaire) }))
     : [{ categorie: 'main_oeuvre', libelle: "Main-d'œuvre", quantite: 1, prix_unitaire: '' }]);
@@ -248,21 +300,20 @@ function Devis({ mission: m, onChange, setErreur, ouvrirWhatsApp }) {
     if (propres.some((l) => l.prix_unitaire === '' || Number(l.prix_unitaire) < 0 || !(Number(l.quantite) > 0))) { setErreur('Indiquez une quantité et un prix pour chaque ligne.'); return; }
     if (envoyer && !confirm(`Envoyer ce devis de ${gnf(total)} au client ?`)) return;
     setEnvoi(true);
-    const { data: token, error } = await supabase.rpc('enregistrer_devis', {
+    const { error } = await supabase.rpc('enregistrer_devis', {
       p_id: m.id,
       p_envoyer: envoyer,
       p_lignes: propres.map((l) => ({ categorie: l.categorie, libelle: String(l.libelle).trim(), quantite: Number(l.quantite), prix_unitaire: Math.round(Number(l.prix_unitaire)) })),
     });
     setEnvoi(false);
     if (error) { setErreur(error.message); return; }
-    if (envoyer) ouvrirWhatsApp(`Bonjour, voici le diagnostic et le devis pour votre ${trouverMetier(m.metier_slug)?.nom?.toLowerCase() || 'intervention'} (${gnf(total)}). Acceptez-le ici : ${lienMissionClient(token)}`);
     onChange();
   }
 
   return (
     <section className="carte">
       <div className="entete"><h2>Devis</h2><span className="petit">Montants en GNF</span></div>
-      {m.etape === 'devis_refuse' && <div className="erreur">Le client a refusé le devis. Modifiez-le puis renvoyez-le, ou appelez-le pour en parler.</div>}
+      {m.etape === 'devis_refuse' && <div className="erreur">Le client a refusé le devis. Modifiez-le puis renvoyez-le, ou écrivez-lui ci-dessous.</div>}
       {m.etape === 'devis_envoye' && <div className="info">Devis envoyé le {new Date(m.devis_envoye_le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}. En attente de la réponse du client… (vous pouvez encore le modifier)</div>}
 
       {lignes.map((l, i) => (

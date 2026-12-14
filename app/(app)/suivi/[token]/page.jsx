@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { distanceKm, formaterDistance } from '@/lib/position';
 import Carte, { Legende } from '@/components/Carte';
 
-// Le client suit l'arrivée du prestataire, sans compte, avec le lien reçu sur WhatsApp
+// Ancien suivi des demandes directes (table demandes). Les nouvelles demandes se suivent dans /mes-demandes/[id].
 export default function Suivi() {
   const { token } = useParams();
   const [s, setS] = useState(undefined);
