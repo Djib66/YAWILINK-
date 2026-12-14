@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { trouverMetier } from '@/lib/metiers';
 import { TELEPHONE_YAWILINK, lienAppel } from '@/lib/config';
 import { compresserImage } from '@/lib/images';
+import { garderPosition } from '@/lib/position';
 
 const MAX_PHOTOS = 3;
 
@@ -83,7 +84,11 @@ function Formulaire({ metier, onEnvoye }) {
     if (!('geolocation' in navigator)) { setPosition({ etat: 'indispo' }); return; }
     setPosition({ etat: 'attente' });
     navigator.geolocation.getCurrentPosition(
-      (p) => setPosition({ etat: 'ok', lat: p.coords.latitude, lng: p.coords.longitude, precision: Math.round(p.coords.accuracy) }),
+      (p) => {
+        const pos = { lat: p.coords.latitude, lng: p.coords.longitude };
+        garderPosition(pos); // partagée avec le reste du site (liste, suivi)
+        setPosition({ etat: 'ok', ...pos, precision: Math.round(p.coords.accuracy) });
+      },
       (e) => setPosition({ etat: e.code === 1 ? 'refuse' : 'indispo' }),
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
     );

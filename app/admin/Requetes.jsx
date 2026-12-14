@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { supabase, lienWhatsApp } from '@/lib/supabase';
 import { trouverMetier } from '@/lib/metiers';
 import { lienAppel } from '@/lib/config';
+import { distanceKm, formaterDistance } from '@/lib/position';
+import Carte, { Legende } from '@/components/Carte';
 
 const LIBELLES = { nouvelle: 'Nouvelle', en_traitement: 'En traitement', assignee: 'Prestataire envoyé', terminee: 'Terminée', annulee: 'Annulée' };
 const FILTRES = [
@@ -39,7 +41,7 @@ export default function Requetes({ onCompte }) {
   useEffect(() => { charger(); }, [filtre]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    supabase.from('prestataires').select('id, nom, whatsapp, metiers(slug), prestataire_communes(communes(nom))')
+    supabase.from('prestataires').select('id, nom, whatsapp, latitude, longitude, adresse, metiers(slug), prestataire_communes(communes(nom))')
       .eq('statut', 'valide').order('nom').then(({ data }) => setPrestataires(data || []));
 
     // Nouvelle requête : on recharge automatiquement (Supabase Realtime, s'il est activé sur la table)
@@ -83,7 +85,13 @@ export default function Requetes({ onCompte }) {
       {requetes.length === 0 && <p className="vide">Aucune demande.</p>}
       {requetes.map((r) => {
         const m = trouverMetier(r.metier_slug);
-        const candidats = prestataires.filter((p) => p.metiers?.slug === r.metier_slug);
+        const client = r.latitude != null ? { lat: r.latitude, lng: r.longitude } : null;
+        // Prestataires du métier, du plus proche au plus loin (si on connaît la position du client)
+        const candidats = prestataires
+          .filter((p) => p.metiers?.slug === r.metier_slug)
+          .map((p) => ({ ...p, km: client && p.latitude != null ? distanceKm(client, { lat: p.latitude, lng: p.longitude }) : null }))
+          .sort((a, b) => (a.km ?? Infinity) - (b.km ?? Infinity));
+        const enCours = ['nouvelle', 'en_traitement', 'assignee'].includes(r.statut);
         return (
           <div key={r.id} className="carte" style={{ gap: 10, opacity: ['terminee', 'annulee'].includes(r.statut) ? 0.6 : 1 }}>
             <div className="entete">
@@ -97,6 +105,16 @@ export default function Requetes({ onCompte }) {
               <div className="grille3">
                 {photos[r.id].map((u) => <a key={u} href={u} target="_blank" rel="noreferrer"><img src={u} alt="Photo du client" className="photo" /></a>)}
               </div>
+            )}
+
+            {client && enCours && (
+              <>
+                <Carte hauteur={220} points={[
+                  { ...client, type: 'client', titre: `Client · ${r.client_telephone}` },
+                  ...candidats.filter((p) => p.km != null).slice(0, 5).map((p) => ({ lat: p.latitude, lng: p.longitude, type: 'presta', titre: `${p.nom} · ${formaterDistance(p.km)}` })),
+                ]} />
+                <Legende elements={[['client', 'Client'], ['presta', `${m?.nom || 'Prestataire'} (5 plus proches)`]]} />
+              </>
             )}
 
             <div className="pile" style={{ gap: 4 }}>
@@ -116,13 +134,13 @@ export default function Requetes({ onCompte }) {
               <button className="btn btn-noir btn-petit" onClick={() => changer(r, { statut: 'en_traitement' })}>Je m'en occupe</button>
             )}
 
-            {['nouvelle', 'en_traitement', 'assignee'].includes(r.statut) && (
+            {enCours && (
               <div className="champ">
                 <label>{r.prestataires ? `Prestataire : ${r.prestataires.nom}` : 'Envoyer à un prestataire'}</label>
                 <select value="" onChange={(e) => assigner(r, e.target.value)}>
                   <option value="">{candidats.length ? (r.prestataires ? 'Changer de prestataire…' : 'Choisir…') : `Aucun ${m?.nom?.toLowerCase() || 'prestataire'} validé`}</option>
                   {candidats.map((p) => (
-                    <option key={p.id} value={p.id}>{p.nom} — {p.prestataire_communes.map((z) => z.communes?.nom).join(', ')}</option>
+                    <option key={p.id} value={p.id}>{p.nom}{p.km != null ? ` · ${formaterDistance(p.km)}` : ''} — {p.adresse || p.prestataire_communes.map((z) => z.communes?.nom).join(', ')}</option>
                   ))}
                 </select>
               </div>

@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import { demanderPosition } from '@/lib/position';
+import Carte from '@/components/Carte';
 
 async function envoyerFichier(bucket, uid, fichier) {
   const ext = (fichier.name.split('.').pop() || 'jpg').toLowerCase();
@@ -23,6 +25,9 @@ export default function Inscription() {
   const [travaux, setTravaux] = useState([]);
   const [identite, setIdentite] = useState(null);
   const [profil, setProfil] = useState(null);
+  const [lieu, setLieu] = useState(null);
+  const [adresse, setAdresse] = useState('');
+  const [localisation, setLocalisation] = useState('');
   const [erreur, setErreur] = useState('');
   const [envoi, setEnvoi] = useState(false);
 
@@ -38,11 +43,18 @@ export default function Inscription() {
     supabase.from('communes').select('id, nom').order('nom').then(({ data }) => setCommunes(data || []));
   }, [router]);
 
+  async function localiser() {
+    setLocalisation('attente');
+    try { setLieu(await demanderPosition()); setLocalisation(''); }
+    catch (e) { setLocalisation(e.message); }
+  }
+
   const basculer = (id) => setZones((z) => (z.includes(id) ? z.filter((x) => x !== id) : [...z, id]));
 
   async function envoyer() {
     setErreur('');
     if (!nom.trim() || !whatsapp.trim() || !metier || zones.length === 0) { setErreur('Remplissez votre nom, WhatsApp, métier et au moins une commune.'); return; }
+    if (!lieu) { setErreur('Indiquez où se trouve votre atelier sur la carte.'); return; }
     if (travaux.length < 3) { setErreur('Ajoutez au moins 3 photos de vos travaux.'); return; }
     if (!identite) { setErreur('Ajoutez votre pièce d\'identité.'); return; }
     setEnvoi(true);
@@ -52,7 +64,7 @@ export default function Inscription() {
       const photoUrl = profil ? pubUrl(await envoyerFichier('photos', uid, profil)) : null;
 
       const { data: p, error } = await supabase.from('prestataires')
-        .insert({ user_id: uid, nom: nom.trim(), whatsapp: whatsapp.trim(), metier_id: Number(metier), photo_url: photoUrl, piece_identite_path: cheminId })
+        .insert({ user_id: uid, nom: nom.trim(), whatsapp: whatsapp.trim(), metier_id: Number(metier), photo_url: photoUrl, piece_identite_path: cheminId, latitude: lieu.lat, longitude: lieu.lng, adresse: adresse.trim() || null })
         .select('id').single();
       if (error) throw error;
 
@@ -102,6 +114,20 @@ export default function Inscription() {
               <button key={c.id} type="button" className={`puce ${zones.includes(c.id) ? 'on' : ''}`} onClick={() => basculer(c.id)}>{c.nom}</button>
             ))}
           </div>
+        </div>
+      </div>
+      <div className="carte" style={{ gap: 14, padding: 18 }}>
+        <h2>Où se trouve votre atelier ?</h2>
+        <p className="petit">Les clients verront à quelle distance vous êtes. Si vous vous déplacez chez les clients, indiquez votre point de départ habituel.</p>
+        <button type="button" className="btn btn-blanc" disabled={localisation === 'attente'} onClick={localiser}>
+          {localisation === 'attente' ? 'Recherche…' : 'Je suis à mon atelier : utiliser ma position'}
+        </button>
+        {localisation && localisation !== 'attente' && <div className="erreur">{localisation}</div>}
+        <Carte hauteur={240} points={lieu ? [{ ...lieu, type: 'presta', titre: 'Mon atelier' }] : []} onClic={(lat, lng) => setLieu({ lat, lng })} ajuster={false} />
+        <p className="petit">{lieu ? 'Point placé. Touchez la carte pour le déplacer si besoin.' : 'Ou touchez la carte à l\'endroit de votre atelier.'}</p>
+        <div className="champ">
+          <label htmlFor="adresse">Repère (facultatif)</label>
+          <input id="adresse" placeholder="Ex. : à côté de la station, en face de l'école" value={adresse} onChange={(e) => setAdresse(e.target.value)} />
         </div>
       </div>
       <div className="carte" style={{ gap: 14, padding: 18 }}>

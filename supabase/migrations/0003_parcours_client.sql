@@ -2,7 +2,7 @@
 -- Le client choisit un métier puis, soit il appelle le centre Yawilink (24h/24),
 -- soit il envoie une demande écrite (description, photos, position GPS).
 -- Les demandes arrivent chez l'équipe Yawilink (admin), qui trouve le prestataire le plus proche.
--- À exécuter dans Supabase › SQL Editor après 0001_init.sql.
+-- À exécuter dans Supabase › SQL Editor après 0001_init.sql et 0002_geolocalisation.sql.
 
 -- ============ Métiers : icône, catégorie, ordre d'affichage ============
 alter table public.metiers
