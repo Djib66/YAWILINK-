@@ -3,37 +3,47 @@ import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { supabase, initiales } from '@/lib/supabase';
+import { formaterDistance } from '@/lib/position';
+import Carte, { Legende } from '@/components/Carte';
 
 function Liste() {
   const params = useSearchParams();
   const metier = params.get('metier');
   const commune = params.get('commune');
+  const lat = params.get('lat') ? Number(params.get('lat')) : null;
+  const lng = params.get('lng') ? Number(params.get('lng')) : null;
+  const aPosition = lat != null && lng != null;
   const [titre, setTitre] = useState({ metier: '', commune: '' });
   const [liste, setListe] = useState(null);
+  const [vue, setVue] = useState('liste');
+  const [erreur, setErreur] = useState('');
 
   useEffect(() => {
     async function charger() {
-      const { data: m } = await supabase.from('metiers').select('id, nom').eq('slug', metier).single();
-      let nomCommune = 'Toutes les communes';
+      const { data: m } = await supabase.from('metiers').select('nom').eq('slug', metier).maybeSingle();
+      let lieu = aPosition ? 'Autour de vous' : 'Toutes les communes';
       if (commune) {
-        const { data: c } = await supabase.from('communes').select('nom').eq('id', commune).single();
-        nomCommune = c?.nom || '';
+        const { data: c } = await supabase.from('communes').select('nom').eq('id', commune).maybeSingle();
+        lieu = c?.nom || lieu;
       }
-      setTitre({ metier: m?.nom || '', commune: nomCommune });
+      setTitre({ metier: m?.nom || '', commune: lieu });
       if (!m) { setListe([]); return; }
 
-      let req = supabase
-        .from('prestataires')
-        .select('id, nom, photo_url, note_moyenne, nb_avis, prestataire_communes!inner(commune_id, communes(nom))')
-        .eq('statut', 'valide')
-        .eq('metier_id', m.id)
-        .order('note_moyenne', { ascending: false, nullsFirst: false });
-      if (commune) req = req.eq('prestataire_communes.commune_id', commune);
-      const { data } = await req;
+      // Sans position : on prend le centre de Conakry, la distance n'est pas affichée
+      const { data, error } = await supabase.rpc('prestataires_proches', {
+        p_metier: metier,
+        p_lat: aPosition ? lat : 9.59,
+        p_lng: aPosition ? lng : -13.63,
+        p_commune: commune ? Number(commune) : null,
+      });
+      if (error) setErreur(error.message);
       setListe(data || []);
     }
     charger();
-  }, [metier, commune]);
+  }, [metier, commune, lat, lng]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const points = (liste || []).map((p) => ({ lat: p.latitude, lng: p.longitude, type: 'presta', titre: p.nom, lien: `/p/${p.id}` }));
+  if (aPosition) points.push({ lat, lng, type: 'moi', titre: 'Vous êtes ici' });
 
   return (
     <>
@@ -44,17 +54,33 @@ function Liste() {
           <span className="petit">{titre.commune} · prestataires vérifiés</span>
         </div>
       </div>
+      <div className="onglets">
+        <button className={`onglet ${vue === 'liste' ? 'on' : ''}`} onClick={() => setVue('liste')}>Liste</button>
+        <button className={`onglet ${vue === 'carte' ? 'on' : ''}`} onClick={() => setVue('carte')}>Carte</button>
+      </div>
+      {erreur && <div className="erreur">{erreur}</div>}
       {liste === null && <p className="vide">Chargement…</p>}
       {liste?.length === 0 && <p className="vide">Aucun prestataire vérifié ici pour le moment.</p>}
-      {liste?.map((p) => (
-        <Link key={p.id} href={`/p/${p.id}`} className="carte" style={{ flexDirection: 'row', alignItems: 'center', gap: 14, textDecoration: 'none', color: 'inherit', padding: 14 }}>
+
+      {vue === 'carte' && liste?.length > 0 && (
+        <div className="pile">
+          <Carte points={points} hauteur={420} />
+          <Legende elements={aPosition ? [['presta', 'Prestataires'], ['moi', 'Vous']] : [['presta', 'Prestataires']]} />
+          <p className="petit">Touchez un point pour voir le prestataire.</p>
+        </div>
+      )}
+
+      {vue === 'liste' && liste?.map((p) => (
+        <Link key={p.id} href={`/p/${p.id}${aPosition ? `?lat=${lat}&lng=${lng}` : ''}`} className="carte" style={{ flexDirection: 'row', alignItems: 'center', gap: 14, textDecoration: 'none', color: 'inherit', padding: 14 }}>
           {p.photo_url ? <img src={p.photo_url} alt="" className="avatar" /> : <div className="avatar">{initiales(p.nom)}</div>}
           <div className="pile" style={{ gap: 5, flex: 1, minWidth: 0 }}>
             <span style={{ fontSize: 16, fontWeight: 600 }}>{p.nom} <span title="Vérifié" style={{ color: 'var(--vert)' }}>✔</span></span>
             <span className="petit">{p.nb_avis ? `★ ${p.note_moyenne} · ${p.nb_avis} avis` : 'Nouveau · pas encore d\'avis'}</span>
-            <span className="petit">{p.prestataire_communes.map((z) => z.communes?.nom).join(', ')}</span>
+            <span className="petit">{p.communes}</span>
           </div>
-          <span className="petit" aria-hidden="true">›</span>
+          {aPosition && p.distance_km != null
+            ? <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--vert)', whiteSpace: 'nowrap' }}>{formaterDistance(p.distance_km)}</span>
+            : <span className="petit" aria-hidden="true">›</span>}
         </Link>
       ))}
       <p className="petit" style={{ textAlign: 'center' }}>Seuls les prestataires validés par notre équipe apparaissent ici.</p>
