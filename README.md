@@ -82,7 +82,7 @@ Pour que l'onglet Clients se mette à jour tout seul : Supabase › Database ›
 **Menu « ⋮ » en haut à gauche** (dans les 3 espaces) :
 - Client : Accueil, Mes demandes, Appeler Yawilink (le client n'a jamais de compte à créer).
 - Prestataire : « Se connecter en tant que prestataire », « Devenir prestataire ».
-- Admin : lien « Connexion admin » tout en bas du site (`/admin/connexion`), plus dans le menu.
+- Admin : lien « Connexion admin » tout en bas du site (`/admin/connexion`). Il n'est pas dans le menu.
 
 **Accès au back-office** : créez un compte sur `/admin/connexion`, puis dans Supabase › SQL Editor :
 ```sql
