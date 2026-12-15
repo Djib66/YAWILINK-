@@ -12,7 +12,7 @@ export const metadata = {
   description: "Voiture en panne, fuite d'eau, plus de courant, clim, soudure, coiffure, ménage, cuisinier… Appelez Yawilink : on vous envoie l'artisan vérifié le plus proche. Suivi du début à la fin, facture dans l'application.",
 };
 
-const POPULAIRES = ['mecanique', 'electricite', 'plomberie', 'climatisation', 'vulcanisation', 'groupe-electrogene', 'soudure', 'menuiserie', 'coiffure', 'menage', 'cuisine'];
+const POPULAIRES = ['mecanique', 'electricite', 'plomberie', 'climatisation', 'vulcanisation', 'groupe-electrogene', 'soudure', 'menuiserie', 'coiffure', 'menage', 'cuisine', 'photographe'];
 
 // Les problèmes de tous les jours que Yawilink règle (affichés tout en haut)
 const PROBLEMES = [
@@ -25,6 +25,7 @@ const PROBLEMES = [
   ['💈', 'Coiffure à domicile', 'coiffure'],
   ['🧹', 'Femme de ménage', 'menage'],
   ['🍲', 'Cuisinier pour une fête', 'cuisine'],
+  ['📷', 'Photographe pour un mariage', 'photographe'],
 ];
 
 // Où que vous soyez : sur la route, à la maison, pour vous et votre famille
@@ -44,8 +45,8 @@ const SITUATIONS = [
   {
     ico: <Coeur key="i" taille={28} />,
     titre: 'Pour vous et votre famille',
-    texte: "Coiffure, tresses, couture, ménage, un cuisinier pour le baptême ou le mariage : on s'occupe de vous, chez vous.",
-    metiers: ['coiffure', 'tresses', 'couture', 'menage', 'cuisine', 'livraison'],
+    texte: "Coiffure, tresses, couture, ménage, un cuisinier ou un photographe pour le baptême ou le mariage : on s'occupe de vous, chez vous.",
+    metiers: ['coiffure', 'tresses', 'couture', 'menage', 'cuisine', 'photographe'],
   },
 ];
 

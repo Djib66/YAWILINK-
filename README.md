@@ -27,7 +27,7 @@ Stack : Next.js 15 + Supabase + carte OpenStreetMap (Leaflet).
 
 ## Mise en route
 
-1. Supabase › SQL Editor : exécuter dans l'ordre les fichiers de `supabase/migrations/` (`0001_init.sql`, `0002_geolocalisation.sql`, `0003_profils_exemples.sql`, `0004_parcours_client.sql`, `0005_missions.sql`, `0006_application.sql`, puis `0007_etapes_confirmees.sql`). Chaque nouveau fichier ajouté plus tard s'exécute une seule fois.
+1. Supabase › SQL Editor : exécuter dans l'ordre les fichiers de `supabase/migrations/` (`0001_init.sql`, `0002_geolocalisation.sql`, `0003_profils_exemples.sql`, `0004_parcours_client.sql`, `0005_missions.sql`, `0006_application.sql`, `0007_etapes_confirmees.sql`, puis `0008_nouveaux_metiers.sql`). Chaque nouveau fichier ajouté plus tard s'exécute une seule fois.
 2. Créer son compte sur `/pro/connexion`, puis se donner les droits admin dans SQL Editor :
    ```sql
    insert into public.admins (user_id)
@@ -103,6 +103,19 @@ insert into public.admins (user_id) select id from auth.users where email = 'vot
 Sans cela, `/admin` affiche « Ce compte n'a pas accès au back-office ».
 
 **Bouton « Appeler »** : il ouvre une fenêtre avec le numéro, « Appeler maintenant » et « Copier le numéro ». Sur ordinateur, un lien d'appel n'ouvre rien : la fenêtre affiche donc le numéro. Réglez le vrai numéro dans `.env.local` : `NEXT_PUBLIC_TELEPHONE_YAWILINK=+224…`, puis relancez `npm run dev`.
+
+## Ordre de travail (décidé ensemble)
+
+1. **D'abord le site vitrine** (`app/(site)`) : textes, design, pages. On le termine avant tout le reste.
+2. **Ensuite l'application** (`app/(app)`) : comportement côté client, prestataire et back-office.
+
+Règles de langage du site : parler simplement, comme on parle en Guinée. On dit « la solution à votre problème », « l'artisan le plus proche », jamais « le bon pro » ni « trouver un pro ». L'appel téléphonique passe avant l'application (bouton « Appeler » en premier, l'application = « Faire une demande en ligne »).
+
+Parcours de paiement affiché sur le site : diagnostic sur place → prix proposé → Yawilink vérifie → le client confirme dans l'application → travaux → le client paie à la fin → facture dans l'application.
+
+## Nouveaux métiers (0008)
+
+`0008_nouveaux_metiers.sql` ajoute **Cuisinier / Traiteur** et **Photographe / Vidéaste** (catégorie Services). Ils sont aussi dans `lib/metiers.js`. Pour ajouter un métier plus tard : l'ajouter dans `lib/metiers.js` **et** dans une nouvelle migration SQL (même `slug`).
 
 ## Étapes confirmées et devis validé par Yawilink (0007)
 
