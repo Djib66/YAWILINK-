@@ -51,7 +51,7 @@ export function PiedDePage() {
       </div>
       <div className="pied-bas">
         <span>© {new Date().getFullYear()} Yawilink · Conakry, Guinée</span>
-        <span>Fait en Guinée, pour la Guinée.</span>
+        <span>Fait en Guinée, pour la Guinée. · <Link href="/admin/connexion">Connexion admin</Link></span>
       </div>
     </footer>
   );

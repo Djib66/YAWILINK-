@@ -6,9 +6,9 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { ouvrirAppel } from '@/components/Appel';
 
-const NOMS = { client: 'Espace client', pro: 'Espace prestataire', admin: 'Back-office Yawilink' };
+const NOMS = { client: 'Espace client', pro: 'Espace prestataire', admin: 'Espace admin' };
 
-// Menu « ⋮ » en haut à gauche : les 3 espaces (client, prestataire, back-office) et tout le reste
+// Menu « ⋮ » en haut à gauche : client et prestataire (la connexion admin est tout en bas du site)
 export default function Menu({ espace }) {
   const router = useRouter();
   const [ouvert, setOuvert] = useState(false);
@@ -60,10 +60,6 @@ export default function Menu({ espace }) {
               {connecte && <Lien href="/pro" icone="🗂">Mes missions</Lien>}
             </div>
 
-            <div className="menu-groupe">
-              <span className="menu-titre">🏢 Équipe Yawilink</span>
-              <Lien href="/admin" icone="📊" ici={espace === 'admin'}>Back-office (connexion équipe)</Lien>
-            </div>
 
             <div className="menu-groupe">
               <Lien href="/decouvrir" icone="ℹ️">Découvrir Yawilink</Lien>

@@ -359,3 +359,8 @@ input[type="search"] { -webkit-appearance: none; appearance: none; }
 @media (min-width: 700px) { .voile:not(.voile-menu) { align-items: center; } .panneau-appel { border-radius: 22px; } }
 @keyframes monte { from { transform: translateY(40px); opacity: 0; } }
 .numero-appel { font-family: var(--titre); font-size: 28px; font-weight: 800; color: var(--encre); text-decoration: none; letter-spacing: .5px; }
+
+/* Pied de page des pages de l'application : « Connexion admin » tout en bas */
+.pied-app { margin-top: auto; padding-top: 28px; display: flex; justify-content: center; gap: 14px; font-size: 13px; color: var(--gris); }
+.pied-app a { color: var(--gris); text-decoration: underline; }
+.pied-bas a { color: inherit; }

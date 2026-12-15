@@ -47,7 +47,14 @@ export default function Espace({ children }) {
           <Cloche />
         </div>
       </header>
-      <main className="page" style={espace === 'admin' ? { maxWidth: 1160 } : undefined}>{children}</main>
+      <main className="page" style={espace === 'admin' ? { maxWidth: 1160 } : undefined}>
+        {children}
+        {/* Tout en bas du site */}
+        <footer className="pied-app">
+          <span>© {new Date().getFullYear()} Yawilink</span>
+          <Link href="/admin/connexion">Connexion admin</Link>
+        </footer>
+      </main>
       {onglets && (
         <nav className="barre-onglets" aria-label={espace === 'pro' ? 'Espace prestataire' : 'Espace client'}>
           {onglets.map((o) => (o.href === 'appel'
