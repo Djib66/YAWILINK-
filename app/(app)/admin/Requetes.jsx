@@ -5,8 +5,10 @@ import { trouverMetier } from '@/lib/metiers';
 import { lienAppel } from '@/lib/config';
 import { distanceKm, formaterDistance } from '@/lib/position';
 import Carte, { Legende } from '@/components/Carte';
+import Chat from '@/components/Chat';
+import { ETAPES, gnf } from '@/lib/mission';
 
-const LIBELLES = { nouvelle: 'Nouvelle', en_traitement: 'En traitement', assignee: 'Prestataire envoyé', terminee: 'Terminée', annulee: 'Annulée' };
+const LIBELLES = { nouvelle: 'Nouvelle', en_traitement: 'En traitement', assignee: 'Chez le prestataire', terminee: 'Terminée', annulee: 'Annulée' };
 const FILTRES = [
   { id: 'a_traiter', nom: 'À traiter', statuts: ['nouvelle', 'en_traitement', 'assignee'] },
   { id: 'toutes', nom: 'Toutes', statuts: null },
@@ -18,6 +20,7 @@ export default function Requetes({ onCompte }) {
   const [requetes, setRequetes] = useState(null);
   const [prestataires, setPrestataires] = useState([]);
   const [photos, setPhotos] = useState({}); // id requête -> URLs signées
+  const [chatOuvert, setChatOuvert] = useState(null);
 
   async function charger() {
     let req = supabase.from('requetes')
@@ -57,16 +60,12 @@ export default function Requetes({ onCompte }) {
     charger();
   }
 
+  // Le prestataire reçoit une notification dans son espace pro (déclencheur en base)
   async function assigner(r, prestaId) {
     const p = prestataires.find((x) => x.id === prestaId);
     if (!p) return;
+    if (!confirm(`Envoyer cette mission à ${p.nom} ? Il la recevra dans son espace pro.`)) return;
     await changer(r, { prestataire_id: p.id, statut: 'assignee' });
-    const m = trouverMetier(r.metier_slug);
-    const lieu = r.latitude ? `https://maps.google.com/?q=${r.latitude},${r.longitude}` : r.repere;
-    window.open(lienWhatsApp(p.whatsapp,
-      `Bonjour ${p.nom}, nouvelle mission Yawilink (${m?.nom || r.metier_slug}).\n` +
-      `Problème : ${r.description}\nLieu : ${lieu}${r.latitude && r.repere ? ` (${r.repere})` : ''}\n` +
-      `Client : ${r.client_nom || ''} ${r.client_telephone}\nMerci de l'appeler tout de suite.`), '_blank');
   }
 
   if (requetes === null) return <p className="vide">Chargement…</p>;
@@ -99,6 +98,24 @@ export default function Requetes({ onCompte }) {
               <span className="petit" style={{ fontSize: 12 }}>{new Date(r.created_at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</span>
             </div>
             <b style={{ fontSize: 16 }}>{m?.icone} {m?.nom || r.metier_slug}</b>
+            {r.prestataires && r.etape && (
+              <div className="info" style={{ padding: 10 }}>
+                <b>{r.prestataires.nom}</b> · {ETAPES[r.etape]?.nom}
+                {r.montant_total ? <> · {gnf(r.montant_total)}</> : null}
+                {r.facture_numero ? <> · facture {r.facture_numero}</> : null}
+                {['devis_envoye', 'devis_accepte', 'devis_refuse', 'facturee'].includes(r.etape) && (
+                  <> · <a href={`/mission/${r.client_token}`} target="_blank" rel="noreferrer">voir {r.etape === 'facturee' ? 'la facture' : 'le devis'}</a></>
+                )}
+              </div>
+            )}
+            {r.prestataires && (
+              <div className="ligne" style={{ gap: 8 }}>
+                <span className="petit" style={{ flex: 1 }}>Joindre {r.prestataires.nom} :</span>
+                <a className="btn btn-blanc btn-petit" style={{ width: 'auto' }} href={lienAppel(r.prestataires.whatsapp)}>📞</a>
+                <a className="btn btn-blanc btn-petit" style={{ width: 'auto' }} href={lienWhatsApp(r.prestataires.whatsapp, `Bonjour ${r.prestataires.nom}, ici l'équipe Yawilink au sujet d'une mission.`)} target="_blank" rel="noreferrer">WhatsApp</a>
+              </div>
+            )}
+            {r.note_admin && <span className="petit" style={{ whiteSpace: 'pre-line' }}>📝 {r.note_admin}</span>}
             <p style={{ fontSize: 15 }}>{r.description}</p>
 
             {photos[r.id]?.length > 0 && (
@@ -129,6 +146,9 @@ export default function Requetes({ onCompte }) {
               <a className="btn btn-vert btn-petit" href={lienAppel(r.client_telephone)}>📞 Appeler</a>
               <a className="btn btn-blanc btn-petit" href={lienWhatsApp(r.client_telephone, 'Bonjour, ici Yawilink au sujet de votre demande.')} target="_blank" rel="noreferrer">WhatsApp</a>
             </div>
+
+            <button className="btn btn-blanc btn-petit" onClick={() => setChatOuvert(chatOuvert === r.id ? null : r.id)}>💬 {chatOuvert === r.id ? 'Masquer les messages' : 'Messages de la mission'}</button>
+            {chatOuvert === r.id && <Chat requeteId={r.id} monRole="admin" titre="Messages (client, prestataire, Yawilink)" vide="Aucun message." />}
 
             {r.statut === 'nouvelle' && (
               <button className="btn btn-noir btn-petit" onClick={() => changer(r, { statut: 'en_traitement' })}>Je m'en occupe</button>

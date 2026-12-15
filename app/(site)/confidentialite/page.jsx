@@ -15,14 +15,14 @@ export default function Confidentialite() {
       <h2>2. Données collectées</h2>
       <p><b>Clients (sans compte)</b></p>
       <ul>
-        <li>Numéro de téléphone WhatsApp, pour transmettre votre demande au prestataire et vous envoyer le lien d'avis.</li>
+        <li>Numéro de téléphone, pour que l'équipe Yawilink ou le prestataire puisse vous joindre au sujet de votre demande.</li>
         <li>Description de votre besoin.</li>
         <li>Votre position, uniquement si vous l'autorisez, pour afficher les prestataires les plus proches et permettre le suivi de l'arrivée du prestataire.</li>
         <li>Votre note et votre commentaire si vous laissez un avis, et le contenu de vos signalements.</li>
       </ul>
       <p><b>Prestataires (avec compte)</b></p>
       <ul>
-        <li>Nom ou nom de l'atelier, adresse e-mail, mot de passe (chiffré), numéro WhatsApp.</li>
+        <li>Nom ou nom de l'atelier, adresse e-mail, mot de passe (chiffré), numéro de téléphone.</li>
         <li>Métier, communes d'intervention, position et repère de l'atelier.</li>
         <li>Photo de profil, photos des travaux.</li>
         <li>Pièce d'identité, uniquement pour la vérification.</li>
@@ -44,7 +44,7 @@ export default function Confidentialite() {
         <li><b>Le prestataire contacté</b> voit votre numéro, votre besoin et, si vous l'avez autorisée, la distance qui vous sépare de son atelier.</li>
         <li><b>Le public</b> voit les profils des prestataires validés : nom, métier, zones, position de l'atelier, photos de travaux, note et avis (sans le nom ni le numéro du client).</li>
         <li><b>L'équipe Yawilink</b> accède aux dossiers et aux pièces d'identité pour la vérification. Les pièces d'identité ne sont jamais publiées.</li>
-        <li><b>Nos prestataires techniques</b> : hébergement de la base de données (Supabase), hébergement du site, fonds de carte (OpenStreetMap). WhatsApp est utilisé pour les échanges que vous engagez vous-même.</li>
+        <li><b>Nos prestataires techniques</b> : hébergement de la base de données (Supabase), hébergement du site, fonds de carte (OpenStreetMap). Vos échanges avec le prestataire (messages, devis, facture) restent dans l'application.</li>
       </ul>
       <p>Nous ne vendons jamais vos données.</p>
 

@@ -12,14 +12,14 @@ const SERVICES = [
 const COMMUNES = ['Kaloum', 'Dixinn', 'Matam', 'Ratoma', 'Matoto'];
 
 const FAQ = [
-  ['Dois-je créer un compte pour trouver un prestataire ?', 'Non. Vous choisissez le service, vous voyez les prestataires vérifiés autour de vous et vous les contactez directement sur WhatsApp ou par téléphone. Seul votre numéro est demandé, pour recevoir la réponse et le lien d\'avis.'],
+  ['Dois-je créer un compte pour trouver un prestataire ?', 'Non. Vous choisissez le service, puis vous nous appelez ou vous envoyez votre demande avec une photo. Votre espace client se crée tout seul sur votre téléphone : vous y suivez chaque étape, échangez avec le prestataire et recevez votre facture.'],
   ['Comment les prestataires sont-ils vérifiés ?', 'Chaque prestataire envoie sa pièce d\'identité et des photos de ses travaux. Notre équipe contrôle le dossier avant que le profil soit visible. Les profils qui reçoivent des plaintes sont suspendus.'],
   ['Combien coûte Yawilink pour les clients ?', 'Rien. La recherche et la mise en relation sont gratuites. Le prix de l\'intervention se fixe directement entre vous et le prestataire.'],
-  ['Comment fonctionne le suivi en direct ?', 'Quand le prestataire se met en route, vous recevez un lien sur WhatsApp. Il vous montre sur une carte où il se trouve et à quelle distance il est de vous, jusqu\'à son arrivée.'],
+  ['Comment fonctionne le suivi en direct ?', 'Quand le prestataire se met en route, vous recevez une notification dans l\'application. Une carte vous montre où il se trouve et à quelle distance il est de vous, jusqu\'à son arrivée.'],
   ['Les avis sont-ils fiables ?', 'Oui. Seul un client dont l\'intervention est terminée reçoit un lien unique pour noter le prestataire. Impossible de laisser un avis sans être passé par Yawilink.'],
   ['Que faire en cas de problème avec un prestataire ?', 'Utilisez le bouton « Signaler un problème » de votre lien d\'avis. Notre équipe vous recontacte et peut suspendre le prestataire.'],
   ['Puis-je payer sur Yawilink ?', 'Pour l\'instant, vous payez le prestataire directement. Le paiement sécurisé par Orange Money et MTN MoMo arrive bientôt.'],
-  ['Je suis artisan : comment rejoindre Yawilink ?', 'Créez votre compte dans l\'Espace pro, remplissez votre dossier et placez votre atelier sur la carte. Dès la validation, les clients de votre zone vous voient et vous contactent sur WhatsApp.'],
+  ['Je suis artisan : comment rejoindre Yawilink ?', 'Créez votre compte dans l\'Espace pro, remplissez votre dossier et placez votre atelier sur la carte. Dès la validation, vous recevez dans votre espace pro les missions des clients de votre zone : trajet, devis, facture et messages se font dans l\'application.'],
 ];
 
 export default function Accueil() {
@@ -30,11 +30,11 @@ export default function Accueil() {
         <div className="pile" style={{ gap: 24 }}>
           <span className="surtitre">Conakry · artisans vérifiés</span>
           <h1>Le bon pro, <em>tout près</em> de chez vous.</h1>
-          <p className="sous">Mécaniciens, électriciens, plombiers et frigoristes contrôlés par notre équipe. Voyez qui est le plus proche, contactez-le sur WhatsApp, suivez son arrivée.</p>
+          <p className="sous">Mécaniciens, électriciens, plombiers et frigoristes contrôlés par notre équipe. Appelez-nous ou envoyez une photo : on vous envoie le plus proche, et vous suivez tout dans l'application.</p>
           <RechercheRapide />
           <div className="confiance">
             <span><Bouclier taille={18} /> Identité vérifiée</span>
-            <span><Bulle taille={18} /> Contact direct WhatsApp</span>
+            <span><Bulle taille={18} /> Suivi et messages dans l'application</span>
             <span><Coche taille={18} /> Sans inscription</span>
           </div>
         </div>
@@ -93,9 +93,9 @@ export default function Accueil() {
             <h2>Un pro chez vous en 3 étapes</h2>
           </div>
           <div className="etapes">
-            <div className="etape"><span className="num">1</span><h3>Choisissez le service</h3><p>Indiquez ce dont vous avez besoin et autorisez votre position. Les pros vérifiés s'affichent du plus proche au plus loin.</p></div>
-            <div className="etape"><span className="num">2</span><h3>Contactez sur WhatsApp</h3><p>Décrivez votre besoin en une phrase. Le prestataire reçoit votre demande et vous répond directement.</p></div>
-            <div className="etape"><span className="num">3</span><h3>Suivez et notez</h3><p>Suivez son arrivée sur la carte. Après l'intervention, vous recevez un lien pour laisser votre avis.</p></div>
+            <div className="etape"><span className="num">1</span><h3>Choisissez le service</h3><p>Appelez-nous 24h/24, ou décrivez le problème avec une photo et votre position. On envoie le pro vérifié le plus proche.</p></div>
+            <div className="etape"><span className="num">2</span><h3>Suivez son arrivée</h3><p>Notification quand il accepte, carte en direct pendant son trajet, messages avec lui dans l'application.</p></div>
+            <div className="etape"><span className="num">3</span><h3>Devis et facture</h3><p>Acceptez son devis dans l'application avant les travaux. À la fin, la facture arrive directement dans votre espace.</p></div>
           </div>
         </div>
       </section>
@@ -119,7 +119,7 @@ export default function Accueil() {
         <div className="bande-pro">
           <div className="pile" style={{ gap: 18 }}>
             <span className="surtitre" style={{ color: 'var(--jaune)' }}>Vous êtes artisan ?</span>
-            <h2>Recevez des clients de votre quartier, directement sur WhatsApp</h2>
+            <h2>Recevez des clients de votre quartier, directement dans votre espace pro</h2>
             <p>Mécanicien, électricien, plombier ou frigoriste : créez votre profil, montrez vos travaux et laissez les clients proches vous trouver.</p>
             <Link href="/pro/connexion" className="btn btn-jaune btn-auto" style={{ alignSelf: 'flex-start' }}>Devenir prestataire <Fleche taille={18} /></Link>
           </div>
