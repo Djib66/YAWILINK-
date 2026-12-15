@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 
@@ -11,6 +11,14 @@ export default function Connexion() {
   const [erreur, setErreur] = useState('');
   const [message, setMessage] = useState('');
   const [attente, setAttente] = useState(false);
+  const [equipe, setEquipe] = useState(false); // connexion au back-office Yawilink
+
+  // ?mode=connexion : « Se connecter en tant que prestataire » ; ?espace=admin : équipe Yawilink
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('mode') === 'connexion' || q.get('espace') === 'admin') setNouveau(false);
+    if (q.get('espace') === 'admin' || window.location.pathname.startsWith('/admin')) { setEquipe(true); setNouveau(false); }
+  }, []);
 
   async function valider(e) {
     e.preventDefault();
@@ -24,17 +32,17 @@ export default function Connexion() {
 
     const uid = data.session.user.id;
     const { data: admin } = await supabase.from('admins').select('user_id').eq('user_id', uid).maybeSingle();
-    if (admin) { router.push('/admin'); return; }
+    if (admin || equipe) { router.push('/admin'); return; }
     const { data: p } = await supabase.from('prestataires').select('id').eq('user_id', uid).maybeSingle();
     router.push(p ? '/pro' : '/pro/inscription');
   }
 
   return (
     <>
-      <span className="surtitre">Espace pro</span>
+      <span className="surtitre">{equipe ? 'Back-office Yawilink' : 'Espace prestataire'}</span>
       <div className="pile" style={{ gap: 8 }}>
-        <h1>{nouveau ? 'Recevez des clients près de chez vous' : 'Connexion'}</h1>
-        <p className="sous">{nouveau ? 'Créez votre compte, puis remplissez votre dossier.' : 'Accédez à vos demandes.'}</p>
+        <h1>{equipe ? 'Connexion de l\'équipe' : nouveau ? 'Recevez des clients près de chez vous' : 'Connexion prestataire'}</h1>
+        <p className="sous">{equipe ? 'Réservé à l\'équipe Yawilink.' : nouveau ? 'Créez votre compte, puis remplissez votre dossier. Yawilink le vérifie avant de vous envoyer des missions.' : 'Accédez à vos missions.'}</p>
       </div>
       <form className="carte" style={{ gap: 14, padding: 18 }} onSubmit={valider}>
         <div className="champ">

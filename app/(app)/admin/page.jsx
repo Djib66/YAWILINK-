@@ -11,6 +11,7 @@ const LIBELLES = { nouvelle: 'Nouvelle', en_cours: 'En cours', terminee: 'Termin
 export default function Admin() {
   const router = useRouter();
   const [ok, setOk] = useState(false);
+  const [refus, setRefus] = useState(null); // compte connecté sans droits back-office
   const [onglet, setOnglet] = useState('direct');
   const [aTraiter, setATraiter] = useState(0);
   const [nouvelles, setNouvelles] = useState(0);
@@ -43,9 +44,10 @@ export default function Admin() {
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data }) => {
       const u = data.session?.user;
-      if (!u) { router.replace('/pro/connexion'); return; }
+      // Pas connecté (ou simple client) : page de connexion de l'équipe
+      if (!u || u.is_anonymous) { router.replace('/admin/connexion'); return; }
       const { data: a } = await supabase.from('admins').select('user_id').eq('user_id', u.id).maybeSingle();
-      if (!a) { router.replace('/'); return; }
+      if (!a) { setRefus(u); return; }
       setOk(true);
       charger();
     });
@@ -92,6 +94,18 @@ export default function Admin() {
     setPlaintes((ps) => ps.map((x) => (x.id === pl.id ? { ...x, traitee: true } : x)));
   }
 
+  if (refus) {
+    return (
+      <div className="pile" style={{ gap: 14 }}>
+        <span className="surtitre">Back-office Yawilink</span>
+        <h1>Ce compte n'a pas accès au back-office</h1>
+        <p className="sous">Vous êtes connecté avec <b>{refus.email}</b>. Pour lui donner l'accès, dans Supabase › SQL Editor :</p>
+        <pre className="carte" style={{ whiteSpace: 'pre-wrap', fontSize: 13, margin: 0 }}>{`insert into public.admins (user_id)\nselect id from auth.users where email = '${refus.email}';`}</pre>
+        <p className="petit">Puis rechargez cette page.</p>
+        <button className="btn btn-blanc" onClick={async () => { await supabase.auth.signOut(); router.replace('/admin/connexion'); }}>Se connecter avec un autre compte</button>
+      </div>
+    );
+  }
   if (!ok) return <p className="vide">Chargement…</p>;
   const ouvertes = plaintes.filter((p) => !p.traitee).length;
 

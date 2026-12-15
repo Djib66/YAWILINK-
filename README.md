@@ -79,6 +79,19 @@ Pour que l'onglet Clients se mette à jour tout seul : Supabase › Database ›
 | Prestataire | `/pro`, `/pro/mission/[id]` | vert foncé « Espace prestataire », onglets : Mes missions · Appeler Yawilink |
 | Back-office | `/admin` (onglet « En direct » en premier) | noir « Back-office » |
 
+**Menu « ⋮ » en haut à gauche** (dans les 3 espaces) :
+- Client : Accueil, Mes demandes, Appeler Yawilink (le client n'a jamais de compte à créer).
+- Prestataire : « Se connecter en tant que prestataire », « Devenir prestataire ».
+- Équipe Yawilink : Back-office (`/admin`, connexion sur `/admin/connexion`).
+
+**Accès au back-office** : créez un compte sur `/admin/connexion`, puis dans Supabase › SQL Editor :
+```sql
+insert into public.admins (user_id) select id from auth.users where email = 'votre@email';
+```
+Sans cela, `/admin` affiche « Ce compte n'a pas accès au back-office ».
+
+**Bouton « Appeler »** : il ouvre une fenêtre avec le numéro, « Appeler maintenant » et « Copier le numéro ». Sur ordinateur, un lien d'appel n'ouvre rien : la fenêtre affiche donc le numéro. Réglez le vrai numéro dans `.env.local` : `NEXT_PUBLIC_TELEPHONE_YAWILINK=+224…`, puis relancez `npm run dev`.
+
 ## Étapes confirmées et devis validé par Yawilink (0007)
 
 1. Le prestataire appuie **« J'ai bougé »**. Une bulle animée lui demande de confirmer, puis affiche « C'est noté ». Le client et le back-office le voient aussitôt.

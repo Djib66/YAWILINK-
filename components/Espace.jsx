@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Logo from '@/components/Logo';
 import Cloche from '@/components/Cloche';
-import { lienAppel } from '@/lib/config';
+import Menu from '@/components/Menu';
+import PanneauAppel, { ouvrirAppel } from '@/components/Appel';
 
 // Trois espaces bien séparés :
 //  - client (accueil, services, « Mes demandes »)        → en-tête clair, onglets en bas
@@ -37,7 +38,8 @@ export default function Espace({ children }) {
     <div className={`espace espace-${espace} ${onglets ? 'avec-onglets' : ''}`}>
       <header className="barre">
         <div className="barre-int" style={{ maxWidth: espace === 'admin' ? 1160 : 520 }}>
-          <div className="ligne" style={{ gap: 10 }}>
+          <div className="ligne" style={{ gap: 8 }}>
+            <Menu espace={espace} />
             <Logo taille={22} sombre={espace !== 'client'} lien={espace === 'client' ? '/' : `/${espace}`} />
             {espace === 'pro' && <span className="pastille-espace">Espace prestataire</span>}
             {espace === 'admin' && <span className="pastille-espace">Back-office</span>}
@@ -49,10 +51,11 @@ export default function Espace({ children }) {
       {onglets && (
         <nav className="barre-onglets" aria-label={espace === 'pro' ? 'Espace prestataire' : 'Espace client'}>
           {onglets.map((o) => (o.href === 'appel'
-            ? <a key={o.nom} href={lienAppel()} className="onglet-bas"><span aria-hidden>{o.icone}</span>{o.nom}</a>
+            ? <button key={o.nom} type="button" onClick={() => ouvrirAppel()} className="onglet-bas"><span aria-hidden>{o.icone}</span>{o.nom}</button>
             : <Link key={o.nom} href={o.href} className={`onglet-bas ${o.actif(chemin) ? 'on' : ''}`}><span aria-hidden>{o.icone}</span>{o.nom}</Link>))}
         </nav>
       )}
+      <PanneauAppel />
     </div>
   );
 }
