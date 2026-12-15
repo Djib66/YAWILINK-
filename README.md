@@ -71,6 +71,18 @@ Voir `docs/charte-graphique.md`. Couleurs et styles dans `app/globals.css`, logo
 Mise en route : exécuter `supabase/migrations/0004_parcours_client.sql` dans Supabase › SQL Editor, puis ajouter `NEXT_PUBLIC_TELEPHONE_YAWILINK` aux variables d'environnement.
 Pour que l'onglet Clients se mette à jour tout seul : Supabase › Database › Replication › activer Realtime sur la table `requetes`.
 
+## Site vitrine et application
+
+| Adresse | Quoi |
+|---|---|
+| `/` | **Site vitrine** : présentation de Yawilink (accueil, services, fonctionnement, prestataires, FAQ) |
+| `/services`, `/comment-ca-marche`, `/devenir-prestataire`, `/a-propos`, `/contact` | Pages du site |
+| `/app` | **Application client** : les métiers, puis appel ou demande avec photo |
+| `/pro` | Application prestataire |
+| `/admin` | Back-office (lien « Connexion admin » en bas du site) |
+
+Le site est dans `app/(site)` avec sa feuille de style `app/(site)/site.css` et ses composants `components/site/`. Les écrans de téléphone du site sont dessinés en HTML (`components/site/Maquettes.jsx`), sans photo de banque d'images.
+
 ## Trois espaces : client, prestataire, back-office
 
 | Espace | Pages | En-tête |

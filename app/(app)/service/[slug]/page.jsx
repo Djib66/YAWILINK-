@@ -19,8 +19,8 @@ export default function Service() {
   if (!metier) {
     return (
       <>
-        <Link href="/" className="retour" aria-label="Retour">←</Link>
-        <p className="vide">Ce métier n'existe pas. <Link href="/">Voir tous les métiers</Link></p>
+        <Link href="/app" className="retour" aria-label="Retour">←</Link>
+        <p className="vide">Ce métier n'existe pas. <Link href="/app">Voir tous les métiers</Link></p>
       </>
     );
   }
@@ -30,7 +30,7 @@ export default function Service() {
       <div className="ligne">
         {mode === 'ecrire'
           ? <button className="retour" onClick={() => setMode('choix')} aria-label="Retour">←</button>
-          : <Link href="/" className="retour" aria-label="Retour">←</Link>}
+          : <Link href="/app" className="retour" aria-label="Retour">←</Link>}
         <div className="ligne" style={{ gap: 10 }}>
           <span className="icone-titre" aria-hidden>{metier.icone}</span>
           <h1 style={{ fontSize: 22 }}>{metier.nom}</h1>

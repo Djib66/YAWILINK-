@@ -27,7 +27,7 @@ export default function MesDemandes() {
       {liste.length === 0 && (
         <div className="pile" style={{ gap: 14 }}>
           <p className="vide">Aucune demande sur ce téléphone pour le moment.</p>
-          <Link href="/" className="btn btn-vert">Faire une demande</Link>
+          <Link href="/app" className="btn btn-vert">Faire une demande</Link>
         </div>
       )}
       {liste.map((r) => {

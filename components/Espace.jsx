@@ -18,7 +18,7 @@ export function espaceDe(chemin) {
 
 const ONGLETS = {
   client: [
-    { href: '/', icone: '🏠', nom: 'Accueil', actif: (c) => c === '/' || c.startsWith('/service') },
+    { href: '/app', icone: '🏠', nom: 'Accueil', actif: (c) => c === '/app' || c.startsWith('/service') },
     { href: '/mes-demandes', icone: '📋', nom: 'Mes demandes', actif: (c) => c.startsWith('/mes-demandes') },
     { href: 'appel', icone: '📞', nom: 'Appeler 24h/24' },
   ],
@@ -40,7 +40,7 @@ export default function Espace({ children }) {
         <div className="barre-int" style={{ maxWidth: espace === 'admin' ? 1160 : 520 }}>
           <div className="ligne" style={{ gap: 8 }}>
             <Menu espace={espace} />
-            <Logo taille={22} sombre={espace !== 'client'} lien={espace === 'client' ? '/' : `/${espace}`} />
+            <Logo taille={22} sombre={espace !== 'client'} lien={espace === 'client' ? '/app' : `/${espace}`} />
             {espace === 'pro' && <span className="pastille-espace">Espace prestataire</span>}
             {espace === 'admin' && <span className="pastille-espace">Back-office</span>}
           </div>
