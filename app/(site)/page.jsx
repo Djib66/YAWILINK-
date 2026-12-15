@@ -25,7 +25,7 @@ const PROBLEMES = [
   ['💈', 'Coiffure à domicile', 'coiffure'],
   ['🧹', 'Femme de ménage', 'menage'],
   ['🍲', 'Cuisinier pour une fête', 'cuisine'],
-  ['📷', 'Photographe pour un mariage', 'photographe'],
+  ['📷', 'Photographe pour une cérémonie', 'photographe'],
 ];
 
 // Où que vous soyez : sur la route, à la maison, pour vous et votre famille
@@ -45,7 +45,7 @@ const SITUATIONS = [
   {
     ico: <Coeur key="i" taille={28} />,
     titre: 'Pour vous et votre famille',
-    texte: "Coiffure, tresses, couture, ménage, un cuisinier ou un photographe pour le baptême ou le mariage : on s'occupe de vous, chez vous.",
+    texte: "Coiffure, tresses, couture, ménage, un cuisinier pour le baptême, un photographe pour le mariage ou une cérémonie officielle : on s'occupe de vous, chez vous.",
     metiers: ['coiffure', 'tresses', 'couture', 'menage', 'cuisine', 'photographe'],
   },
 ];
