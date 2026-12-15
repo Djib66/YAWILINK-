@@ -38,7 +38,7 @@ function Recherche() {
   return (
     <>
       <div className="pile" style={{ gap: 8 }}>
-        <h1>Trouvez un pro vérifié près de chez vous</h1>
+        <h1>Trouvez un artisan vérifié près de vous</h1>
         <p className="sous">Sans inscription. Demande, suivi et facture dans l'application.</p>
       </div>
       <div className="pile">

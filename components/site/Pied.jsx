@@ -17,7 +17,8 @@ export default function Pied() {
         </div>
         <div>
           <h4>Clients</h4>
-          <Link href="/app">Trouver un pro</Link>
+          <a href={lienAppel()}>Appeler Yawilink</a>
+          <Link href="/app">Faire une demande en ligne</Link>
           <Link href="/services">Tous les services</Link>
           <Link href="/comment-ca-marche">Comment ça marche</Link>
           <Link href="/mes-demandes">Mes demandes</Link>

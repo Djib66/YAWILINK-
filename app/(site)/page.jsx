@@ -3,16 +3,51 @@ import { CATEGORIES, METIERS } from '@/lib/metiers';
 import { TELEPHONE_YAWILINK, lienAppel } from '@/lib/config';
 import { DESCRIPTIONS_CATEGORIES, COMMUNES, FAQ_CLIENTS } from '@/lib/site';
 import { Bouclier, Bulle, Coche, Etoile, Fleche, Horloge, Repere, Route, Telephone } from '@/components/Icones';
-import { IconeCategorie, Camera, Document, Portefeuille, Personnes, Cadenas, Casque, Croissance } from '@/components/site/Icones';
+import { IconeCategorie, Camera, Document, Portefeuille, Personnes, Cadenas, Casque, Croissance, Voiture, Maison, Coeur } from '@/components/site/Icones';
 import { EcranSuivi, EcranDevis, EcranFacture } from '@/components/site/Maquettes';
 import Apparition from '@/components/site/Apparition';
 
 export const metadata = {
-  title: 'Yawilink — Le bon pro, tout près. Artisans vérifiés à Conakry, 24h/24',
-  description: 'Mécanicien, plombier, électricien, frigoriste, coiffeur… Yawilink vous envoie le professionnel vérifié le plus proche. Suivi en direct, devis avant travaux, facture dans l\'application.',
+  title: 'Yawilink — La solution à votre problème, tout près de vous. Conakry, 24h/24',
+  description: "Voiture en panne, fuite d'eau, plus de courant, clim, soudure, coiffure, ménage, cuisinier… Appelez Yawilink : on vous envoie l'artisan vérifié le plus proche. Suivi du début à la fin, facture dans l'application.",
 };
 
-const POPULAIRES = ['mecanique', 'electricite', 'plomberie', 'climatisation', 'vulcanisation', 'groupe-electrogene', 'soudure', 'menuiserie', 'coiffure', 'menage'];
+const POPULAIRES = ['mecanique', 'electricite', 'plomberie', 'climatisation', 'vulcanisation', 'groupe-electrogene', 'soudure', 'menuiserie', 'coiffure', 'menage', 'cuisine'];
+
+// Les problèmes de tous les jours que Yawilink règle (affichés tout en haut)
+const PROBLEMES = [
+  ['🚗', 'Voiture en panne en route', 'mecanique'],
+  ['🚰', "Fuite ou plus d'eau", 'plomberie'],
+  ['⚡', 'Plus de courant', 'electricite'],
+  ['❄️', 'Clim ou frigo en panne', 'climatisation'],
+  ['🔥', 'Portail à souder', 'soudure'],
+  ['🪚', 'Porte, lit, meuble', 'menuiserie'],
+  ['💈', 'Coiffure à domicile', 'coiffure'],
+  ['🧹', 'Femme de ménage', 'menage'],
+  ['🍲', 'Cuisinier pour une fête', 'cuisine'],
+];
+
+// Où que vous soyez : sur la route, à la maison, pour vous et votre famille
+const SITUATIONS = [
+  {
+    ico: <Voiture key="i" taille={28} />,
+    titre: 'Sur la route',
+    texte: 'Vous êtes en déplacement et la voiture tombe en panne ? Restez où vous êtes : on vous envoie le mécanicien ou la dépanneuse le plus proche.',
+    metiers: ['mecanique', 'vulcanisation', 'electricite-auto', 'remorquage'],
+  },
+  {
+    ico: <Maison key="i" taille={28} />,
+    titre: 'À la maison ou au bureau',
+    texte: "Plus d'eau, plus de courant, la clim qui chauffe, le portail cassé, la porte qui ne ferme plus : un artisan vérifié arrive vite.",
+    metiers: ['plomberie', 'electricite', 'climatisation', 'soudure', 'menuiserie', 'groupe-electrogene'],
+  },
+  {
+    ico: <Coeur key="i" taille={28} />,
+    titre: 'Pour vous et votre famille',
+    texte: "Coiffure, tresses, couture, ménage, un cuisinier pour le baptême ou le mariage : on s'occupe de vous, chez vous.",
+    metiers: ['coiffure', 'tresses', 'couture', 'menage', 'cuisine', 'livraison'],
+  },
+];
 
 export default function Accueil() {
   return (
@@ -22,15 +57,21 @@ export default function Accueil() {
         <div className="s-conteneur s-hero-grille">
           <div>
             <span className="s-badge-lancement"><b>Nouveau</b> Lancement à Conakry</span>
-            <h1>Le bon pro,<br /><span className="s-vert">tout près</span> de chez vous.</h1>
+            <h1>La solution à votre problème, <span className="s-vert">tout près</span> de vous.</h1>
             <p className="s-hero-texte">
-              Un problème de voiture, d'eau, de courant ou de clim ? Yawilink vous envoie l'artisan vérifié le plus proche.
-              Suivez son arrivée en direct, acceptez le devis avant les travaux et recevez la facture dans l'application.
+              En route, à la maison ou pour votre famille : un seul appel, et Yawilink vous envoie l'artisan vérifié le plus proche.
+              Vous suivez la mission du début jusqu'à la fin et vous recevez la facture dans l'application.
             </p>
+            <ul className="s-problemes" aria-label="Exemples de problèmes réglés par Yawilink">
+              {PROBLEMES.map(([ico, nom, slug]) => (
+                <li key={slug}><Link href={`/service/${slug}`}><span aria-hidden="true">{ico}</span> {nom}</Link></li>
+              ))}
+            </ul>
             <div className="s-boutons">
-              <Link href="/app" className="s-btn s-btn-vert">Trouver un pro <Fleche taille={18} /></Link>
-              <a href={lienAppel()} className="s-btn s-btn-blanc"><Telephone taille={18} /> Appeler 24h/24</a>
+              <a href={lienAppel()} className="s-btn s-btn-vert s-btn-grand"><Telephone taille={20} /> Appeler maintenant, 24h/24</a>
+              <Link href="/app" className="s-btn s-btn-blanc">Faire une demande en ligne <Fleche taille={18} /></Link>
             </div>
+            <p className="s-hero-note">Le plus simple, c'est d'appeler : expliquez votre problème, notre équipe s'occupe du reste.</p>
             <div className="s-garanties">
               <span><Bouclier taille={18} /> Artisans vérifiés</span>
               <span><Coche taille={18} /> Sans inscription</span>
@@ -46,8 +87,35 @@ export default function Accueil() {
             </div>
             <div className="s-flottant s-flottant-2 jaune">
               <span className="s-ico-rond"><Document taille={20} /></span>
-              <div><b>Devis reçu</b><span>Acceptez avant les travaux</span></div>
+              <div><b>Prix proposé sur place</b><span>Vous confirmez dans l'application</span></div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ================= Situations ================= */}
+      <section className="s-section s-section-serree">
+        <div className="s-conteneur">
+          <Apparition className="s-titre centre">
+            <span className="s-surtitre">Où que vous soyez</span>
+            <h2>Un problème ? Il y a une solution, et elle est tout près.</h2>
+            <p>Sur la route, chez vous ou pour un événement en famille : dites-nous ce qui se passe, on trouve la bonne personne.</p>
+          </Apparition>
+          <div className="s-situations">
+            {SITUATIONS.map((sit, i) => (
+              <Apparition key={sit.titre} className="s-situation" delai={i * 90}>
+                <span className="s-ico">{sit.ico}</span>
+                <h3>{sit.titre}</h3>
+                <p>{sit.texte}</p>
+                <div className="s-situation-metiers">
+                  {sit.metiers.map((slug) => {
+                    const m = METIERS.find((x) => x.slug === slug);
+                    return <Link key={slug} href={`/service/${slug}`}>{m.icone} {m.nom}</Link>;
+                  })}
+                </div>
+                <a href={lienAppel()} className="s-situation-appel"><Telephone taille={16} /> Appeler pour ce problème</a>
+              </Apparition>
+            ))}
           </div>
         </div>
       </section>
@@ -59,6 +127,18 @@ export default function Accueil() {
           <div><b>24h/24</b><span>centre d'appel, 7j/7</span></div>
           <div><b>5</b><span>communes de Conakry</span></div>
           <div><b>0 GNF</b><span>pour faire une demande</span></div>
+        </Apparition>
+      </section>
+
+      {/* ================= Bandeau d'appel ================= */}
+      <section className="s-conteneur">
+        <Apparition className="s-bande-appel">
+          <span className="s-bande-ico"><Telephone taille={30} /></span>
+          <div className="s-bande-texte">
+            <h2>Le plus rapide : appelez-nous.</h2>
+            <p>Pas besoin de compte ni d'application. Un conseiller vous répond jour et nuit, comprend votre problème et vous envoie l'artisan le plus proche.</p>
+          </div>
+          <a href={lienAppel()} className="s-btn s-btn-jaune s-btn-grand"><Telephone taille={20} /> {TELEPHONE_YAWILINK}</a>
         </Apparition>
       </section>
 
@@ -96,14 +176,14 @@ export default function Accueil() {
         <div className="s-conteneur">
           <Apparition className="s-titre centre">
             <span className="s-surtitre">Comment ça marche</span>
-            <h2>Un artisan chez vous en 3 étapes</h2>
-            <p>Pas de compte à créer, pas de numéro à chercher : vous expliquez, on s'occupe du reste.</p>
+            <h2>Les artisans les plus proches de vous, en 3 étapes</h2>
+            <p>Pas de compte à créer, pas de numéro à chercher : vous nous expliquez votre problème, on s'occupe du reste.</p>
           </Apparition>
           <div className="s-etapes">
             {[
-              [<Camera key="i" taille={24} />, 'Expliquez votre problème', 'Appelez notre centre 24h/24, ou décrivez la panne en quelques mots avec une photo. Votre position est ajoutée automatiquement.'],
-              [<Route key="i" taille={24} />, 'Le pro le plus proche arrive', 'Nous choisissons l\'artisan vérifié le plus proche. Vous êtes prévenu dès qu\'il part et vous suivez son trajet sur la carte.'],
-              [<Document key="i" taille={24} />, 'Devis, travaux, facture', 'Il fait le diagnostic et vous envoie un devis détaillé. Vous acceptez, il travaille, la facture arrive dans votre application.'],
+              [<Camera key="i" taille={24} />, 'Appelez-nous', 'Appelez notre centre 24h/24 et expliquez votre problème. Vous pouvez aussi le décrire dans l\'application avec une photo : votre position est ajoutée toute seule.'],
+              [<Route key="i" taille={24} />, 'L\'artisan le plus proche arrive', 'Nous envoyons l\'artisan vérifié le plus proche de vous : à la maison, au travail ou au bord de la route. Vous le suivez sur la carte.'],
+              [<Document key="i" taille={24} />, 'Prix, travaux, paiement', 'Il trouve la panne et vous propose un prix. Vous confirmez dans l\'application, il fait le travail, vous payez à la fin. La facture arrive dans l\'application.'],
             ].map(([ico, titre, texte], i) => (
               <Apparition key={titre} className="s-etape" delai={i * 100}>
                 <span className="s-etape-num">0{i + 1}</span>
@@ -127,7 +207,7 @@ export default function Accueil() {
             </div>
             <div className="s-liste-fonctions">
               <div className="s-fonction"><span className="s-ico"><Route /></span><div><h3>Suivi en direct</h3><p>Le prestataire a bougé, il arrive, il est là : vous le voyez sur la carte et vous confirmez son arrivée.</p></div></div>
-              <div className="s-fonction"><span className="s-ico"><Document /></span><div><h3>Devis avant les travaux</h3><p>Pièces, main-d'œuvre et déplacement détaillés. Rien ne commence sans votre accord.</p></div></div>
+              <div className="s-fonction"><span className="s-ico"><Document /></span><div><h3>Le prix avant les travaux</h3><p>Après le diagnostic, le prix détaillé (pièces, main-d'œuvre, déplacement) s'affiche. Rien ne commence sans votre accord.</p></div></div>
               <div className="s-fonction"><span className="s-ico"><Bulle /></span><div><h3>Messagerie</h3><p>Échangez avec le prestataire et notre équipe sans donner votre numéro à tout le monde.</p></div></div>
               <div className="s-fonction"><span className="s-ico"><Portefeuille /></span><div><h3>Facture dans votre espace</h3><p>Numérotée, imprimable, toujours disponible. Paiement Mobile Money bientôt intégré.</p></div></div>
             </div>
@@ -170,9 +250,9 @@ export default function Accueil() {
         <div className="s-conteneur">
           <Apparition className="s-prix">
             <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', gap: 18 }}>
-              <span className="s-surtitre" style={{ color: 'var(--jaune)' }}>Prix transparents</span>
-              <h2>Vous savez combien vous payez. Avant que ça commence.</h2>
-              <p>Faire une demande est gratuit. Le prix des travaux est fixé par le devis du prestataire, vérifié par Yawilink, et accepté par vous.</p>
+              <span className="s-surtitre" style={{ color: 'var(--jaune)' }}>Prix clairs</span>
+              <h2>Le prix est fixé avec vous, sur place. Vous payez à la fin.</h2>
+              <p>L'artisan regarde la panne et vous dit ce qu'il faut réparer et combien ça coûte. Yawilink vérifie le prix, vous confirmez dans l'application, le travail est fait, puis vous payez.</p>
               <div className="s-moyens">
                 <span className="s-moyen">Orange Money<small>bientôt</small></span>
                 <span className="s-moyen">MTN MoMo<small>bientôt</small></span>
@@ -180,11 +260,11 @@ export default function Accueil() {
               </div>
             </div>
             <ul>
-              <li><Coche /> Demande et mise en relation gratuites</li>
-              <li><Coche /> Devis détaillé ligne par ligne, en francs guinéens</li>
+              <li><Coche /> Appel et demande gratuits</li>
+              <li><Coche /> Diagnostic sur place, puis prix détaillé en francs guinéens</li>
               <li><Coche /> Frais de service Yawilink affichés à part, jamais cachés</li>
-              <li><Coche /> Aucun travail sans votre accord sur le devis</li>
-              <li><Coche /> Facture numérotée envoyée dans votre application</li>
+              <li><Coche /> Aucun travail sans votre accord</li>
+              <li><Coche /> Paiement à la fin, facture dans votre application</li>
             </ul>
           </Apparition>
         </div>
@@ -259,12 +339,12 @@ export default function Accueil() {
         <div className="s-conteneur">
           <Apparition className="s-cta">
             <div style={{ position: 'relative', zIndex: 1 }}>
-              <h2>Un problème ?<br />On vous envoie le bon pro.</h2>
-              <p>Décrivez-le en une minute, ou appelez-nous. Jour et nuit.</p>
+              <h2>Un problème ?<br />On vous envoie la solution.</h2>
+              <p>Appelez-nous, jour et nuit. Ou décrivez-le en une minute dans l'application.</p>
             </div>
             <div className="s-boutons">
-              <Link href="/app" className="s-btn s-btn-jaune">Trouver un pro <Fleche taille={18} /></Link>
-              <a href={lienAppel()} className="s-btn s-btn-contour-clair"><Telephone taille={18} /> {TELEPHONE_YAWILINK}</a>
+              <a href={lienAppel()} className="s-btn s-btn-jaune s-btn-grand"><Telephone taille={20} /> Appeler {TELEPHONE_YAWILINK}</a>
+              <Link href="/app" className="s-btn s-btn-contour-clair">Faire une demande en ligne <Fleche taille={18} /></Link>
             </div>
           </Apparition>
         </div>

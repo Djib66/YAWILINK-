@@ -1,12 +1,12 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'Yawilink — Le bon pro, tout près, 24h/24 | Conakry',
-  description: 'Mécanicien, plombier, électricien, soudeur, coiffeur… Appelez Yawilink ou envoyez une photo : on vous envoie le professionnel vérifié le plus proche.',
+  title: 'Yawilink — La solution à votre problème, tout près de vous | Conakry',
+  description: "Mécanicien, plombier, électricien, soudeur, coiffeur… Appelez Yawilink ou envoyez une photo : on vous envoie l'artisan vérifié le plus proche.",
   manifest: '/manifest.json',
   openGraph: {
-    title: 'Yawilink — Le bon pro, tout près',
-    description: 'Choisissez un métier, appelez-nous ou envoyez une photo : le pro vérifié le plus proche arrive.',
+    title: 'Yawilink — La solution à votre problème, tout près de vous',
+    description: "Voiture en panne, fuite d'eau, plus de courant, clim, soudure… Appelez-nous : l'artisan vérifié le plus proche arrive.",
     locale: 'fr_GN',
     type: 'website',
   },

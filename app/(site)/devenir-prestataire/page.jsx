@@ -37,7 +37,7 @@ export default function DevenirPrestataire() {
         <div className="s-conteneur">
           <Apparition className="s-titre">
             <span className="s-surtitre">Pourquoi nous rejoindre</span>
-            <h2>Tout ce qu'il faut pour travailler comme un pro.</h2>
+            <h2>Tout ce qu'il faut pour bien travailler et gagner plus.</h2>
           </Apparition>
           <div className="s-confiance">
             {[

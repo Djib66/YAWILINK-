@@ -1,5 +1,6 @@
+import { lienAppel } from '@/lib/config';
 import Link from 'next/link';
-import { Bouclier, Fleche, Repere } from '@/components/Icones';
+import { Bouclier, Fleche, Repere, Telephone } from '@/components/Icones';
 import { Coeur, Globe, Etincelle } from '@/components/site/Icones';
 import Apparition from '@/components/site/Apparition';
 
@@ -22,7 +23,7 @@ export default function APropos() {
       <section className="s-section s-fond-blanc">
         <div className="s-conteneur">
           <Apparition>
-            <p className="s-citation">Notre mission : qu'en cas de panne, chaque habitant puisse obtenir <em>le bon professionnel, tout près</em>, en quelques minutes, au juste prix, et en toute confiance.</p>
+            <p className="s-citation">Notre mission : qu'en cas de panne, chaque habitant puisse obtenir <em>la solution à son problème, tout près</em>, en quelques minutes, au juste prix, et en toute confiance.</p>
           </Apparition>
         </div>
       </section>
@@ -67,7 +68,7 @@ export default function APropos() {
               <p>Comme client ou comme artisan, Yawilink se construit avec vous.</p>
             </div>
             <div className="s-boutons">
-              <Link href="/app" className="s-btn s-btn-jaune">Trouver un pro <Fleche taille={18} /></Link>
+              <a href={lienAppel()} className="s-btn s-btn-jaune"><Telephone taille={18} /> Appeler Yawilink</a>
               <Link href="/devenir-prestataire" className="s-btn s-btn-contour-clair">Devenir prestataire</Link>
             </div>
           </div>

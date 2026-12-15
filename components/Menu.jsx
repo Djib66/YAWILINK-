@@ -47,7 +47,7 @@ export default function Menu({ espace }) {
 
             <div className="menu-groupe">
               <span className="menu-titre">👤 Client</span>
-              <Lien href="/app" icone="🏠" ici={espace === 'client'}>Trouver un pro</Lien>
+              <Lien href="/app" icone="🏠" ici={espace === 'client'}>Faire une demande</Lien>
               <Lien href="/mes-demandes" icone="📋">Mes demandes</Lien>
               <button className="menu-lien" onClick={() => { fermer(); ouvrirAppel(); }}><span aria-hidden>📞</span>Appeler Yawilink 24h/24</button>
               <span className="menu-note">Pas de compte à créer : vos demandes restent sur ce téléphone.</span>

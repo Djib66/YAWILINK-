@@ -47,7 +47,7 @@ export default function Services() {
           <div className="s-cta">
             <div style={{ position: 'relative', zIndex: 1 }}>
               <h2>Vous ne trouvez pas votre métier ?</h2>
-              <p>Appelez-nous : notre équipe trouve le bon professionnel pour vous.</p>
+              <p>Appelez-nous : notre équipe trouve la solution pour vous.</p>
             </div>
             <div className="s-boutons">
               <a href={lienAppel()} className="s-btn s-btn-jaune"><Telephone taille={18} /> Appeler 24h/24</a>

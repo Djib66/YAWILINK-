@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Logo from '@/components/Logo';
 import { Menu, Fermer } from '@/components/site/Icones';
-import { Fleche } from '@/components/Icones';
+import { Fleche, Telephone } from '@/components/Icones';
+import { lienAppel } from '@/lib/config';
 
 export const NAVIGATION = [
   { href: '/services', nom: 'Services' },
@@ -43,7 +44,7 @@ export default function EnTete() {
         </nav>
         <div className="s-entete-actions">
           <Link href="/pro/connexion?mode=connexion" className="s-lien-discret">Espace prestataire</Link>
-          <Link href="/app" className="s-btn s-btn-vert s-btn-petit">Trouver un pro</Link>
+          <a href={lienAppel()} className="s-btn s-btn-vert s-btn-petit s-entete-appel"><Telephone taille={16} /> <span>Appeler<span className="s-court"> 24h/24</span></span></a>
           <button className="s-burger" onClick={() => setOuvert((o) => !o)} aria-label={ouvert ? 'Fermer le menu' : 'Ouvrir le menu'} aria-expanded={ouvert}>
             {ouvert ? <Fermer taille={24} /> : <Menu taille={24} />}
           </button>
@@ -57,7 +58,8 @@ export default function EnTete() {
             ))}
           </nav>
           <div className="s-mobile-actions">
-            <Link href="/app" className="s-btn s-btn-vert">Trouver un pro</Link>
+            <a href={lienAppel()} className="s-btn s-btn-vert"><Telephone taille={18} /> Appeler 24h/24</a>
+            <Link href="/app" className="s-btn s-btn-blanc">Faire une demande en ligne</Link>
             <Link href="/pro/connexion?mode=connexion" className="s-btn s-btn-contour">Espace prestataire</Link>
           </div>
         </div>

@@ -61,7 +61,7 @@
   radial-gradient(60% 55% at 85% 20%, rgba(0, 135, 90, .14), transparent 70%),
   radial-gradient(40% 40% at 10% 90%, rgba(245, 183, 0, .16), transparent 70%); }
 .s-hero-grille { display: grid; grid-template-columns: 1.05fr .95fr; gap: 64px; align-items: center; }
-.s-hero h1 { font-size: clamp(40px, 6vw, 76px); line-height: 1.02; font-weight: 800; letter-spacing: -0.04em; margin: 22px 0 24px; }
+.s-hero h1 { font-size: clamp(36px, 4.6vw, 60px); line-height: 1.04; font-weight: 800; letter-spacing: -0.035em; margin: 18px 0 20px; }
 .s-hero-texte { font-size: clamp(17px, 1.8vw, 20px); line-height: 1.6; color: var(--gris); max-width: 560px; }
 .s-badge-lancement { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; background: #fff; border: 1px solid var(--bord); border-radius: 999px; font-size: 14px; font-weight: 500; box-shadow: var(--s-ombre-douce); }
 .s-badge-lancement b { background: var(--encre); color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 999px; letter-spacing: .02em; }
@@ -305,3 +305,43 @@
 
 /* Pages légales dans le nouveau site */
 .site .legal { padding-top: 32px; padding-bottom: 96px; }
+
+/* ---------- Corrections : problèmes, situations, appel ---------- */
+.s-btn-grand { height: 62px; padding: 0 30px; font-size: 17px; font-weight: 700; }
+.s-hero-note { margin-top: 14px; color: var(--gris); font-size: 14px; }
+.s-problemes { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 30px; padding: 0; max-width: 600px; }
+.s-problemes a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: #fff; border: 1px solid var(--bord); border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--encre); text-decoration: none; transition: border-color .15s, transform .15s; }
+.s-problemes a:hover { border-color: var(--vert); transform: translateY(-2px); color: var(--encre); }
+
+.s-situations { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.s-situation { background: #fff; border: 1px solid var(--bord); border-radius: 26px; padding: 30px 26px; display: flex; flex-direction: column; gap: 14px; }
+.s-situation:nth-child(1) { background: linear-gradient(160deg, #FFF8E1, #fff 55%); }
+.s-situation:nth-child(2) { background: linear-gradient(160deg, #E6F4EE, #fff 55%); }
+.s-situation:nth-child(3) { background: linear-gradient(160deg, #FDECEC, #fff 55%); }
+.s-situation .s-ico { width: 60px; height: 60px; border-radius: 18px; background: var(--encre); color: #fff; display: flex; align-items: center; justify-content: center; }
+.s-situation h3 { font-size: 22px; font-weight: 800; }
+.s-situation p { color: var(--gris); line-height: 1.6; font-size: 15px; }
+.s-situation-metiers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.s-situation-metiers a { padding: 6px 11px; border-radius: 999px; background: rgba(255,255,255,.9); border: 1px solid var(--bord); font-size: 13px; font-weight: 600; color: var(--encre); text-decoration: none; }
+.s-situation-metiers a:hover { border-color: var(--vert); color: var(--vert-fonce); }
+.s-situation-appel { margin-top: auto; padding-top: 10px; display: inline-flex; align-items: center; gap: 8px; color: var(--vert); font-weight: 700; text-decoration: none; }
+.s-situation-appel:hover { color: var(--vert-fonce); text-decoration: underline; }
+@media (max-width: 900px) { .s-situations { grid-template-columns: 1fr; } }
+
+.s-bande-appel { margin-top: 28px; display: flex; align-items: center; gap: 28px; padding: 34px 40px; border-radius: 28px; background: radial-gradient(circle at 90% 10%, rgba(255,203,5,.22), transparent 40%), var(--vert-fonce, #005C3D); color: #fff; box-shadow: var(--s-ombre); }
+.s-bande-ico { flex: none; width: 72px; height: 72px; border-radius: 50%; background: var(--jaune); color: var(--encre); display: flex; align-items: center; justify-content: center; animation: s-sonne 2.6s ease-in-out infinite; }
+.s-bande-texte { flex: 1; }
+.s-bande-appel h2 { color: #fff; font-size: clamp(24px, 3vw, 32px); margin-bottom: 6px; }
+.s-bande-appel p { color: rgba(255,255,255,.82); line-height: 1.6; max-width: 560px; }
+.s-bande-appel .s-btn { flex: none; }
+@keyframes s-sonne { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(-12deg); } 80% { transform: rotate(12deg); } 85% { transform: rotate(-8deg); } 90% { transform: rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) { .s-bande-ico { animation: none; } }
+@media (max-width: 860px) { .s-bande-appel { flex-direction: column; align-items: flex-start; padding: 28px 24px; gap: 18px; } .s-bande-appel .s-btn { width: 100%; } }
+
+/* Le bouton « Appeler » de l'en-tête reste visible sur mobile */
+@media (max-width: 520px) { .s-entete-actions .s-entete-appel { display: inline-flex; padding: 10px 14px; font-size: 14px; } }
+@media (max-width: 520px) {
+  .s-problemes { gap: 6px; margin: 18px 0 24px; }
+  .s-problemes a { padding: 6px 11px; font-size: 13px; }
+  .s-entete-appel .s-court { display: none; }
+}

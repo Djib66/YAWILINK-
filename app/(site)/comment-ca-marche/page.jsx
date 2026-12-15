@@ -8,16 +8,16 @@ import Apparition from '@/components/site/Apparition';
 
 export const metadata = {
   title: 'Comment ça marche — Yawilink',
-  description: 'De votre demande à la facture : comment Yawilink vous envoie un artisan vérifié, avec suivi en direct et devis avant travaux.',
+  description: 'De votre demande à la facture : comment Yawilink vous envoie un artisan vérifié, avec suivi en direct et prix confirmé avant les travaux.',
 };
 
 const PARCOURS = [
-  [<Camera key="i" taille={28} />, 'Vous faites votre demande', 'Choisissez le métier, puis appelez notre centre 24h/24 ou décrivez le problème avec une photo. Votre position est ajoutée automatiquement. Aucun compte à créer.', 'Moins d\'une minute'],
-  [<Bouclier key="i" taille={28} />, 'Nous choisissons le bon pro', 'Notre équipe sélectionne l\'artisan vérifié le plus proche et le plus adapté à votre besoin, et lui envoie votre demande.', 'Prestataire vérifié'],
+  [<Camera key="i" taille={28} />, 'Vous nous appelez', 'Appelez notre centre 24h/24 et expliquez votre problème, ou décrivez-le dans l\'application avec une photo. Votre position est ajoutée automatiquement. Aucun compte à créer.', 'Moins d\'une minute'],
+  [<Bouclier key="i" taille={28} />, 'Nous trouvons l\'artisan le plus proche', 'Notre équipe sélectionne l\'artisan vérifié le plus proche et le plus adapté à votre besoin, et lui envoie votre demande.', 'Prestataire vérifié'],
   [<Route key="i" taille={28} />, 'Il bouge, vous le suivez', 'Dès qu\'il part, vous êtes prévenu et vous le voyez avancer sur la carte. À son arrivée, vous confirmez qu\'il est bien là d\'un simple appui.', 'Suivi en direct'],
-  [<Document key="i" taille={28} />, 'Diagnostic et devis', 'Il examine le problème, prend des photos et prépare un devis détaillé. Yawilink le vérifie, ajoute ses frais de service de façon visible, et vous l\'envoie.', 'Prix connu à l\'avance'],
-  [<Coche key="i" taille={28} />, 'Vous acceptez, il travaille', 'Les travaux ne commencent qu\'après votre accord dans l\'application. Vous voyez quand ils commencent et quand ils sont terminés.', 'Rien sans votre accord'],
-  [<Portefeuille key="i" taille={28} />, 'Facture et avis', 'La facture numérotée arrive dans votre espace. Vous réglez le prestataire, puis vous pouvez le noter pour aider les autres clients.', 'Mobile Money bientôt'],
+  [<Document key="i" taille={28} />, 'Diagnostic et prix', 'Sur place, il trouve la panne et vous dit ce qu\'il faut réparer et combien ça coûte. Yawilink vérifie le prix, ajoute ses frais de façon visible, et vous l\'envoie dans l\'application.', 'Prix connu à l\'avance'],
+  [<Coche key="i" taille={28} />, 'Vous confirmez, il travaille', 'Les travaux ne commencent qu\'après votre accord dans l\'application. Vous voyez quand ils commencent et quand ils sont terminés.', 'Rien sans votre accord'],
+  [<Portefeuille key="i" taille={28} />, 'Paiement à la fin et facture', 'Le travail est fini : vous payez, et la facture numérotée arrive dans votre application. Ensuite vous pouvez noter l\'artisan pour aider les autres clients.', 'Mobile Money bientôt'],
 ];
 
 export default function CommentCaMarche() {
