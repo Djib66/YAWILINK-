@@ -22,6 +22,7 @@ export default function Pied() {
           <Link href="/services">Tous les services</Link>
           <Link href="/comment-ca-marche">Comment ça marche</Link>
           <Link href="/mes-demandes">Mes demandes</Link>
+          <Link href="/garantie">Garantie et réclamations</Link>
         </div>
         <div>
           <h4>Prestataires</h4>

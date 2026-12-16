@@ -107,6 +107,7 @@ export default function Conditions() {
           dans la messagerie de votre demande, au plus tard <Champ valeur={REGLES.delaiReclamation} aide="délai pour réclamer" />.
           Notre équipe écoute les deux parties, regarde les photos et l'historique de la mission, puis propose une solution :{' '}
           <Champ valeur={REGLES.garantie} aide="ce que Yawilink fait si le travail est mal fait" />.
+          Tout est expliqué sur la page <Link href="/garantie">Garantie et réclamations</Link>.
         </p>
 
         {titre('prestataire', 7)}

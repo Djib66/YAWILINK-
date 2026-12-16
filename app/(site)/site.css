@@ -486,3 +486,14 @@
 .s-legal-liste li { color: #2E3340; font-size: 16px; line-height: 1.65; }
 .s-legal h2[id] { scroll-margin-top: 96px; }
 @media (max-width: 640px) { .s-legal-sommaire ol { columns: 1; } }
+
+/* ---------- Page Garantie ---------- */
+.s-garantie-titre { font-size: clamp(24px, 3vw, 30px); font-weight: 800; margin-bottom: 24px; }
+.s-reclamation { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.s-reclamation li { display: flex; flex-direction: column; gap: 14px; background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 22px; }
+.s-reclamation-num { width: 36px; height: 36px; border-radius: 50%; background: var(--encre); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.s-reclamation h3 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+.s-reclamation p { color: var(--gris); font-size: 15px; line-height: 1.6; }
+.s-reclamation a { color: var(--vert); font-weight: 600; }
+@media (max-width: 1000px) { .s-reclamation { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .s-reclamation { grid-template-columns: 1fr; } .s-reclamation li { flex-direction: row; } .s-reclamation-num { flex: none; } }
