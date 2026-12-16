@@ -1,5 +1,7 @@
 # Yawilink
 
+> **Vous développez sur ce projet ?** Lisez d’abord [CLAUDE.md](CLAUDE.md) : les règles de travail à deux (branches, accord du développeur principal).
+
 Le client trouve un prestataire vérifié près de chez lui et le contacte en 2 clics, sans créer de compte.
 
 Stack : Next.js 15 + Supabase + carte OpenStreetMap (Leaflet).
