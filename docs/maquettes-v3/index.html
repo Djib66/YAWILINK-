@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yawilink V3 : maquettes</title>
+<meta name="claude:search" content="Maquettes Yawilink V3 : accueil avec les profils les plus actifs et des filtres de services, mode clair et mode sombre, version anglaise, profil d'un prestataire avec ses services, messagerie en ligne entre client et prestataire, notifications sur le téléphone même application fermée.">
+<style>
+:root{color-scheme:light;--v:#00875A;--vf:#00573A;--vc:#E1F3EA;--j:#F5B700;--jc:#FFF3CC;--bl:#1D9BF0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#EFEDE6;color:#14171F;font:16px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,h4{margin:0;letter-spacing:-.4px}
+.tete{background:#0E1F18;color:#fff;padding:36px 16px}
+.cont{max-width:1240px;margin:auto}
+.tete h1{font-size:clamp(30px,5.5vw,46px);line-height:1.08}
+.tete p{color:#b9d3c6;max-width:760px;margin:12px 0 0}
+.bande{padding:32px 16px}
+h2{font-size:26px;line-height:1.15}
+.sous{color:#5B6170;margin:6px 0 20px;max-width:760px}
+.ecrans{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px;align-items:flex-start}
+.ecran{flex:none;width:300px;scroll-snap-align:start}
+.ecran h3{font-size:16px;margin:12px 4px 2px}.ecran p{font-size:14px;color:#5B6170;margin:0 4px}
+.tel{width:300px;border-radius:38px;background:#111;padding:10px;box-shadow:0 20px 40px -18px rgba(0,0,0,.45)}
+
+/* thème de l'écran */
+.vue{--fond:#F4F5F2;--carte:#fff;--encre:#14171F;--gris:#5B6170;--ligne:#E3E6E1;--barre:#fff;--chip:#fff;
+  width:100%;height:600px;border-radius:30px;background:var(--fond);color:var(--encre);overflow:hidden;display:flex;flex-direction:column;font-size:12.5px;position:relative}
+.vue.sombre{--fond:#0F1512;--carte:#18211C;--encre:#E8EFE9;--gris:#9DB0A4;--ligne:#26332B;--barre:#121A16;--chip:#18211C;--vc:#173A2B;--vf:#7FE0B5}
+.barre{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:12px 12px 10px;background:var(--barre);border-bottom:1px solid var(--ligne)}
+.marque{display:flex;align-items:center;gap:5px;font-weight:800;font-size:16px;letter-spacing:-.6px}.marque i{color:var(--v);font-style:normal}
+.vue.sombre .marque i{color:#3CC98A}
+.outils{display:flex;gap:5px;align-items:center}
+.rond{width:30px;height:30px;border-radius:9px;border:1px solid var(--ligne);display:grid;place-items:center;background:var(--carte);color:var(--encre)}
+.langue{height:30px;border-radius:9px;border:1px solid var(--ligne);display:flex;align-items:center;padding:0 7px;font-weight:700;font-size:11px;background:var(--carte)}
+.corps{padding:12px;display:flex;flex-direction:column;gap:11px;flex:1;overflow:hidden}.corps>*{flex-shrink:0}
+.titre{font-size:20px;line-height:1.12;font-weight:700}
+.recherche{display:flex;align-items:center;gap:7px;background:var(--carte);border:1.5px solid var(--v);border-radius:12px;padding:9px 10px;color:var(--gris)}
+.chips{display:flex;gap:6px;overflow:hidden}
+.chips span{flex:none;border:1px solid var(--ligne);background:var(--chip);border-radius:20px;padding:4px 10px;white-space:nowrap;font-size:11px;font-weight:500}
+.chips .on{background:var(--v);color:#fff;border-color:var(--v)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:13.5px}
+.sec small{color:var(--v);font-weight:600;font-size:11px}
+.vue.sombre .sec small{color:#3CC98A}
+.profils{display:grid;gap:8px}
+.pro{display:flex;gap:10px;background:var(--carte);border:1px solid var(--ligne);border-radius:14px;padding:9px}
+.ph{width:52px;height:52px;border-radius:13px;flex:none;position:relative;display:grid;place-items:center;font-weight:700;color:#fff;font-size:16px}
+.ph .pt{position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border-radius:50%;background:#22C55E;border:2px solid var(--carte)}
+.ph .pt.non{background:#A3A9A5}
+.pro b{display:flex;align-items:center;gap:4px;font-size:13px}
+.pro .met{color:var(--gris);font-size:11px}
+.pro .lig{display:flex;gap:8px;font-size:11px;margin-top:2px;flex-wrap:wrap}
+.etoile{color:#B98900;font-weight:700}.vue.sombre .etoile{color:var(--j)}
+.prix{font-weight:700;color:var(--v)}.vue.sombre .prix{color:#3CC98A}
+.bleu{display:inline-block;width:14px;height:14px;flex:none}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--barre);border-top:1px solid var(--ligne);padding:7px 4px 12px;font-size:10px;color:var(--gris)}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:2px}.nav .ici{color:var(--v);font-weight:600}
+.vue.sombre .nav .ici{color:#3CC98A}
+.carte{background:var(--carte);border:1px solid var(--ligne);border-radius:14px;padding:11px}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;font-weight:600;font-size:13px;padding:10px;border:1px solid var(--ligne);background:var(--carte);color:var(--encre)}
+.btn.v{background:var(--v);color:#fff;border-color:var(--v)}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.serv{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--ligne)}
+.serv:last-child{border:0}
+.serv small{display:block;color:var(--gris);font-size:11px}
+.galerie{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.galerie span{aspect-ratio:1;border-radius:9px;background:linear-gradient(135deg,#cfe3d6,#8fb9a0)}
+.enligne{display:inline-flex;align-items:center;gap:4px;color:#15803D;font-weight:600;font-size:11px}
+.enligne i{width:7px;height:7px;border-radius:50%;background:#22C55E}
+/* messagerie */
+.fil{flex:1;padding:12px;display:flex;flex-direction:column;gap:7px;overflow:hidden}
+.bulle{max-width:78%;padding:8px 10px;border-radius:14px;font-size:12.5px;line-height:1.35}
+.bulle small{display:block;font-size:9.5px;opacity:.7;margin-top:2px;text-align:right}
+.lui{background:var(--carte);border:1px solid var(--ligne);border-bottom-left-radius:4px;align-self:flex-start}
+.moi{background:var(--v);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.jour{align-self:center;font-size:10px;color:var(--gris);background:var(--carte);border:1px solid var(--ligne);border-radius:20px;padding:2px 9px}
+.devis{align-self:flex-start;width:78%;background:var(--jc);border:1px solid #f0d77a;border-radius:14px;padding:9px 10px;color:#4a3a00}
+.saisie{display:flex;gap:6px;align-items:center;padding:9px 10px 14px;border-top:1px solid var(--ligne);background:var(--barre)}
+.saisie div{flex:1;border:1px solid var(--ligne);border-radius:20px;padding:8px 12px;color:var(--gris);background:var(--fond)}
+.envoi{width:34px;height:34px;border-radius:50%;background:var(--v);display:grid;place-items:center;color:#fff;flex:none}
+/* écran verrouillé */
+.verrou{background:linear-gradient(160deg,#0E3B2A,#071A13 60%,#0b0b0b);color:#fff;padding:0 12px}
+.heure{text-align:center;margin-top:46px;font-size:60px;font-weight:300;letter-spacing:-2px;line-height:1}
+.date{text-align:center;color:#cfe3d6;margin-bottom:26px}
+.notif{background:rgba(255,255,255,.14);backdrop-filter:blur(8px);border-radius:16px;padding:10px 11px;margin-bottom:8px;display:flex;gap:9px}
+.notif .app{width:30px;height:30px;border-radius:8px;background:#fff;display:grid;place-items:center;flex:none}
+.notif b{font-size:12.5px;display:flex;justify-content:space-between}
+.notif b small{font-weight:400;color:#cfe3d6;font-size:10.5px}
+.notif p{margin:1px 0 0;font-size:12px;color:#e8efe9;line-height:1.35}
+.note{background:#fff;border:1px solid #E3E6E1;border-radius:14px;padding:14px 16px;max-width:900px;font-size:15px}
+.note li{margin:4px 0}
+.ex{font-size:12px;color:#5B6170;margin-top:14px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="bleu" viewBox="0 0 24 24"><path fill="#1D9BF0" d="M12 1.5l2.6 1.9 3.2-.2 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3.1-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3.1 3.2.2z"/><path d="M7.5 12.3l3 3 6-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="logo" viewBox="0 0 100 100"><path d="M50 95S15 62 15 37a35 35 0 0 1 70 0c0 25-35 58-35 58z" fill="#F5B700"/><g transform="rotate(-40 50 37)" fill="none" stroke="#00573A" stroke-width="7"><rect x="28" y="29" width="26" height="16" rx="8"/><rect x="46" y="29" width="26" height="16" rx="8"/></g></symbol>
+<symbol id="lune" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="soleil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
+<symbol id="loupe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></g></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="maison" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="bulle" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="liste" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></g></symbol>
+<symbol id="perso" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" stroke-linecap="round"/></g></symbol>
+<symbol id="retour" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="avion" viewBox="0 0 24 24"><path d="M4 12l16-8-6 17-3-7z" fill="currentColor"/></symbol>
+<symbol id="cloche" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<header class="tete"><div class="cont">
+<h1>Yawilink V3 : les gens d'abord</h1>
+<p>L'accueil montre les profils des prestataires (les plus actifs et les mieux notés), pas une liste de métiers. Mode clair et mode sombre, français et anglais, messagerie entre client et prestataire, et notifications même quand l'application est fermée.</p>
+<p class="ex">Les noms, notes et prix ci-dessous sont des exemples pour l'image. Sur le vrai site, tout vient de la base.</p>
+</div></header>
+
+<section class="bande"><div class="cont">
+<h2>1. Accueil : les profils, triés par activité</h2>
+<p class="sous">Le visiteur voit tout de suite des personnes. Les filtres en haut changent la liste. Ordre : en ligne et actifs récemment, puis badge bleu, puis meilleures notes. Le point vert indique qui est connecté en ce moment.</p>
+<div class="ecrans">
+
+<!-- CLAIR FR -->
+<div class="ecran"><div class="tel"><div class="vue">
+<div class="barre"><span class="rond"><svg width="16" height="16"><use href="#menu"/></svg></span><span class="marque"><svg width="20" height="20"><use href="#logo"/></svg><span>yawi<i>link</i></span></span><span class="outils"><span class="langue">FR</span><span class="rond"><svg width="15" height="15"><use href="#lune"/></svg></span></span></div>
+<div class="corps">
+<div class="titre">Trouvez la bonne personne pour chaque besoin.</div>
+<div class="recherche"><svg width="16" height="16"><use href="#loupe"/></svg>Quel service cherchez-vous ?</div>
+<div class="chips"><span class="on">Tous</span><span>Réparation</span><span>Formation</span><span>Crypto</span><span>Beauté</span></div>
+<div class="sec">Les plus actifs <small>Tout voir</small></div>
+<div class="profils">
+<div class="pro"><div class="ph" style="background:#0B7A52">MD<span class="pt"></span></div><div><b>Mamadou Diallo <svg class="bleu"><use href="#bleu"/></svg></b><div class="met">Plombier · Ratoma</div><div class="lig"><span class="etoile">★ 4,8</span><span>(23 avis)</span><span class="prix">dès 80 000 GNF</span></div></div></div>
+<div class="pro"><div class="ph" style="background:#7C3AED">FK<span class="pt"></span></div><div><b>Fanta Kourouma <svg class="bleu"><use href="#bleu"/></svg></b><div class="met">Formatrice Excel et bureautique</div><div class="lig"><span class="etoile">★ 4,9</span><span>(15 avis)</span><span class="prix">dès 150 000 GNF</span></div></div></div>
+<div class="pro"><div class="ph" style="background:#B45309">SC<span class="pt non"></span></div><div><b>Sékou Camara</b><div class="met">Conseil crypto et Mobile Money</div><div class="lig"><span class="etoile">★ 4,6</span><span>(9 avis)</span><span>vu il y a 2 h</span></div></div></div>
+<div class="pro"><div class="ph" style="background:#BE185D">AB<span class="pt"></span></div><div><b>Aïssatou Bah</b><div class="met">Coiffeuse à domicile · Kipé</div><div class="lig"><span class="etoile">★ 4,7</span><span>(31 avis)</span></div></div></div>
+</div></div>
+<div class="nav"><div class="ici"><svg width="17" height="17"><use href="#maison"/></svg>Accueil</div><div><svg width="17" height="17"><use href="#bulle"/></svg>Messages</div><div><svg width="17" height="17"><use href="#liste"/></svg>Demandes</div><div><svg width="17" height="17"><use href="#perso"/></svg>Compte</div></div>
+</div></div><h3>Mode clair, français</h3><p>Lune en haut : passe en sombre. FR : passe en anglais.</p></div>
+
+<!-- SOMBRE FR -->
+<div class="ecran"><div class="tel"><div class="vue sombre">
+<div class="barre"><span class="rond"><svg width="16" height="16"><use href="#menu"/></svg></span><span class="marque"><svg width="20" height="20"><use href="#logo"/></svg><span>yawi<i>link</i></span></span><span class="outils"><span class="langue">FR</span><span class="rond"><svg width="15" height="15"><use href="#soleil"/></svg></span></span></div>
+<div class="corps">
+<div class="titre">Trouvez la bonne personne pour chaque besoin.</div>
+<div class="recherche"><svg width="16" height="16"><use href="#loupe"/></svg>Quel service cherchez-vous ?</div>
+<div class="chips"><span>Tous</span><span class="on">Formation</span><span>Réparation</span><span>Crypto</span><span>Beauté</span></div>
+<div class="sec">Formation · les mieux notés <small>Filtres</small></div>
+<div class="profils">
+<div class="pro"><div class="ph" style="background:#7C3AED">FK<span class="pt"></span></div><div><b>Fanta Kourouma <svg class="bleu"><use href="#bleu"/></svg></b><div class="met">Formatrice Excel et bureautique</div><div class="lig"><span class="etoile">★ 4,9</span><span>(15 avis)</span><span class="prix">dès 150 000 GNF</span></div></div></div>
+<div class="pro"><div class="ph" style="background:#0369A1">OS<span class="pt"></span></div><div><b>Ousmane Sylla</b><div class="met">Cours de code et sites web</div><div class="lig"><span class="etoile">★ 4,8</span><span>(7 avis)</span><span class="prix">dès 200 000 GNF</span></div></div></div>
+<div class="pro"><div class="ph" style="background:#B45309">SC<span class="pt non"></span></div><div><b>Sékou Camara</b><div class="met">Initiation crypto, sécurité du portefeuille</div><div class="lig"><span class="etoile">★ 4,6</span><span>(9 avis)</span></div></div></div>
+<div class="pro"><div class="ph" style="background:#0B7A52">KD<span class="pt non"></span></div><div><b>Kadiatou Diallo</b><div class="met">Cours d'anglais en ligne</div><div class="lig"><span class="etoile">★ 4,5</span><span>(12 avis)</span></div></div></div>
+</div></div>
+<div class="nav"><div class="ici"><svg width="17" height="17"><use href="#maison"/></svg>Accueil</div><div><svg width="17" height="17"><use href="#bulle"/></svg>Messages</div><div><svg width="17" height="17"><use href="#liste"/></svg>Demandes</div><div><svg width="17" height="17"><use href="#perso"/></svg>Compte</div></div>
+</div></div><h3>Mode sombre, filtre « Formation »</h3><p>Mêmes couleurs Yawilink, fond foncé. Le choix est gardé sur le téléphone.</p></div>
+
+<!-- CLAIR EN -->
+<div class="ecran"><div class="tel"><div class="vue">
+<div class="barre"><span class="rond"><svg width="16" height="16"><use href="#menu"/></svg></span><span class="marque"><svg width="20" height="20"><use href="#logo"/></svg><span>yawi<i>link</i></span></span><span class="outils"><span class="langue">EN</span><span class="rond"><svg width="15" height="15"><use href="#lune"/></svg></span></span></div>
+<div class="corps">
+<div class="titre">Find the right person for every need.</div>
+<div class="recherche"><svg width="16" height="16"><use href="#loupe"/></svg>What service are you looking for?</div>
+<div class="chips"><span class="on">All</span><span>Repairs</span><span>Training</span><span>Crypto</span><span>Beauty</span></div>
+<div class="sec">Most active <small>See all</small></div>
+<div class="profils">
+<div class="pro"><div class="ph" style="background:#0B7A52">MD<span class="pt"></span></div><div><b>Mamadou Diallo <svg class="bleu"><use href="#bleu"/></svg></b><div class="met">Plumber · Ratoma</div><div class="lig"><span class="etoile">★ 4.8</span><span>(23 reviews)</span><span class="prix">from 80,000 GNF</span></div></div></div>
+<div class="pro"><div class="ph" style="background:#7C3AED">FK<span class="pt"></span></div><div><b>Fanta Kourouma <svg class="bleu"><use href="#bleu"/></svg></b><div class="met">Excel and office trainer</div><div class="lig"><span class="etoile">★ 4.9</span><span>(15 reviews)</span><span class="prix">from 150,000 GNF</span></div></div></div>
+<div class="pro"><div class="ph" style="background:#B45309">SC<span class="pt non"></span></div><div><b>Sékou Camara</b><div class="met">Crypto and Mobile Money advice</div><div class="lig"><span class="etoile">★ 4.6</span><span>(9 reviews)</span><span>seen 2 h ago</span></div></div></div>
+<div class="pro"><div class="ph" style="background:#BE185D">AB<span class="pt"></span></div><div><b>Aïssatou Bah</b><div class="met">Home hairdresser · Kipé</div><div class="lig"><span class="etoile">★ 4.7</span><span>(31 reviews)</span></div></div></div>
+</div></div>
+<div class="nav"><div class="ici"><svg width="17" height="17"><use href="#maison"/></svg>Home</div><div><svg width="17" height="17"><use href="#bulle"/></svg>Messages</div><div><svg width="17" height="17"><use href="#liste"/></svg>Requests</div><div><svg width="17" height="17"><use href="#perso"/></svg>Account</div></div>
+</div></div><h3>Version anglaise</h3><p>Tous les textes de l'application, pas seulement l'accueil.</p></div>
+
+</div></div></section>
+
+<section class="bande" style="padding-top:0"><div class="cont">
+<h2>2. Profil, messages et notifications</h2>
+<p class="sous">Sur un profil, le client voit les services avec les prix, les réalisations et les avis. Il écrit directement au prestataire, ou il demande à Yawilink de s'en occuper. Si la personne n'est pas connectée, elle reçoit une notification sur son téléphone.</p>
+<div class="ecrans">
+
+<!-- PROFIL -->
+<div class="ecran"><div class="tel"><div class="vue">
+<div class="barre"><span class="rond"><svg width="16" height="16"><use href="#retour"/></svg></span><b style="font-size:13px">Profil</b><span class="rond"><svg width="15" height="15"><use href="#lune"/></svg></span></div>
+<div class="corps">
+<div style="display:flex;gap:11px;align-items:center"><div class="ph" style="background:#7C3AED;width:62px;height:62px;font-size:19px">FK<span class="pt"></span></div><div><b style="font-size:16px;display:flex;gap:4px;align-items:center">Fanta Kourouma <svg class="bleu" style="width:16px;height:16px"><use href="#bleu"/></svg></b><div style="color:var(--gris);font-size:12px">Formatrice Excel et bureautique · Kaloum</div><span class="enligne"><i></i>En ligne</span></div></div>
+<div style="display:flex;gap:10px;font-size:11px;white-space:nowrap"><span><b class="etoile">★ 4,9</b> 15 avis</span><span><b>38</b> missions</span><span>Répond vite</span></div>
+<div class="deux"><div class="btn v"><svg width="15" height="15"><use href="#bulle"/></svg>Message</div><div class="btn">Demander un devis</div></div>
+<div class="carte" style="padding:6px 11px"><div class="serv"><div><b>Excel débutant</b><small>4 séances de 2 h</small></div><span class="prix">150 000 GNF</span></div><div class="serv"><div><b>Excel avancé et tableaux</b><small>6 séances</small></div><span class="prix">300 000 GNF</span></div><div class="serv"><div><b>Formation en entreprise</b><small>Sur devis</small></div><span style="color:var(--gris)">Devis</span></div></div>
+<div class="sec">Réalisations</div>
+<div class="galerie"><span></span><span></span><span></span></div>
+</div></div></div><h3>Profil d'une personne</h3><p>Ses services, ses prix, ses photos, ses avis. Bouton « Message » en premier.</p></div>
+
+<!-- CHAT -->
+<div class="ecran"><div class="tel"><div class="vue">
+<div class="barre" style="justify-content:flex-start;gap:9px"><span class="rond"><svg width="16" height="16"><use href="#retour"/></svg></span><div class="ph" style="background:#7C3AED;width:34px;height:34px;font-size:12px;border-radius:10px">FK<span class="pt"></span></div><div style="line-height:1.2"><b style="display:flex;gap:4px;align-items:center;font-size:13px">Fanta Kourouma <svg class="bleu"><use href="#bleu"/></svg></b><span class="enligne"><i></i>En ligne</span></div></div>
+<div class="fil">
+<span class="jour">Aujourd'hui</span>
+<div class="bulle moi">Bonjour, je voudrais apprendre Excel pour mon travail. Vous êtes disponible le samedi ?<small>10:02 · Lu</small></div>
+<div class="bulle lui">Bonjour ! Oui, le samedi matin. On commence par le niveau débutant ?<small>10:05</small></div>
+<div class="bulle moi">Oui, c'est parfait.<small>10:06 · Lu</small></div>
+<div class="devis"><b>Devis : Excel débutant</b><br>4 séances · 150 000 GNF<div style="display:flex;gap:6px;margin-top:7px"><span class="btn v" style="padding:6px 10px;font-size:11.5px">Accepter</span><span class="btn" style="padding:6px 10px;font-size:11.5px">Discuter</span></div></div>
+<div class="bulle lui" style="color:var(--gris);font-style:italic">Fanta écrit…</div>
+</div>
+<div class="saisie"><div>Votre message…</div><span class="envoi"><svg width="15" height="15"><use href="#avion"/></svg></span></div>
+</div></div><h3>Messagerie</h3><p>« En ligne » ou « vu il y a… », « Lu », « écrit… ». Le devis arrive dans la conversation.</p></div>
+
+<!-- NOTIF -->
+<div class="ecran"><div class="tel"><div class="vue verrou">
+<div class="heure">10:05</div><div class="date">samedi 19 décembre</div>
+<div class="notif"><span class="app"><svg width="22" height="22"><use href="#logo"/></svg></span><div><b>Yawilink <small>maintenant</small></b><p><b style="display:inline">Nouveau message de Fanta</b><br>« Bonjour ! Oui, le samedi matin. On commence… »</p></div></div>
+<div class="notif"><span class="app"><svg width="22" height="22"><use href="#logo"/></svg></span><div><b>Yawilink <small>il y a 3 min</small></b><p><b style="display:inline">Nouvelle commande</b><br>Excel débutant · Aïssatou vous a choisie</p></div></div>
+<div class="notif"><span class="app"><svg width="22" height="22"><use href="#logo"/></svg></span><div><b>Yawilink <small>hier</small></b><p><b style="display:inline">Devis accepté</b><br>Le client attend votre passage samedi</p></div></div>
+</div></div><h3>Notifications, application fermée</h3><p>Message reçu, nouvelle commande, devis accepté. Un appui ouvre la bonne page.</p></div>
+
+</div></div></section>
+
+<section class="bande" style="padding-top:0"><div class="cont">
+<div class="note"><b>Ordre proposé (petit à petit) :</b>
+<ol>
+<li>Mode clair / sombre et bouton FR / EN.</li>
+<li>Accueil avec les profils les plus actifs et les filtres.</li>
+<li>Messagerie client ⇄ prestataire, avec « en ligne », « lu » et notifications dans l'application.</li>
+<li>Notifications sur le téléphone même application fermée (gratuit, sans service payant).</li>
+</ol></div>
+</div></section>
+</body>
+</html>
