@@ -27,11 +27,8 @@
 
 **En ligne** : Netlify, par zip (`scripts/zip-netlify.sh` fabrique
 `yawilink-netlify.zip`, version statique du site). Base Supabase à jour
-jusqu'à la migration 0012 (vérifié le 16 déc.). À coller : `supabase/A-COLLER-0013.sql`
-(notifications application fermée), puis la ligne des clés donnée dans la
-conversation (jamais dans le dépôt), et créer la fonction Supabase
-`envoyer-push` (code : `supabase/functions/envoyer-push/index.ts`, « Verify JWT » coupé).
-Connexions anonymes
+jusqu'à la migration 0013 et fonction `envoyer-push` installée (16 déc.).
+Rien à coller pour le moment. Connexions anonymes
 activées, confirmation d'email désactivée.
 
 **Décidé** :
