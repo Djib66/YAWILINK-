@@ -1,0 +1,174 @@
+[
+ {
+  "nom": "1-site-ordi-accueil",
+  "url": "/"
+ },
+ {
+  "nom": "1-site-ordi-services",
+  "url": "/services"
+ },
+ {
+  "nom": "1-site-ordi-comment-ca-marche",
+  "url": "/comment-ca-marche"
+ },
+ {
+  "nom": "1-site-ordi-devenir-prestataire",
+  "url": "/devenir-prestataire"
+ },
+ {
+  "nom": "1-site-ordi-a-propos",
+  "url": "/a-propos"
+ },
+ {
+  "nom": "1-site-ordi-contact",
+  "url": "/contact"
+ },
+ {
+  "nom": "1-site-ordi-garantie",
+  "url": "/garantie"
+ },
+ {
+  "nom": "1-site-ordi-conditions",
+  "url": "/conditions"
+ },
+ {
+  "nom": "1-site-ordi-confidentialite",
+  "url": "/confidentialite"
+ },
+ {
+  "nom": "1-site-ordi-mentions-legales",
+  "url": "/mentions-legales"
+ },
+ {
+  "nom": "1-site-ordi-decouvrir",
+  "url": "/decouvrir"
+ },
+ {
+  "nom": "1-site-ordi-langues",
+  "url": "/langues"
+ },
+ {
+  "nom": "2-site-tel-accueil",
+  "url": "/"
+ },
+ {
+  "nom": "2-site-tel-menu-ouvert",
+  "url": "/"
+ },
+ {
+  "nom": "3-client-accueil-metiers",
+  "url": "/app"
+ },
+ {
+  "nom": "3-client-service-plombier",
+  "url": "/service/plomberie"
+ },
+ {
+  "nom": "3-client-service-demande-ecrite",
+  "url": "/service/plomberie"
+ },
+ {
+  "nom": "3-client-rechercher",
+  "url": "/rechercher"
+ },
+ {
+  "nom": "3-client-liste-prestataires",
+  "url": "/prestataires?metier=plomberie"
+ },
+ {
+  "nom": "3-client-profil-prestataire",
+  "url": "/p/aaaaaaa1-0000-4000-8000-000000000001"
+ },
+ {
+  "nom": "3-client-lien-devis-sans-connexion",
+  "url": "/mission/cccccccc-0000-4000-8000-000000000001"
+ },
+ {
+  "nom": "3-client-suivi-direct",
+  "url": "/suivi/cccccccc-0000-4000-8000-000000000002"
+ },
+ {
+  "nom": "3-client-laisser-avis",
+  "url": "/avis/cccccccc-0000-4000-8000-000000000003"
+ },
+ {
+  "nom": "4-client-mes-demandes",
+  "url": "/mes-demandes"
+ },
+ {
+  "nom": "4-client-demande-en-route-carte",
+  "url": "/mes-demandes/bbbbbbb2-0000-4000-8000-000000000002"
+ },
+ {
+  "nom": "4-client-demande-devis-a-accepter",
+  "url": "/mes-demandes/bbbbbbb4-0000-4000-8000-000000000004"
+ },
+ {
+  "nom": "4-client-demande-facture",
+  "url": "/mes-demandes/bbbbbbb5-0000-4000-8000-000000000005"
+ },
+ {
+  "nom": "4-client-notifications",
+  "url": "/mes-demandes"
+ },
+ {
+  "nom": "5-pro-connexion",
+  "url": "/pro/connexion"
+ },
+ {
+  "nom": "5-pro-inscription-dossier",
+  "url": "/pro/inscription"
+ },
+ {
+  "nom": "5-pro-mes-missions",
+  "url": "/pro"
+ },
+ {
+  "nom": "5-pro-mission-a-accepter",
+  "url": "/pro/mission/bbbbbbb6-0000-4000-8000-000000000006"
+ },
+ {
+  "nom": "5-pro-mission-en-route",
+  "url": "/pro/mission/bbbbbbb2-0000-4000-8000-000000000002"
+ },
+ {
+  "nom": "5-pro-mission-diagnostic",
+  "url": "/pro/mission/bbbbbbb7-0000-4000-8000-000000000007"
+ },
+ {
+  "nom": "5-pro-mission-devis-chez-yawilink",
+  "url": "/pro/mission/bbbbbbb3-0000-4000-8000-000000000003"
+ },
+ {
+  "nom": "5-pro-mission-facturee",
+  "url": "/pro/mission/bbbbbbb5-0000-4000-8000-000000000005"
+ },
+ {
+  "nom": "6-admin-connexion",
+  "url": "/admin/connexion"
+ },
+ {
+  "nom": "6-admin-en-direct",
+  "url": "/admin"
+ },
+ {
+  "nom": "6-admin-clients",
+  "url": "/admin"
+ },
+ {
+  "nom": "6-admin-dossiers-a-valider",
+  "url": "/admin"
+ },
+ {
+  "nom": "6-admin-anciennes-demandes",
+  "url": "/admin"
+ },
+ {
+  "nom": "6-admin-plaintes",
+  "url": "/admin"
+ },
+ {
+  "nom": "6-admin-carte",
+  "url": "/admin"
+ }
+]
