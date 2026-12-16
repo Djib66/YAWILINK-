@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import Logo from '@/components/Logo';
-import { TELEPHONE_YAWILINK, lienAppel } from '@/lib/config';
-import { Telephone, Repere, Horloge } from '@/components/Icones';
+import { Repere } from '@/components/Icones';
 import { T } from '@/lib/affichage';
 
 // Pied de page du site. « Connexion admin » tout en bas.
@@ -12,13 +11,10 @@ export default function Pied() {
         <div className="s-pied-marque">
           <Logo sombre taille={28} />
           <p><T>La plateforme qui met en relation les habitants de Conakry avec des artisans et prestataires vérifiés, 24h/24.</T></p>
-          <a href={lienAppel()} className="s-pied-tel"><Telephone taille={18} /> {TELEPHONE_YAWILINK}</a>
-          <span className="s-pied-info"><Horloge taille={16} /> <T>Centre d'appel ouvert 24h/24, 7j/7</T></span>
           <span className="s-pied-info"><Repere taille={16} /> <T>Conakry, République de Guinée</T></span>
         </div>
         <div>
           <h4><T>Clients</T></h4>
-          <a href={lienAppel()}><T>Appeler Yawilink</T></a>
           <Link href="/app"><T>Faire une demande en ligne</T></Link>
           <Link href="/services"><T>Tous les services</T></Link>
           <Link href="/comment-ca-marche"><T>Comment ça marche</T></Link>

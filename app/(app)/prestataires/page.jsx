@@ -25,6 +25,11 @@ function Marketplace() {
   const [liste, setListe] = useState(null);
   const [texte, setTexte] = useState('');
   const [categorie, setCategorie] = useState('');
+  // Recherche ou catégorie venues de la page d'accueil
+  useEffect(() => {
+    if (params.get('q')) setTexte(params.get('q'));
+    if (params.get('categorie')) setCategorie(params.get('categorie'));
+  }, [params]);
   const [enLigneSeul, setEnLigneSeul] = useState(false);
   const [vue, setVue] = useState('liste');
   const [erreur, setErreur] = useState('');

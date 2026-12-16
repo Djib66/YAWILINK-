@@ -71,6 +71,15 @@ désactivée.
   `<T>…</T>` / `useT()` de `lib/affichage.js`. Faits en anglais : écrans
   clients, menu, connexion, accueil du site. Encore en français : espace
   prestataire, administration, pages longues du site (conditions…).
+- **Nouvel accueil « 2027 »** (16 déc.) : titre « Trouvez le professionnel
+  qu'il vous faut, en quelques minutes. », barre de recherche, catégories,
+  services avec leurs prix, prestataires actifs, bandeau « Vous proposez un
+  service ? » (création de compte obligatoire). Plus de numéro d'appel, plus de
+  puces de problèmes, plus de « Faire une demande ». Style guidé par la
+  compétence « frontend-design » du dépôt anthropics/skills.
+- **Voyages entre villes / courses en ville (type Uber)** : idée retenue,
+  maquette `docs/accueil-v4`. Choix à faire : départs entre villes ou courses
+  en ville en premier.
 - **Prochaines étapes validées en image (maquettes V3)** : accueil avec les
   profils les plus actifs et des filtres, messagerie client ⇄ prestataire
   (en ligne, lu), notifications même application fermée.

@@ -647,7 +647,7 @@ html[data-theme="sombre"] {
   --jaune-clair: #3A300F;
   --rouge-clair: #3A1A1F;
 }
-html[data-theme="sombre"] a { color: #3CC98A; }
+html[data-theme="sombre"] a:not([class]) { color: #3CC98A; }
 html[data-theme="sombre"] .btn-vert, html[data-theme="sombre"] .s-btn-vert { color: #fff; }
 html[data-theme="sombre"] img { opacity: .94; }
 html[data-theme="sombre"] .leaflet-tile-pane { filter: brightness(.72) contrast(1.1) saturate(.8); }
