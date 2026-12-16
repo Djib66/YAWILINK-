@@ -47,6 +47,7 @@ returns setof public.notifications language sql security definer set search_path
   returning *;
 $$;
 revoke execute on function public.prendre_notification_push from public, anon, authenticated;
+grant execute on function public.prendre_notification_push to service_role;
 
 create extension if not exists pg_net with schema extensions;
 
