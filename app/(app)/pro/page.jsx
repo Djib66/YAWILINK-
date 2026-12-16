@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { demanderPosition, distanceKm, formaterDistance } from '@/lib/position';
 import { trouverMetier } from '@/lib/metiers';
 import { ETAPES, gnf } from '@/lib/mission';
+import { BadgeCheck, Star } from 'lucide-react';
+import IconeMetier from '@/components/IconeMetier';
 
 const STATUTS = {
   en_attente: 'Votre dossier est en cours de vérification. Votre profil sera visible dès sa validation.',
@@ -61,7 +63,7 @@ export default function EspacePro() {
     <>
       <div className="entete">
         <span className="surtitre">Espace pro</span>
-        {p.statut === 'valide' && <span className="badge">✔ Vérifié</span>}
+        {p.statut === 'valide' && <span className="badge"><BadgeCheck size={14} /> Vérifié</span>}
       </div>
       {p.statut !== 'valide' && (
         <div className={p.statut === 'en_attente' ? 'info' : 'erreur'}>
@@ -79,7 +81,7 @@ export default function EspacePro() {
       <div className="grille3">
         <div className="carte" style={{ gap: 4, padding: 12 }}><b style={{ fontSize: 20 }}>{nb((x) => x.etape === 'a_accepter')}</b><span className="petit" style={{ fontSize: 12 }}>À accepter</span></div>
         <div className="carte" style={{ gap: 4, padding: 12 }}><b style={{ fontSize: 20 }}>{nb((x) => x.etape && !['a_accepter', 'facturee'].includes(x.etape))}</b><span className="petit" style={{ fontSize: 12 }}>En cours</span></div>
-        <div className="carte" style={{ gap: 4, padding: 12 }}><b style={{ fontSize: 20 }}>{p.nb_avis ? `★ ${p.note_moyenne}` : '—'}</b><span className="petit" style={{ fontSize: 12 }}>Ma note</span></div>
+        <div className="carte" style={{ gap: 4, padding: 12 }}><b style={{ fontSize: 20 }}>{p.nb_avis ? <span className="note-etoiles"><Star size={18} /> {p.note_moyenne}</span> : '—'}</b><span className="petit" style={{ fontSize: 12 }}>Ma note</span></div>
       </div>
       {missions.length === 0 && <p className="petit">Aucune mission pour le moment. Vous recevrez une notification dès qu'un client proche a besoin de vous.</p>}
       {missions.map((x) => {
@@ -92,12 +94,12 @@ export default function EspacePro() {
               <span className={`etat ${et?.classe || ''}`}>{et?.court || x.statut}</span>
               <span className="petit" style={{ fontSize: 12 }}>{new Date(x.created_at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</span>
             </div>
-            <b style={{ fontSize: 15 }}>{met?.icone} {x.description}</b>
+            <b style={{ fontSize: 15, display: 'flex', gap: 10, alignItems: 'center' }}><IconeMetier slug={x.metier_slug} taille={32} /> {x.description}</b>
             <span className="petit">
               {x.latitude != null && p.latitude != null ? `${formaterDistance(distanceKm({ lat: p.latitude, lng: p.longitude }, { lat: x.latitude, lng: x.longitude }))} de l'atelier` : (x.repere || '')}
               {x.montant_total ? ` · ${gnf(x.montant_total)}` : ''}
             </span>
-            {aFaire && <span className="action-suivante">{x.etape === 'a_accepter' ? 'Accepter ou refuser →' : 'Continuer →'}</span>}
+            {aFaire && <span className="action-suivante">{x.etape === 'a_accepter' ? 'Accepter ou refuser ' : 'Continuer '}</span>}
           </Link>
         );
       })}

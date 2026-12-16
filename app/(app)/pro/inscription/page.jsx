@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { demanderPosition } from '@/lib/position';
 import Carte from '@/components/Carte';
+import Retour from '@/components/Retour';
 
 async function envoyerFichier(bucket, uid, fichier) {
   const ext = (fichier.name.split('.').pop() || 'jpg').toLowerCase();
@@ -86,6 +87,7 @@ export default function Inscription() {
 
   return (
     <>
+      <Retour href="/pro/connexion?mode=connexion" />
       <span className="surtitre">Espace pro · Inscription</span>
       <div className="pile" style={{ gap: 8 }}>
         <h1>Votre dossier</h1>

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { demanderPosition, positionGardee } from '@/lib/position';
 import { IconeMetier, Repere, Bouclier } from '@/components/Icones';
+import Retour from '@/components/Retour';
 
 function Recherche() {
   const router = useRouter();
@@ -37,6 +38,7 @@ function Recherche() {
 
   return (
     <>
+      <Retour secours="/app" />
       <div className="pile" style={{ gap: 8 }}>
         <h1>Trouvez un artisan vérifié près de vous</h1>
         <p className="sous">Sans inscription. Demande, suivi et facture dans l'application.</p>

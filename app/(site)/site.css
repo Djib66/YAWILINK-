@@ -365,7 +365,7 @@
 .s-ruban-metiers { display: flex; gap: 4px; overflow-x: auto; margin-top: 18px; padding: 6px 2px 10px; scroll-snap-type: x proximity; scrollbar-width: thin; }
 .s-ruban-metier { flex: none; width: 96px; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 4px; border-radius: 14px; text-decoration: none; color: var(--encre); font-size: 12.5px; font-weight: 600; text-align: center; line-height: 1.25; transition: background .15s; }
 .s-ruban-metier:hover { background: var(--vert-clair); color: var(--vert-fonce); }
-.s-ruban-ico { width: 52px; height: 52px; border-radius: 50%; background: #FBF9F4; border: 1px solid var(--bord); display: flex; align-items: center; justify-content: center; font-size: 26px; transition: transform .15s; }
+.s-ruban-ico { border: 1px solid rgba(20,23,31,.04); display: flex; align-items: center; justify-content: center; font-size: 26px; transition: transform .15s; }
 .s-ruban-metier:hover .s-ruban-ico { transform: translateY(-3px); }
 @media (max-width: 640px) {
   .s-recherche-section { margin-top: -40px; }

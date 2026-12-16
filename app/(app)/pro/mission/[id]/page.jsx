@@ -13,6 +13,9 @@ import Carte from '@/components/Carte';
 import DevisLecture from '@/components/DevisLecture';
 import SuiviEtapes from '@/components/SuiviEtapes';
 import Papillon from '@/components/Papillon';
+import Retour from '@/components/Retour';
+import { Camera, Car, Check, CircleCheck, Hammer, MapPin, Navigation, Phone, Receipt, Trash2, UserRound, X } from 'lucide-react';
+import IconeMetier from '@/components/IconeMetier';
 
 const DIAG_MODIFIABLE = ['arrive', 'diagnostic_fait', 'devis_refuse'];
 const DEVIS_MODIFIABLE = ['diagnostic_fait', 'devis_a_valider', 'devis_envoye', 'devis_refuse'];
@@ -90,7 +93,7 @@ export default function Mission() {
     return data ?? true;
   }
 
-  if (erreur && !m) return <><Link href="/pro" className="retour">←</Link><p className="vide">{erreur}</p></>;
+  if (erreur && !m) return <><Retour href="/pro" /><p className="vide">{erreur}</p></>;
   if (!m) return <p className="vide">Chargement…</p>;
 
   const metier = trouverMetier(m.metier_slug);
@@ -114,17 +117,17 @@ export default function Mission() {
       },
     });
   }
-  const bouger = () => demander('🚗 Vous partez maintenant chez le client ?', "Oui, j'ai bougé", partir,
-    "✅ C'est noté : vous avez bougé. Le client et Yawilink sont prévenus.");
-  const arriver = () => demander('📍 Vous êtes bien chez le client ?', 'Oui, je suis arrivé', () => appeler('arriver_mission', { p_id: m.id }),
-    '✅ Arrivée signalée. Le client va la confirmer.');
+  const bouger = () => demander('Vous partez maintenant chez le client ?', "Oui, j'ai bougé", partir,
+    "C'est noté : vous avez bougé. Le client et Yawilink sont prévenus.");
+  const arriver = () => demander('Vous êtes bien chez le client ?', 'Oui, je suis arrivé', () => appeler('arriver_mission', { p_id: m.id }),
+    'Arrivée signalée. Le client va la confirmer.');
 
   return (
     <>
       <div className="ligne">
-        <Link href="/pro" className="retour" aria-label="Retour">←</Link>
+        <Retour href="/pro" />
         <div className="pile" style={{ gap: 4 }}>
-          <h1 style={{ fontSize: 22 }}>{metier?.icone} Mission {metier?.nom?.toLowerCase()}</h1>
+          <h1 style={{ fontSize: 22, display: 'flex', alignItems: 'center', gap: 10 }}><IconeMetier slug={m.metier_slug} taille={36} /> Mission {metier?.nom?.toLowerCase()}</h1>
           <span className={`etat ${etape.classe}`} style={{ alignSelf: 'flex-start' }}>{etape.nom}</span>
         </div>
       </div>
@@ -139,16 +142,16 @@ export default function Mission() {
         {photosClient.length > 0 && (
           <div className="grille3">{photosClient.map((u) => <a key={u} href={u} target="_blank" rel="noreferrer"><img src={u} alt="Photo du client" className="photo" /></a>)}</div>
         )}
-        <span className="petit">👤 {m.client_nom || 'Client'} · {m.client_telephone}</span>
-        {m.repere && <span className="petit">📍 {m.repere}</span>}
+        <span className="petit titre-icone"><UserRound size={15} /> {m.client_nom || 'Client'} · {m.client_telephone}</span>
+        {m.repere && <span className="petit titre-icone"><MapPin size={15} /> {m.repere}</span>}
         {client && m.etape !== 'a_accepter' && (
           <>
             <Carte hauteur={180} points={[{ ...client, type: 'client', titre: 'Client' }]} />
-            <a className="btn btn-blanc btn-petit" href={`https://www.google.com/maps/dir/?api=1&destination=${client.lat},${client.lng}`} target="_blank" rel="noreferrer">🧭 Itinéraire jusqu'au client</a>
+            <a className="btn btn-blanc btn-petit" href={`https://www.google.com/maps/dir/?api=1&destination=${client.lat},${client.lng}`} target="_blank" rel="noreferrer"><Navigation size={18} /> Itinéraire jusqu'au client</a>
           </>
         )}
         {m.etape !== 'a_accepter' && (
-          <a className="btn btn-blanc btn-petit" href={lienAppel(m.client_telephone)}>📞 Appeler le client</a>
+          <a className="btn btn-blanc btn-petit" href={lienAppel(m.client_telephone)}><Phone size={18} /> Appeler le client</a>
         )}
       </section>
 
@@ -173,23 +176,23 @@ export default function Mission() {
         <section className="carte">
           <h2>Prêt à partir ?</h2>
           <p className="petit">Appuyez quand vous bougez : le client et Yawilink sont prévenus, et le client suit votre trajet sur la carte. Gardez cette page ouverte pendant le trajet.</p>
-          <button className="btn btn-vert" onClick={bouger}>🚗 J'ai bougé</button>
+          <button className="btn btn-vert" onClick={bouger}><Car size={20} /> J'ai bougé</button>
           <button className="btn btn-blanc btn-petit" onClick={arriver}>Je suis déjà sur place</button>
         </section>
       )}
       {m.etape === 'en_route' && (
         <section className="carte" style={{ borderColor: 'var(--vert)' }}>
-          <h2>✅ Vous avez bougé</h2>
+          <h2 className="titre-icone"><CircleCheck size={19} /> Vous avez bougé</h2>
           <p className="petit">Le client et Yawilink le voient. Votre position est partagée avec le client tant que cette page reste ouverte.</p>
-          <button className="btn btn-vert" onClick={arriver}>📍 Je suis arrivé</button>
+          <button className="btn btn-vert" onClick={arriver}><MapPin size={20} /> Je suis arrivé</button>
         </section>
       )}
 
       {m.arrivee_le && !['a_accepter', 'acceptee', 'en_route'].includes(m.etape) && m.etape !== 'facturee' && (
         m.arrivee_confirmee_le
-          ? <div className="info">✅ Arrivée confirmée par le client à {new Date(m.arrivee_confirmee_le).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</div>
+          ? <div className="info">Arrivée confirmée par le client à {new Date(m.arrivee_confirmee_le).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</div>
           : <div className="carte carte-alerte" style={{ gap: 6 }}>
-              <b>📍 Vous avez signalé votre arrivée</b>
+              <b className="titre-icone"><MapPin size={17} /> Vous avez signalé votre arrivée</b>
               <span className="petit">En attente de la confirmation du client. Vous pouvez commencer le diagnostic.</span>
             </div>
       )}
@@ -211,23 +214,23 @@ export default function Mission() {
       {/* ---------- 5. Travaux et facture ---------- */}
       {m.etape === 'devis_accepte' && (
         <section className="carte" style={{ borderColor: 'var(--vert)' }}>
-          <h2>✅ Le client a accepté le devis</h2>
+          <h2 className="titre-icone"><CircleCheck size={19} /> Le client a accepté le devis</h2>
           <p className="petit">Prévenez-le quand vous commencez : il suit l'avancement dans l'application.</p>
-          <button className="btn btn-vert" onClick={() => demander('🔧 Vous commencez les travaux maintenant ?', 'Oui, je commence', () => appeler('commencer_travaux', { p_id: m.id }),
-            '✅ C\'est noté : le client voit que les travaux ont commencé.')}>🔧 Je commence les travaux</button>
+          <button className="btn btn-vert" onClick={() => demander('Vous commencez les travaux maintenant ?', 'Oui, je commence', () => appeler('commencer_travaux', { p_id: m.id }),
+            'C\'est noté : le client voit que les travaux ont commencé.')}><Hammer size={20} /> Je commence les travaux</button>
         </section>
       )}
       {m.etape === 'travaux' && (
         <section className="carte" style={{ borderColor: 'var(--vert)' }}>
-          <h2>🔧 Travaux en cours</h2>
+          <h2 className="titre-icone"><Hammer size={19} /> Travaux en cours</h2>
           <p className="petit">Quand c'est fini, générez la facture : le client la reçoit aussitôt dans son espace Yawilink.</p>
-          <button className="btn btn-vert" onClick={() => demander('✅ Les travaux sont terminés ?', 'Oui, envoyer la facture', () => appeler('terminer_mission', { p_id: m.id }),
-            `🧾 Facture de ${gnf(m.montant_total)} envoyée au client.`)}>Travaux terminés : envoyer la facture</button>
+          <button className="btn btn-vert" onClick={() => demander('Les travaux sont terminés ?', 'Oui, envoyer la facture', () => appeler('terminer_mission', { p_id: m.id }),
+            `Facture de ${gnf(m.montant_total)} envoyée au client.`)}>Travaux terminés : envoyer la facture</button>
         </section>
       )}
       {m.etape === 'facturee' && (
         <section className="carte" style={{ borderColor: 'var(--vert)' }}>
-          <h2>🧾 Facture {m.facture_numero} envoyée</h2>
+          <h2 className="titre-icone"><Receipt size={19} /> Facture {m.facture_numero} envoyée</h2>
           <p>Total client : <b>{gnf(m.montant_total)}</b> · {new Date(m.facture_le).toLocaleDateString('fr-FR')}</p>
           {m.frais_yawilink > 0 && <p className="petit">Votre part : {gnf(m.montant_prestataire)} · frais Yawilink : {gnf(m.frais_yawilink)}</p>}
           <p className="petit">Le client l'a reçue dans son espace Yawilink.</p>
@@ -262,7 +265,7 @@ function Frise({ etape }) {
     <ol className="frise">
       {FRISE.map((f, i) => (
         <li key={f.id} className={i < actuel ? 'fait' : i === actuel ? 'actuel' : ''}>
-          <span className="frise-rond">{i < actuel ? '✓' : i + 1}</span>
+          <span className="frise-rond">{i < actuel ? <Check strokeWidth={3} /> : i + 1}</span>
           <span>{f.nom}</span>
         </li>
       ))}
@@ -316,12 +319,12 @@ function Diagnostic({ mission: m, onEnregistre, setErreur }) {
         {photos.map((p) => (
           <div key={p.chemin} className="vignette">
             <img src={p.apercu} alt="Photo du diagnostic" className="photo" />
-            <button type="button" className="vignette-retirer" onClick={() => setPhotos((ps) => ps.filter((x) => x.chemin !== p.chemin))} aria-label="Retirer">×</button>
+            <button type="button" className="vignette-retirer" onClick={() => setPhotos((ps) => ps.filter((x) => x.chemin !== p.chemin))} aria-label="Retirer"><X size={16} /></button>
           </div>
         ))}
         {photos.length < MAX_PHOTOS && (
           <button type="button" className="ajout-photo" onClick={() => champ.current?.click()} disabled={envoi}>
-            <span style={{ fontSize: 26 }}>📷</span><span>Photo de la panne</span>
+            <Camera size={26} /><span>Photo de la panne</span>
           </button>
         )}
       </div>
@@ -364,8 +367,8 @@ function Devis({ mission: m, onChange, setErreur }) {
     <section className="carte">
       <div className="entete"><h2>Devis</h2><span className="petit">Montants en GNF</span></div>
       {m.etape === 'devis_refuse' && <div className="erreur">Le client a refusé le devis. Modifiez-le puis renvoyez-le, ou écrivez-lui ci-dessous.</div>}
-      {m.etape === 'devis_a_valider' && <div className="info">🧾 Devis chez Yawilink : l'équipe ajoute ses frais puis l'envoie au client. Vous serez prévenu.</div>}
-      {m.etape === 'devis_envoye' && <div className="info">📨 Envoyé au client par Yawilink le {new Date(m.devis_envoye_le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })} : {gnf(m.montant_total)} pour le client{m.frais_yawilink > 0 ? `, dont ${gnf(m.frais_yawilink)} de frais Yawilink` : ''}. En attente de sa réponse… (si vous le modifiez, il repasse par Yawilink)</div>}
+      {m.etape === 'devis_a_valider' && <div className="info">Devis chez Yawilink : l'équipe ajoute ses frais puis l'envoie au client. Vous serez prévenu.</div>}
+      {m.etape === 'devis_envoye' && <div className="info">Envoyé au client par Yawilink le {new Date(m.devis_envoye_le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })} : {gnf(m.montant_total)} pour le client{m.frais_yawilink > 0 ? `, dont ${gnf(m.frais_yawilink)} de frais Yawilink` : ''}. En attente de sa réponse… (si vous le modifiez, il repasse par Yawilink)</div>}
 
       {lignes.map((l, i) => (
         <div key={i} className="ligne-devis">
@@ -373,7 +376,7 @@ function Devis({ mission: m, onChange, setErreur }) {
             <select value={l.categorie} onChange={(e) => maj(i, 'categorie', e.target.value)} aria-label="Type" style={{ width: 'auto', flex: 'none', height: 44 }}>
               {Object.entries(CATEGORIES_LIGNE).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
             </select>
-            <button type="button" className="retirer-ligne" onClick={() => setLignes((ls) => ls.filter((_, j) => j !== i))} aria-label="Supprimer la ligne">🗑</button>
+            <button type="button" className="retirer-ligne" onClick={() => setLignes((ls) => ls.filter((_, j) => j !== i))} aria-label="Supprimer la ligne"><Trash2 size={18} /></button>
           </div>
           <input type="text" placeholder="Ex. : Thermostat, Vidange, Câble 2,5 mm²…" value={l.libelle} maxLength={200} onChange={(e) => maj(i, 'libelle', e.target.value)} />
           <div className="ligne" style={{ gap: 8 }}>

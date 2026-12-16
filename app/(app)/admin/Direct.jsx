@@ -9,6 +9,8 @@ import Chat from '@/components/Chat';
 import DevisLecture from '@/components/DevisLecture';
 import SuiviEtapes from '@/components/SuiviEtapes';
 import { usePapillons } from '@/components/Papillon';
+import { Car, MessageCircle, Phone, Radio, Receipt, UserRound } from 'lucide-react';
+import IconeMetier from '@/components/IconeMetier';
 
 const heure = (d) => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 const nomEtape = (etape) => [...SUIVI].reverse().find((s) => rangEtape(s.etapes[0]) <= rangEtape(etape))?.admin;
@@ -95,7 +97,7 @@ export default function Direct({ onCompte }) {
 
       {enRoute.some((r) => r.presta_lat != null) && (
         <section className="carte">
-          <h2>🚗 Prestataires en route</h2>
+          <h2 className="titre-icone"><Car size={19} /> Prestataires en route</h2>
           <Carte hauteur={260} points={enRoute.flatMap((r) => [
             ...(r.presta_lat != null ? [{ lat: r.presta_lat, lng: r.presta_lng, type: 'presta', titre: `${r.prestataires?.nom} · ${heure(r.presta_pos_le)}` }] : []),
             ...(r.latitude != null ? [{ lat: r.latitude, lng: r.longitude, type: 'client', titre: `Client · ${r.client_nom || r.client_telephone}` }] : []),
@@ -120,29 +122,29 @@ export default function Direct({ onCompte }) {
         return (
           <div key={r.id} className={`carte ${aConfirmer || r.etape === 'devis_a_valider' ? 'carte-alerte' : ''}`} style={{ gap: 10, opacity: r.etape === 'facturee' ? 0.7 : 1 }}>
             <div className="entete">
-              <b>{m?.icone} {m?.nom} · {r.prestataires?.nom}</b>
+              <b style={{ display: 'flex', alignItems: 'center', gap: 10 }}><IconeMetier slug={r.metier_slug} taille={30} /> {m?.nom} · {r.prestataires?.nom}</b>
               <span className={`etat ${ETAPES[r.etape]?.classe || ''}`}>{nomEtape(r.etape)}</span>
             </div>
             <SuiviEtapes mission={r} evenements={ev} role="admin" compact />
             <span className="petit">
-              👤 {r.client_nom || 'Client'} · {r.client_telephone}
+              <UserRound size={15} className="ico-inline" />{r.client_nom || 'Client'} · {r.client_telephone}
               {dernier && <> · dernière étape à {heure(dernier.created_at)}</>}
               {r.montant_total ? <> · {gnf(r.montant_total)}{r.frais_yawilink ? ` (frais ${gnf(r.frais_yawilink)})` : ''}</> : null}
             </span>
-            {r.etape === 'en_route' && r.presta_pos_le && <span className="petit">📡 Position reçue à {heure(r.presta_pos_le)}</span>}
+            {r.etape === 'en_route' && r.presta_pos_le && <span className="petit"><Radio size={15} className="ico-inline" />Position reçue à {heure(r.presta_pos_le)}</span>}
 
             {aConfirmer && (
               <div className={conteste ? 'erreur' : 'info'} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {conteste ? '⚠️ Le client dit que le prestataire n\'est pas encore arrivé.' : `📍 Arrivé à ${heure(r.arrivee_le)} · en attente de la confirmation du client.`}
+                {conteste ? 'Le client dit que le prestataire n\'est pas encore arrivé.' : `Arrivé à ${heure(r.arrivee_le)} · en attente de la confirmation du client.`}
                 <button className="btn btn-blanc btn-petit" onClick={() => confirm('Vous avez vérifié avec le client ? Confirmer l\'arrivée pour lui.') && rpc('confirmer_arrivee', { p_id: r.id, p_oui: true })}>Confirmer pour le client</button>
               </div>
             )}
 
             <div className="ligne" style={{ gap: 8, flexWrap: 'wrap' }}>
               <button className="btn btn-blanc btn-petit" style={{ width: 'auto' }} onClick={() => setOuverte(ouverte === r.id ? null : r.id)}>{ouverte === r.id ? 'Masquer' : 'Étapes et heures'}</button>
-              <button className="btn btn-blanc btn-petit" style={{ width: 'auto' }} onClick={() => setChat(chat === r.id ? null : r.id)}>💬 Messages</button>
-              <a className="btn btn-blanc btn-petit" style={{ width: 'auto' }} href={lienAppel(r.client_telephone)}>📞 Client</a>
-              {r.prestataires && <a className="btn btn-blanc btn-petit" style={{ width: 'auto' }} href={lienAppel(r.prestataires.whatsapp)}>📞 Prestataire</a>}
+              <button className="btn btn-blanc btn-petit" style={{ width: 'auto' }} onClick={() => setChat(chat === r.id ? null : r.id)}><MessageCircle size={17} /> Messages</button>
+              <a className="btn btn-blanc btn-petit" style={{ width: 'auto' }} href={lienAppel(r.client_telephone)}><Phone size={17} /> Client</a>
+              {r.prestataires && <a className="btn btn-blanc btn-petit" style={{ width: 'auto' }} href={lienAppel(r.prestataires.whatsapp)}><Phone size={17} /> Prestataire</a>}
               {r.prestataires && <a className="btn btn-blanc btn-petit" style={{ width: 'auto' }} href={lienWhatsApp(r.prestataires.whatsapp, `Bonjour ${r.prestataires.nom}, ici l'équipe Yawilink.`)} target="_blank" rel="noreferrer">WhatsApp</a>}
             </div>
             {ouverte === r.id && <SuiviEtapes mission={r} evenements={ev} role="admin" />}
@@ -165,7 +167,7 @@ function ValiderDevis({ r, onValide, onRenvoi }) {
   return (
     <section className="carte carte-alerte">
       <div className="entete">
-        <h2>🧾 Devis à valider · {m?.nom}</h2>
+        <h2 className="titre-icone"><Receipt size={19} /> Devis à valider · {m?.nom}</h2>
         <span className="petit">{r.prestataires?.nom}</span>
       </div>
       {r.diagnostic && <p className="petit">Diagnostic : {r.diagnostic}</p>}

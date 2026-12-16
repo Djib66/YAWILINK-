@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import { Bell } from 'lucide-react';
 
 // En-tête : notifications de l'application (client, prestataire, back-office)
 export default function Cloche() {
@@ -60,7 +61,7 @@ export default function Cloche() {
     <div className="entete-droite" ref={boite}>
       {session && (
         <button className="cloche" onClick={() => setOuvert((o) => !o)} aria-label={`Notifications${nonLues ? ` (${nonLues} non lues)` : ''}`}>
-          🔔{nonLues > 0 && <span className="cloche-nb">{nonLues > 9 ? '9+' : nonLues}</span>}
+          <Bell size={19} strokeWidth={2} />{nonLues > 0 && <span className="cloche-nb">{nonLues > 9 ? '9+' : nonLues}</span>}
         </button>
       )}
       {ouvert && (

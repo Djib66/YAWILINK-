@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { distanceKm, formaterDistance } from '@/lib/position';
 import Carte, { Legende } from '@/components/Carte';
+import Retour from '@/components/Retour';
 
 // Ancien suivi des demandes directes (table demandes). Les nouvelles demandes se suivent dans /mes-demandes/[id].
 export default function Suivi() {
@@ -46,6 +47,7 @@ export default function Suivi() {
 
   return (
     <>
+      <Retour secours="/app" />
       {entete}
       <div className="pile" style={{ gap: 8 }}>
         <h1>{presta ? `${s.prestataire_nom} est en route` : `Suivi de ${s.prestataire_nom}`}</h1>

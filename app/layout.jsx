@@ -1,4 +1,8 @@
 import './globals.css';
+import { IBM_Plex_Sans } from 'next/font/google';
+
+// Police de la plateforme (la même famille que djofi.com), servie par le site lui-même
+const plex = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--police', display: 'swap' });
 
 export const metadata = {
   title: 'Yawilink — La solution à votre problème, tout près de vous | Conakry',
@@ -16,12 +20,7 @@ export const viewport = { themeColor: '#00875A', width: 'device-width', initialS
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="fr">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-      </head>
+    <html lang="fr" className={plex.variable}>
       <body>{children}</body>
     </html>
   );

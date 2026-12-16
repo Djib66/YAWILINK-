@@ -1,4 +1,5 @@
 import { SUIVI, rangEtape, etapeVue } from '@/lib/mission';
+import { Check } from 'lucide-react';
 
 const heureDe = (d) => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 
@@ -30,14 +31,14 @@ export default function SuiviEtapes({ mission, evenements = [], role, compact = 
 
   // Sous-ligne de l'arrivée : confirmée ou non par le client
   const arrivee = mission.arrivee_le && (mission.arrivee_confirmee_le
-    ? `✓ Confirmé par le client à ${heureDe(mission.arrivee_confirmee_le)}`
+    ? `Confirmé par le client à ${heureDe(mission.arrivee_confirmee_le)}`
     : 'En attente de la confirmation du client');
 
   return (
     <ol className="suivi">
       {lignes.map((s) => (
         <li key={s.id} className={s.actuel ? 'actuel' : s.fait ? 'fait' : ''}>
-          <span className="suivi-point">{s.fait ? '✓' : ''}</span>
+          <span className="suivi-point">{s.fait ? <Check strokeWidth={3} /> : ''}</span>
           <span className="suivi-nom">
             {s[role]}
             {s.id === 'arrive' && s.atteint && arrivee && role !== 'client' && (

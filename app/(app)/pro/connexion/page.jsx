@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import Retour from '@/components/Retour';
 
 export default function Connexion() {
   const router = useRouter();
@@ -39,6 +40,7 @@ export default function Connexion() {
 
   return (
     <>
+      <Retour secours="/" />
       <span className="surtitre">{equipe ? 'Back-office Yawilink' : 'Espace prestataire'}</span>
       <div className="pile" style={{ gap: 8 }}>
         <h1>{equipe ? 'Connexion de l\'équipe' : nouveau ? 'Recevez des clients près de chez vous' : 'Connexion prestataire'}</h1>

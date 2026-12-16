@@ -5,6 +5,7 @@ import Logo from '@/components/Logo';
 import Cloche from '@/components/Cloche';
 import Menu from '@/components/Menu';
 import PanneauAppel, { ouvrirAppel } from '@/components/Appel';
+import { BriefcaseBusiness, CircleUserRound, ClipboardList, House, Phone } from 'lucide-react';
 
 // Trois espaces bien séparés :
 //  - client (accueil, services, « Mes demandes »)        → en-tête clair, onglets en bas
@@ -18,13 +19,14 @@ export function espaceDe(chemin) {
 
 const ONGLETS = {
   client: [
-    { href: '/app', icone: '🏠', nom: 'Accueil', actif: (c) => c === '/app' || c.startsWith('/service') },
-    { href: '/mes-demandes', icone: '📋', nom: 'Mes demandes', actif: (c) => c.startsWith('/mes-demandes') },
-    { href: 'appel', icone: '📞', nom: 'Appeler 24h/24' },
+    { href: '/app', icone: <House />, nom: 'Accueil', actif: (c) => c === '/app' || c.startsWith('/service') },
+    { href: '/mes-demandes', icone: <ClipboardList />, nom: 'Mes demandes', actif: (c) => c.startsWith('/mes-demandes') },
+    { href: 'appel', icone: <Phone />, nom: 'Appeler 24h/24' },
   ],
   pro: [
-    { href: '/pro', icone: '🧰', nom: 'Mes missions', actif: (c) => c === '/pro' || c.startsWith('/pro/mission') },
-    { href: 'appel', icone: '📞', nom: 'Appeler Yawilink' },
+    { href: '/pro', icone: <BriefcaseBusiness />, nom: 'Mes missions', actif: (c) => c === '/pro' || c.startsWith('/pro/mission') },
+    { href: '/pro/profil', icone: <CircleUserRound />, nom: 'Mon profil', actif: (c) => c.startsWith('/pro/profil') },
+    { href: 'appel', icone: <Phone />, nom: 'Appeler Yawilink' },
   ],
 };
 

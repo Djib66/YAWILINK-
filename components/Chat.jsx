@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
+import { MessageCircle } from 'lucide-react';
 
 const NOMS = { client: 'Client', prestataire: 'Prestataire', admin: 'Yawilink' };
 
@@ -39,7 +40,7 @@ export default function Chat({ requeteId, monRole, titre = 'Messages', vide = 'A
 
   return (
     <section className="carte chat">
-      <h2>💬 {titre}</h2>
+      <h2 className="titre-icone"><MessageCircle size={19} /> {titre}</h2>
       <div className="chat-fil">
         {messages.length === 0 && <p className="petit">{vide}</p>}
         {messages.map((m) => (

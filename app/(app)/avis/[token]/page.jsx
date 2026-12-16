@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import Retour from '@/components/Retour';
+import { Star } from 'lucide-react';
 
 export default function Avis() {
   const { token } = useParams();
@@ -37,6 +39,7 @@ export default function Avis() {
 
   return (
     <>
+      <Retour secours="/app" />
       {entete}
       <div className="pile" style={{ gap: 8 }}>
         <h1>Comment s'est passée l'intervention ?</h1>
@@ -52,7 +55,7 @@ export default function Avis() {
             <label>Votre note</label>
             <div className="etoiles">
               {[1, 2, 3, 4, 5].map((n) => (
-                <button key={n} className={`etoile ${n <= note ? 'on' : ''}`} aria-label={`${n} étoile${n > 1 ? 's' : ''}`} onClick={() => setNote(n)}>★</button>
+                <button key={n} className={`etoile ${n <= note ? 'on' : ''}`} aria-label={`${n} étoile${n > 1 ? 's' : ''}`} onClick={() => setNote(n)}><Star /></button>
               ))}
             </div>
           </div>

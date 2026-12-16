@@ -5,6 +5,8 @@ import { supabase } from '@/lib/supabase';
 import { lienAppel, TELEPHONE_YAWILINK } from '@/lib/config';
 import { gnf } from '@/lib/mission';
 import DevisLecture from '@/components/DevisLecture';
+import Retour from '@/components/Retour';
+import { Phone, Printer } from 'lucide-react';
 
 // Lien de secours du client (sans connexion) : devis à accepter, puis facture. Le suivi complet est dans /mes-demandes.
 export default function MissionClient() {
@@ -34,7 +36,7 @@ export default function MissionClient() {
       <div className="pile" style={{ gap: 16, paddingTop: 24, textAlign: 'center' }}>
         <h1 style={{ fontSize: 22 }}>Lien invalide ou pas encore prêt</h1>
         <p className="sous">Le devis n'a peut-être pas encore été envoyé. En cas de doute, appelez-nous.</p>
-        <a href={lienAppel()} className="btn btn-vert">📞 Appeler Yawilink</a>
+        <a href={lienAppel()} className="btn btn-vert"><Phone size={18} /> Appeler Yawilink</a>
       </div>
     );
   }
@@ -44,8 +46,9 @@ export default function MissionClient() {
 
   return (
     <>
+      <Retour secours="/app" />
       <div className="pile" style={{ gap: 6 }}>
-        <span className="surtitre">{facture ? 'Facture' : 'Devis'} · {m.icone} {m.metier}</span>
+        <span className="surtitre">{facture ? 'Facture' : 'Devis'} · {m.metier}</span>
         <h1 style={{ fontSize: 24 }}>{facture ? `Facture ${m.facture_numero}` : 'Votre devis'}</h1>
         <p className="sous">Prestataire vérifié : <b>{m.prestataire}</b></p>
       </div>
@@ -55,7 +58,7 @@ export default function MissionClient() {
         <div className="info">Lisez le diagnostic et le devis ci-dessous, puis acceptez-le pour que le prestataire commence les travaux.</div>
       )}
       {m.etape === 'devis_accepte' && (
-        <div className="info">✅ Vous avez accepté ce devis le {date(m.devis_repondu_le)}. Le prestataire fait les travaux ; vous recevrez la facture à la fin.</div>
+        <div className="info">Vous avez accepté ce devis le {date(m.devis_repondu_le)}. Le prestataire fait les travaux ; vous recevrez la facture à la fin.</div>
       )}
       {m.etape === 'devis_refuse' && (
         <div className="erreur">Vous avez refusé ce devis. Le prestataire peut vous en proposer un nouveau. Une question ? Appelez Yawilink au {TELEPHONE_YAWILINK}.</div>
@@ -96,7 +99,7 @@ export default function MissionClient() {
         <section className="carte pas-imprimer">
           <h2>Paiement</h2>
           <p className="petit">Le paiement par Orange Money et MTN MoMo dans l'application arrive bientôt. Pour l'instant, réglez {gnf(m.total)} directement au prestataire.</p>
-          <button className="btn btn-blanc btn-petit" onClick={() => window.print()}>🖨 Imprimer / enregistrer en PDF</button>
+          <button className="btn btn-blanc btn-petit" onClick={() => window.print()}><Printer size={18} /> Imprimer / enregistrer en PDF</button>
         </section>
       )}
 

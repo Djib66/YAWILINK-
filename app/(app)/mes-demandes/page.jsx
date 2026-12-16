@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { trouverMetier } from '@/lib/metiers';
 import { gnf, SUIVI, rangEtape, etapeVue } from '@/lib/mission';
+import Retour from '@/components/Retour';
+import IconeMetier from '@/components/IconeMetier';
 
 // Espace client : toutes les demandes faites depuis ce téléphone
 export default function MesDemandes() {
@@ -23,7 +25,7 @@ export default function MesDemandes() {
 
   return (
     <>
-      <h1 style={{ fontSize: 24 }}>Mes demandes</h1>
+      <div className="entete-page"><Retour href="/app" /><h1>Mes demandes</h1></div>
       {liste.length === 0 && (
         <div className="pile" style={{ gap: 14 }}>
           <p className="vide">Aucune demande sur ce téléphone pour le moment.</p>
@@ -38,11 +40,11 @@ export default function MesDemandes() {
         return (
           <Link key={r.id} href={`/mes-demandes/${r.id}`} className={`carte carte-lien ${r.etape === 'devis_envoye' || aConfirmer ? 'carte-alerte' : ''}`} style={{ gap: 6 }}>
             <div className="entete">
-              <b>{m?.icone} {m?.nom}</b>
+              <b style={{ display: 'flex', alignItems: 'center', gap: 10 }}><IconeMetier slug={r.metier_slug} taille={32} /> {m?.nom}</b>
               <span className="petit" style={{ fontSize: 12 }}>{new Date(r.created_at).toLocaleDateString('fr-FR')}</span>
             </div>
             <span style={{ fontSize: 14 }}>{r.description}</span>
-            <span className="action-suivante">{r.etape === 'devis_envoye' ? `Devis à accepter · ${gnf(r.montant_total)} →` : aConfirmer ? 'Le prestataire est-il arrivé ? Confirmez →' : `${etat} →`}</span>
+            <span className="action-suivante">{r.etape === 'devis_envoye' ? `Devis à accepter · ${gnf(r.montant_total)} ` : aConfirmer ? 'Le prestataire est-il arrivé ? Confirmez ' : `${etat} `}</span>
           </Link>
         );
       })}

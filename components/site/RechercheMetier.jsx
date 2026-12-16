@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { METIERS } from '@/lib/metiers';
 import { lienAppel } from '@/lib/config';
 import { Telephone, Fleche } from '@/components/Icones';
+import IconeMetier from '@/components/IconeMetier';
 
 // Retire les accents et met en minuscules, pour chercher « electricien » comme « Électricien »
 const simple = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -45,7 +46,7 @@ export default function RechercheMetier() {
             {resultats.map((m) => (
               <li key={m.slug}>
                 <Link href={`/service/${m.slug}`}>
-                  <span className="s-recherche-emoji" aria-hidden="true">{m.icone}</span>
+                  <IconeMetier slug={m.slug} taille={40} />
                   <span><b>{m.nom}</b><small>{m.exemples.slice(0, 2).join(' · ')}</small></span>
                 </Link>
               </li>
@@ -62,7 +63,7 @@ export default function RechercheMetier() {
       <nav className="s-ruban-metiers" aria-label="Tous les métiers">
         {METIERS.map((m) => (
           <Link key={m.slug} href={`/service/${m.slug}`} className="s-ruban-metier">
-            <span className="s-ruban-ico" aria-hidden="true">{m.icone}</span>
+            <IconeMetier slug={m.slug} taille={52} className="s-ruban-ico" />
             <span>{m.nom}</span>
           </Link>
         ))}

@@ -8,6 +8,9 @@ import { TELEPHONE_YAWILINK, lienAppel } from '@/lib/config';
 import { compresserImage } from '@/lib/images';
 import { garderPosition } from '@/lib/position';
 import { assurerSession } from '@/lib/compte';
+import Retour from '@/components/Retour';
+import { Camera, Check, LocateFixed, MapPin, MapPinOff, PhoneCall, ShieldCheck, X } from 'lucide-react';
+import IconeMetier from '@/components/IconeMetier';
 
 const MAX_PHOTOS = 3;
 
@@ -19,7 +22,7 @@ export default function Service() {
   if (!metier) {
     return (
       <>
-        <Link href="/app" className="retour" aria-label="Retour">←</Link>
+        <Retour href="/app" />
         <p className="vide">Ce métier n'existe pas. <Link href="/app">Voir tous les métiers</Link></p>
       </>
     );
@@ -29,10 +32,10 @@ export default function Service() {
     <>
       <div className="ligne">
         {mode === 'ecrire'
-          ? <button className="retour" onClick={() => setMode('choix')} aria-label="Retour">←</button>
-          : <Link href="/app" className="retour" aria-label="Retour">←</Link>}
+          ? <Retour onClick={() => setMode('choix')} />
+          : <Retour href="/app" />}
         <div className="ligne" style={{ gap: 10 }}>
-          <span className="icone-titre" aria-hidden>{metier.icone}</span>
+          <IconeMetier slug={metier.slug} taille={44} />
           <h1 style={{ fontSize: 22 }}>{metier.nom}</h1>
         </div>
       </div>
@@ -51,7 +54,7 @@ function Choix({ metier, onEcrire }) {
       {/* Option 1 : appel direct (recommandée) */}
       <a href={lienAppel()} className="option option-appel">
         <span className="option-badge">Recommandé · le plus rapide</span>
-        <span className="option-icone" aria-hidden>📞</span>
+        <span className="option-icone" aria-hidden><PhoneCall size={24} /></span>
         <span className="option-titre">Appeler maintenant</span>
         <span className="option-texte">Un conseiller Yawilink vous répond 24h/24 et vous envoie le {metier.nom.toLowerCase()} le plus proche.</span>
         <span className="option-numero">{TELEPHONE_YAWILINK}</span>
@@ -59,12 +62,12 @@ function Choix({ metier, onEcrire }) {
 
       {/* Option 2 : message + photo */}
       <button className="option option-ecrire" onClick={onEcrire}>
-        <span className="option-icone" aria-hidden>📸</span>
+        <span className="option-icone" aria-hidden><Camera size={24} /></span>
         <span className="option-titre">Écrire et envoyer une photo</span>
         <span className="option-texte">Décrivez le problème, ajoutez une photo. Suivez ensuite chaque étape ici, dans l'application.</span>
       </button>
 
-      <div className="info">✓ Professionnels vérifiés (identité et travaux) &nbsp;·&nbsp; ✓ Sans créer de compte</div>
+      <div className="info ligne" style={{ flexWrap: 'wrap', gap: '6px 14px' }}><span className="titre-icone"><ShieldCheck size={17} /> Professionnels vérifiés</span><span className="titre-icone"><Check size={17} /> Sans créer de compte</span></div>
     </>
   );
 }
@@ -186,12 +189,12 @@ function Formulaire({ metier }) {
           {photos.map((p, i) => (
             <div key={p.apercu} className="vignette">
               <img src={p.apercu} alt={`Photo ${i + 1}`} className="photo" />
-              <button type="button" className="vignette-retirer" onClick={() => retirerPhoto(i)} aria-label="Retirer la photo">×</button>
+              <button type="button" className="vignette-retirer" onClick={() => retirerPhoto(i)} aria-label="Retirer la photo"><X size={16} /></button>
             </div>
           ))}
           {photos.length < MAX_PHOTOS && (
             <button type="button" className="ajout-photo" onClick={() => champPhoto.current?.click()}>
-              <span style={{ fontSize: 26 }}>📷</span>
+              <Camera size={26} />
               <span>Prendre une photo</span>
             </button>
           )}
@@ -204,14 +207,14 @@ function Formulaire({ metier }) {
       <div className="champ">
         <label>3. Où êtes-vous ?</label>
         <div className={`position position-${position.etat}`}>
-          {position.etat === 'attente' && <span>📍 Recherche de votre position…</span>}
+          {position.etat === 'attente' && <span className="titre-icone"><LocateFixed size={17} /> Recherche de votre position…</span>}
           {position.etat === 'ok' && (
-            <span>📍 Position trouvée <span className="petit">(à ~{position.precision} m près)</span></span>
+            <span className="titre-icone"><MapPin size={17} /> Position trouvée {position.precision > 0 && <span className="petit">(précision {position.precision < 1000 ? `${position.precision} m` : `${(position.precision / 1000).toFixed(1)} km`})</span>}</span>
           )}
           {position.etat === 'refuse' && (
-            <span>📍 Position non autorisée. Autorisez la localisation dans votre navigateur, ou écrivez votre repère ci-dessous.</span>
+            <span><MapPinOff size={17} className="ico-inline" />Position non autorisée. Autorisez la localisation dans votre navigateur, ou écrivez votre repère ci-dessous.</span>
           )}
-          {position.etat === 'indispo' && <span>📍 Position introuvable. Écrivez votre quartier ou un repère ci-dessous.</span>}
+          {position.etat === 'indispo' && <span><MapPinOff size={17} className="ico-inline" />Position introuvable. Écrivez votre quartier ou un repère ci-dessous.</span>}
           {position.etat !== 'ok' && position.etat !== 'attente' && (
             <button type="button" className="btn btn-blanc btn-petit" onClick={localiser}>Réessayer</button>
           )}

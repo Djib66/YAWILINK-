@@ -12,11 +12,11 @@
   --encre: #14171F;
   --gris: #5B6170;
   --bord: #E4DFD2;
-  --titre: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  --titre: var(--police), 'IBM Plex Sans', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--fond); color: var(--encre); font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--fond); color: var(--encre); font-family: var(--police), 'IBM Plex Sans', system-ui, sans-serif; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
 a { color: var(--vert); }
 a:hover { color: var(--vert-fonce); }
 img { max-width: 100%; }
@@ -364,3 +364,79 @@ input[type="search"] { -webkit-appearance: none; appearance: none; }
 .pied-app { margin-top: auto; padding-top: 28px; display: flex; justify-content: center; gap: 14px; font-size: 13px; color: var(--gris); }
 .pied-app a { color: var(--gris); text-decoration: underline; }
 .pied-bas a { color: inherit; }
+
+/* ==========================================================================
+   Modernisation 2026 — mêmes couleurs, finitions plus nettes
+   (police IBM Plex Sans, ombres douces, icônes au trait, boutons en relief)
+   ========================================================================== */
+:root {
+  --ombre-1: 0 1px 2px rgba(20,23,31,.04), 0 1px 3px rgba(20,23,31,.06);
+  --ombre-2: 0 4px 12px -2px rgba(20,23,31,.08), 0 2px 4px -2px rgba(20,23,31,.05);
+  --ombre-vert: 0 10px 24px -10px rgba(0,135,90,.55);
+  --rayon: 16px;
+}
+body { font-feature-settings: 'ss01', 'cv01'; }
+h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.6px; }
+h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+.sous { font-size: 15.5px; line-height: 1.55; }
+.page { gap: 18px; padding-top: 20px; }
+
+.carte { border-color: #ECE7DB; box-shadow: var(--ombre-1); border-radius: var(--rayon); padding: 18px; }
+.carte-lien { transition: transform .15s, box-shadow .15s, border-color .15s; }
+.carte-lien:hover { transform: translateY(-1px); box-shadow: var(--ombre-2); }
+
+.btn { min-height: 52px; border-radius: 14px; font-weight: 600; letter-spacing: -0.1px; transition: background .15s, transform .1s, box-shadow .15s, border-color .15s; }
+.btn:active:not(:disabled) { transform: scale(.985); }
+.btn-vert { background: linear-gradient(180deg, #079A68 0%, var(--vert) 100%); box-shadow: var(--ombre-vert), inset 0 1px 0 rgba(255,255,255,.18); }
+.btn-vert:hover { background: linear-gradient(180deg, var(--vert) 0%, var(--vert-fonce) 100%); }
+.btn-jaune { box-shadow: 0 10px 22px -12px rgba(176,127,0,.7), inset 0 1px 0 rgba(255,255,255,.35); }
+.btn-blanc, .btn-rouge { box-shadow: var(--ombre-1); }
+.btn svg { flex: none; }
+.btn-petit { min-height: 44px; }
+
+input, select, textarea { border-color: #E2DCCE; box-shadow: inset 0 1px 2px rgba(20,23,31,.03); transition: border-color .15s, box-shadow .15s; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--vert); box-shadow: 0 0 0 4px rgba(0,135,90,.14); }
+label { font-size: 13.5px; color: #2E3340; }
+
+/* Bouton retour (présent en haut de chaque page intérieure) */
+.retour { box-shadow: var(--ombre-1); transition: border-color .15s, transform .1s; }
+.retour:hover { border-color: var(--encre); color: var(--encre); }
+.retour:active { transform: scale(.96); }
+.entete-page { display: flex; align-items: center; gap: 12px; }
+.entete-page h1 { font-size: 22px; line-height: 1.2; }
+.entete-page .sous { font-size: 14px; }
+
+/* Icônes de métier dessinées */
+.ico-metier { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.tuile-metier { gap: 10px; min-height: 112px; box-shadow: var(--ombre-1); transition: transform .15s, box-shadow .15s, border-color .15s; }
+.tuile-metier:hover, .tuile-metier:active { background: #fff; transform: translateY(-2px); box-shadow: var(--ombre-2); }
+.ico-inline { display: inline-flex; vertical-align: -3px; margin-right: 6px; }
+.titre-icone { display: inline-flex; align-items: center; gap: 8px; }
+.titre-icone svg { color: var(--vert); flex: none; }
+
+/* Onglets du bas, menu et cloche avec icônes au trait */
+.barre-onglets { background: rgba(255,255,255,.94); backdrop-filter: blur(12px); box-shadow: 0 -6px 20px rgba(20,23,31,.05); }
+.onglet-bas span { font-size: 0; display: flex; }
+.onglet-bas svg { width: 22px; height: 22px; }
+.cloche { display: inline-flex; align-items: center; justify-content: center; color: var(--encre); }
+.espace-pro .cloche, .espace-admin .cloche { color: #fff; }
+.bouton-menu { display: inline-flex; align-items: center; justify-content: center; }
+.menu-lien span { display: inline-flex; justify-content: center; color: var(--gris); }
+.menu-lien.ici span { color: var(--vert); }
+.menu-titre { display: inline-flex; align-items: center; gap: 6px; }
+
+.option { box-shadow: var(--ombre-1); }
+.option-icone { width: 48px; height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; font-size: 0; background: rgba(255,255,255,.16); }
+.option-ecrire .option-icone { background: var(--vert-clair); color: var(--vert); }
+.ajout-photo svg { color: var(--gris); }
+.etoile { display: inline-flex; align-items: center; justify-content: center; }
+.etoile svg { width: 26px; height: 26px; }
+.etoile.on svg { fill: currentColor; }
+.note-etoiles { display: inline-flex; align-items: center; gap: 4px; color: #B07F00; font-weight: 700; }
+.note-etoiles svg { fill: currentColor; }
+.onglets { background: #EDE8DC; }
+.onglet.on { box-shadow: var(--ombre-1); }
+.badge svg { flex: none; }
+.tableau-bord > div { box-shadow: var(--ombre-1); }
+.suivi-point svg { width: 15px; height: 15px; }
+.frise-rond svg { width: 16px; height: 16px; }

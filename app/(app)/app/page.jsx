@@ -3,6 +3,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { CATEGORIES, METIERS } from '@/lib/metiers';
 import { lienAppel } from '@/lib/config';
+import { PhoneCall } from 'lucide-react';
+import IconeMetier from '@/components/IconeMetier';
 
 function sansAccents(t) {
   return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -16,7 +18,7 @@ export default function Accueil() {
   return (
     <>
       <a href={lienAppel()} className="bandeau-appel">
-        <span>📞 Besoin d'aide tout de suite ?</span>
+        <span className="titre-icone" style={{ color: '#fff' }}><PhoneCall size={18} style={{ color: '#fff' }} /> Besoin d'aide tout de suite ?</span>
         <b>Appelez-nous 24h/24</b>
       </a>
 
@@ -27,7 +29,7 @@ export default function Accueil() {
 
       <input
         type="search"
-        placeholder="🔍  Mécanicien, fuite d'eau, pneu…"
+        placeholder="Mécanicien, fuite d'eau, pneu…"
         value={recherche}
         onChange={(e) => setRecherche(e.target.value)}
         aria-label="Chercher un métier"
@@ -46,7 +48,7 @@ export default function Accueil() {
             <div className="grille-metiers">
               {liste.map((m) => (
                 <Link key={m.slug} href={`/service/${m.slug}`} className="tuile-metier">
-                  <span className="tuile-icone" aria-hidden>{m.icone}</span>
+                  <IconeMetier slug={m.slug} taille={46} />
                   <span>{m.nom}</span>
                 </Link>
               ))}
