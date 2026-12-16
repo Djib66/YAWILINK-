@@ -34,6 +34,14 @@ désactivée.
 - Logo A (repère jaune + maillon).
 - Refonte V2 : accueil court, connexion unique, rôles client / prestataire /
   administrateur, « Administration » dans le menu pour les admins.
+- Administration « cockpit » faite (16 déc.) : état, recherche, « À faire
+  maintenant », chiffres du jour, 14 jours, fiches prestataires (valider,
+  refuser, suspendre, réactiver, badges de vérification), clients.
+- **Pas pour le moment** : chiffrement des numéros, IA (admin ou support),
+  Google Maps payant. Cartes et adresses : outils libres et gratuits
+  (OpenStreetMap).
+- Accueil : plus de « Un artisan vérifié près de chez vous » ; une barre de
+  recherche « Quel service cherchez-vous ? ». Titre à choisir (A, B ou C).
 
 **En attente d'une décision** :
 - Modèle d'argent : commission sur devis (actuel) ou abonnement des prestataires.

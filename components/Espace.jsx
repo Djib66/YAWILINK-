@@ -55,7 +55,7 @@ export default function Espace({ children }) {
         {/* Tout en bas du site */}
         <footer className="pied-app">
           <span>© {new Date().getFullYear()} Yawilink</span>
-          <Link href="/admin/connexion">Connexion admin</Link>
+          {espace !== 'admin' && <Link href="/admin/connexion">Connexion admin</Link>}
         </footer>
       </main>
       {onglets && (

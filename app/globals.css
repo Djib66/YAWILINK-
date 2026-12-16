@@ -514,3 +514,87 @@ label { font-size: 13.5px; color: #2E3340; }
 }
 .service-ligne > span:first-child { flex: 1; min-width: 0; }
 .service-ligne .service-prix { white-space: normal; }
+
+/* ---------- Administration : cockpit (V2) ---------- */
+.adm { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }
+.adm-menu { position: sticky; top: 80px; display: flex; flex-direction: column; gap: 2px; background: #14171F; border-radius: 18px; padding: 12px 8px; }
+.adm-menu small { display: block; color: #7d8697; font-size: 11px; font-weight: 700; letter-spacing: .4px; margin: 12px 10px 4px; }
+.adm-menu button { width: 100%; display: flex; align-items: center; gap: 10px; background: none; border: 0; color: #c9ced8; font: 500 14px var(--police), sans-serif; padding: 10px 12px; border-radius: 10px; cursor: pointer; text-align: left; }
+.adm-menu button svg { width: 18px; height: 18px; flex: none; }
+.adm-menu button:hover { background: rgba(255,255,255,.06); color: #fff; }
+.adm-menu button.on { background: rgba(255,255,255,.12); color: #fff; font-weight: 600; }
+.adm-quitter { margin-top: 10px; border-top: 1px solid #2A2F3A; padding-top: 8px; }
+.adm-contenu { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+@media (max-width: 900px) {
+  .adm { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .adm-menu { position: sticky; top: 64px; z-index: 5; flex-direction: row; overflow-x: auto; border-radius: 14px; padding: 6px; scrollbar-width: none; }
+  .adm-menu::-webkit-scrollbar { display: none; }
+  .adm-menu small { display: none; }
+  .adm-menu button { white-space: nowrap; padding: 9px 12px; font-size: 13px; }
+  .adm-quitter { margin: 0; border: 0; padding: 0; }
+}
+.ck { display: flex; flex-direction: column; gap: 16px; }
+.ck-tete { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ck-tete h1 { font-size: 26px; margin: 0; }
+.ck-etat { display: inline-flex; align-items: center; gap: 8px; background: var(--vert-clair); color: var(--vert-texte); font-weight: 600; font-size: 13px; border-radius: 30px; padding: 6px 12px; }
+.ck-etat i { width: 8px; height: 8px; border-radius: 50%; background: var(--vert); }
+.ck-etat.attention { background: var(--jaune-clair); color: #6d5100; }
+.ck-etat.attention i { background: var(--jaune); }
+.ck-recherche { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: 0 14px; color: var(--gris); box-shadow: var(--ombre-1, 0 1px 2px rgba(0,0,0,.04)); }
+.ck-recherche:focus-within { border-color: var(--vert); box-shadow: 0 0 0 3px rgba(0,135,90,.15); }
+.ck-recherche input { flex: 1; border: 0; outline: 0; background: none; font: 16px var(--police), sans-serif; padding: 13px 0; color: var(--encre); min-width: 0; }
+.ck-recherche button { background: none; border: 0; color: var(--gris); cursor: pointer; padding: 6px; display: grid; }
+.ck-resultats { gap: 2px; padding: 8px; }
+.ck-res, .ck-membre, .ck-afaire { width: 100%; display: flex; align-items: center; gap: 12px; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; border-radius: 12px; padding: 10px; }
+.ck-res:hover, .ck-membre:hover, .ck-afaire:hover { background: var(--fond); }
+.ck-res > span:nth-child(2), .ck-membre-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ck-res small, .ck-membre-txt small { color: var(--gris); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck .avatar, .ck-liste .avatar, .ck-resultats .avatar { width: 44px; height: 44px; flex: none; display: grid; place-items: center; }
+.ck-chiffres { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ck-chiffres div { background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 2px; }
+.ck-chiffres b { font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ck-chiffres span { color: var(--gris); font-size: 13px; }
+@media (max-width: 700px) { .ck-chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ck-chiffres b { font-size: 26px; } }
+.ck-deux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+@media (max-width: 800px) { .ck-deux { grid-template-columns: minmax(0, 1fr); } }
+.ck-h2 { font-size: 17px; margin: 0; }
+.ck-afaire { padding: 10px 8px; }
+.ck-afaire > span:nth-child(2) { flex: 1; font-weight: 500; }
+.ck-afaire b { background: var(--encre); color: #fff; border-radius: 30px; min-width: 28px; text-align: center; padding: 2px 9px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.ck-ic { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; flex: none; }
+.ck-ic svg { width: 19px; height: 19px; }
+.ck-ic.jaune { background: var(--jaune-clair); color: #6d5100; }
+.ck-ic.rouge { background: var(--rouge-clair); color: var(--rouge); }
+.ck-ic.bleu { background: #E6EEFB; color: #1d4ed8; }
+.ck-barres { display: flex; align-items: flex-end; gap: 5px; height: 150px; }
+.ck-barres span { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+.ck-barres i { width: 100%; background: var(--vert); border-radius: 5px 5px 0 0; min-height: 3px; }
+.ck-barres small { font-size: 10px; color: var(--gris); font-variant-numeric: tabular-nums; }
+.ck-actions { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+.ck-actions button { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; font: 500 13px var(--police), sans-serif; color: var(--encre); cursor: pointer; padding: 4px 0; }
+.ck-actions button span { width: 54px; height: 54px; border-radius: 16px; background: #fff; border: 1px solid var(--bord); display: grid; place-items: center; color: var(--vert-fonce); transition: transform .15s; }
+.ck-actions button:hover span { transform: translateY(-2px); border-color: var(--vert); }
+.ck-actions svg { width: 22px; height: 22px; }
+@media (max-width: 800px) { .ck-actions { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ck-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.ck-chips button { white-space: nowrap; border: 1px solid var(--bord); background: #fff; border-radius: 30px; padding: 8px 14px; font: 500 14px var(--police), sans-serif; cursor: pointer; color: var(--encre); }
+.ck-chips button.on { background: var(--encre); color: #fff; border-color: var(--encre); }
+.ck-liste { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 6px; }
+.ck-liste .ck-membre + .ck-membre { border-top: 1px solid var(--bord); border-radius: 0; }
+.ck-statut { flex: none; font-size: 12px; font-weight: 700; border-radius: 30px; padding: 3px 10px; }
+.ck-statut.vert { background: var(--vert-clair); color: var(--vert-texte); }
+.ck-statut.jaune { background: var(--jaune-clair); color: #6d5100; }
+.ck-statut.rouge { background: var(--rouge-clair); color: var(--rouge); }
+.ck-statut.gris { background: #EEEDE8; color: var(--gris); }
+.ck-fiche-tete { flex-direction: row; align-items: center; gap: 14px; }
+.ck-fiche-tete .avatar { flex: none; display: grid; place-items: center; }
+.ck-infos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+.ck-infos div { display: flex; flex-direction: column; gap: 2px; }
+.ck-infos span { color: var(--gris); font-size: 13px; }
+.ck-infos b { font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+@media (max-width: 600px) { .ck-infos { grid-template-columns: minmax(0, 1fr); } }
+.ck-verif { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--bord); }
+.ck-verif span { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.lien-btn { background: none; border: 0; color: var(--vert); font: 600 13px var(--police), sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 0; }
+.ck-retour { width: auto !important; align-self: flex-start; }
+.menu-lien.menu-admin { background: var(--vert-fonce); color: #fff; font-weight: 600; } .menu-lien.menu-admin:hover { background: var(--vert); color: #fff; }

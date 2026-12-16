@@ -4,6 +4,10 @@ import { useRouter } from 'next/navigation';
 import { supabase, lienWhatsApp, initiales } from '@/lib/supabase';
 import Requetes from './Requetes';
 import Direct from './Direct';
+import Cockpit from './Cockpit';
+import Prestataires from './Prestataires';
+import Clients from './Clients';
+import { Archive, Gauge, HardHat, Inbox, LogOut, Map as MapIco, Radio, ShieldAlert, Users } from 'lucide-react';
 import Carte, { Legende } from '@/components/Carte';
 
 const LIBELLES = { nouvelle: 'Nouvelle', en_cours: 'En cours', terminee: 'Terminée', annulee: 'Annulée' };
@@ -12,32 +16,33 @@ export default function Admin() {
   const router = useRouter();
   const [ok, setOk] = useState(false);
   const [refus, setRefus] = useState(null); // compte connecté sans droits back-office
-  const [onglet, setOnglet] = useState('direct');
+  const [onglet, setOnglet] = useState('cockpit');
+  const [filtrePresta, setFiltrePresta] = useState('tous');
+  const [prestaOuvert, setPrestaOuvert] = useState(null);
   const [aTraiter, setATraiter] = useState(0);
   const [nouvelles, setNouvelles] = useState(0);
   const [dossiers, setDossiers] = useState([]);
   const [demandes, setDemandes] = useState([]);
   const [plaintes, setPlaintes] = useState([]);
   const [actifs, setActifs] = useState([]);
-  const [ouvert, setOuvert] = useState(null); // dossier affiché en détail
-  const [identiteUrl, setIdentiteUrl] = useState('');
 
   async function charger() {
     const [d, dem, pl, act] = await Promise.all([
       supabase.from('prestataires')
-        .select('id, nom, whatsapp, photo_url, piece_identite_path, created_at, latitude, longitude, adresse, metiers(nom), prestataire_communes(communes(nom)), photos_travaux(id, url)')
+        .select('id')
         .eq('statut', 'en_attente').order('created_at'),
       supabase.from('demandes')
         .select('id, besoin, statut, created_at, prestataires(nom, metiers(nom))')
         .order('created_at', { ascending: false }).limit(100),
       supabase.from('plaintes')
-        .select('id, message, traitee, created_at, demandes(besoin, client_telephone, prestataires(id, nom, statut))')
+        .select('id, message, traitee, created_at, demandes(besoin, client_telephone, prestataires(id, nom, statut)), requetes(description, client_telephone, prestataires(id, nom, statut))')
         .order('created_at', { ascending: false }),
       supabase.from('prestataires').select('id, nom, latitude, longitude, demo, metiers(nom)').eq('statut', 'valide'),
     ]);
     setDossiers(d.data || []);
     setDemandes(dem.data || []);
-    setPlaintes(pl.data || []);
+    // Réclamations des anciennes demandes directes et des missions : même affichage
+    setPlaintes((pl.data || []).map((x) => ({ ...x, demandes: x.demandes || (x.requetes && { besoin: x.requetes.description, client_telephone: x.requetes.client_telephone, prestataires: x.requetes.prestataires }) })));
     setActifs(act.data || []);
   }
 
@@ -52,29 +57,6 @@ export default function Admin() {
       charger();
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  async function voir(d) {
-    setOuvert(d.id === ouvert ? null : d.id);
-    setIdentiteUrl('');
-    if (d.id !== ouvert && d.piece_identite_path) {
-      const { data } = await supabase.storage.from('identites').createSignedUrl(d.piece_identite_path, 600);
-      setIdentiteUrl(data?.signedUrl || '');
-    }
-  }
-
-  async function valider(d) {
-    const { error } = await supabase.from('prestataires').update({ statut: 'valide', valide_le: new Date().toISOString(), motif_refus: null }).eq('id', d.id);
-    if (error) { alert(error.message); return; }
-    setDossiers((ds) => ds.filter((x) => x.id !== d.id));
-  }
-
-  async function refuser(d) {
-    const motif = prompt('Motif du refus (affiché dans l\'espace pro du prestataire) :');
-    if (motif === null) return;
-    const { error } = await supabase.from('prestataires').update({ statut: 'refuse', motif_refus: motif }).eq('id', d.id);
-    if (error) { alert(error.message); return; }
-    setDossiers((ds) => ds.filter((x) => x.id !== d.id));
-  }
 
   async function suspendre(prestaId) {
     if (!confirm('Suspendre ce prestataire ? Il ne sera plus visible.')) return;
@@ -109,20 +91,39 @@ export default function Admin() {
   if (!ok) return <p className="vide">Chargement…</p>;
   const ouvertes = plaintes.filter((p) => !p.traitee).length;
 
+  const aller = (r, filtre) => {
+    if (r === 'prestataires') { setFiltrePresta(filtre || 'tous'); setPrestaOuvert(null); }
+    setOnglet(r);
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
+  };
+  const RUBRIQUES = [
+    ['cockpit', 'Cockpit', <Gauge key="c" />],
+    ['direct', `En direct${aTraiter ? ` · ${aTraiter}` : ''}`, <Radio key="d" />, 'ACTIVITÉ'],
+    ['requetes', `Demandes${nouvelles ? ` · ${nouvelles}` : ''}`, <Inbox key="r" />],
+    ['plaintes', `Réclamations${ouvertes ? ` · ${ouvertes}` : ''}`, <ShieldAlert key="p" />],
+    ['prestataires', `Prestataires${dossiers.length ? ` · ${dossiers.length} à vérifier` : ''}`, <HardHat key="h" />, 'MEMBRES'],
+    ['clients', 'Clients', <Users key="u" />],
+    ['carte', 'Carte', <MapIco key="m" />, 'AUTRES'],
+    ['anciennes', 'Archives', <Archive key="a" />],
+  ];
+
   return (
-    <>
-      <div className="entete">
-        <span className="surtitre">Back-office Yawilink</span>
-        <button className="btn btn-blanc btn-petit" style={{ width: 'auto' }} onClick={async () => { await supabase.auth.signOut(); router.replace('/'); }}>Quitter</button>
-      </div>
-      <div className="onglets">
-        <button className={`onglet ${onglet === 'direct' ? 'on' : ''}`} onClick={() => setOnglet('direct')}>En direct{aTraiter ? ` · ${aTraiter}` : ''}</button>
-        <button className={`onglet ${onglet === 'requetes' ? 'on' : ''}`} onClick={() => setOnglet('requetes')}>Clients{nouvelles ? ` · ${nouvelles}` : ''}</button>
-        <button className={`onglet ${onglet === 'valider' ? 'on' : ''}`} onClick={() => setOnglet('valider')}>À valider · {dossiers.length}</button>
-        <button className={`onglet ${onglet === 'demandes' ? 'on' : ''}`} onClick={() => setOnglet('demandes')}>Anciennes</button>
-        <button className={`onglet ${onglet === 'plaintes' ? 'on' : ''}`} onClick={() => setOnglet('plaintes')}>Plaintes{ouvertes ? ` · ${ouvertes}` : ''}</button>
-        <button className={`onglet ${onglet === 'carte' ? 'on' : ''}`} onClick={() => setOnglet('carte')}>Carte</button>
-      </div>
+    <div className="adm">
+      <nav className="adm-menu" aria-label="Administration">
+        {RUBRIQUES.map(([id, nom, ico, groupe]) => (
+          <div key={id} className="adm-menu-el">
+            {groupe && <small>{groupe}</small>}
+            <button className={onglet === id ? 'on' : ''} onClick={() => aller(id)}>{ico}<span>{nom}</span></button>
+          </div>
+        ))}
+        <div className="adm-menu-el adm-quitter">
+          <button onClick={async () => { await supabase.auth.signOut(); router.replace('/'); }}><LogOut /><span>Se déconnecter</span></button>
+        </div>
+      </nav>
+      <div className="adm-contenu">
+      {onglet === 'cockpit' && <Cockpit aller={aller} ouvrirPresta={(id) => { setPrestaOuvert(id); setOnglet('prestataires'); }} />}
+      {onglet === 'prestataires' && <Prestataires filtreInitial={filtrePresta} ouvrirId={prestaOuvert} />}
+      {onglet === 'clients' && <Clients />}
 
       {/* Toujours montés pour garder les compteurs, les bulles et l'écoute en temps réel */}
       <div style={{ display: onglet === 'direct' ? 'contents' : 'none' }}>
@@ -132,43 +133,9 @@ export default function Admin() {
         <Requetes onCompte={setNouvelles} />
       </div>
 
-      {onglet === 'valider' && (
+      {onglet === 'anciennes' && (
         <>
-          <h1 style={{ fontSize: 22 }}>Dossiers à valider</h1>
-          {dossiers.length === 0 && <p className="vide">Aucun dossier en attente.</p>}
-          {dossiers.map((d) => (
-            <div key={d.id} className="carte">
-              <div className="ligne">
-                {d.photo_url ? <img src={d.photo_url} alt="" className="avatar" style={{ width: 52, height: 52 }} /> : <div className="avatar" style={{ width: 52, height: 52, fontSize: 16 }}>{initiales(d.nom)}</div>}
-                <div className="pile" style={{ gap: 3 }}>
-                  <b style={{ fontSize: 16 }}>{d.nom}</b>
-                  <span className="petit">{d.metiers?.nom} · {d.prestataire_communes.map((z) => z.communes?.nom).join(', ')}</span>
-                  <span className="petit">{d.whatsapp}</span>
-                </div>
-              </div>
-              <button className="btn btn-blanc btn-petit" onClick={() => voir(d)}>{ouvert === d.id ? 'Masquer le dossier' : `Voir le dossier (${d.photos_travaux.length} photos)`}</button>
-              {ouvert === d.id && (
-                <div className="pile">
-                  <div className="grille3">{d.photos_travaux.map((ph) => <a key={ph.id} href={ph.url} target="_blank" rel="noreferrer"><img src={ph.url} alt="Travail" className="photo" /></a>)}</div>
-                  {d.latitude != null
-                    ? <><Carte hauteur={200} points={[{ lat: d.latitude, lng: d.longitude, type: 'presta', titre: d.nom }]} />{d.adresse && <span className="petit">{d.adresse}</span>}</>
-                    : <span className="petit">Position de l'atelier non indiquée</span>}
-                  {identiteUrl ? <a href={identiteUrl} target="_blank" rel="noreferrer">Ouvrir la pièce d'identité</a> : <span className="petit">Pièce d'identité indisponible</span>}
-                </div>
-              )}
-              <div className="grille2" style={{ gap: 8 }}>
-                <button className="btn btn-rouge btn-petit" onClick={() => refuser(d)}>Refuser</button>
-                <button className="btn btn-vert btn-petit" onClick={() => valider(d)}>Valider</button>
-              </div>
-            </div>
-          ))}
-          <p className="petit">Un prestataire validé apparaît aussitôt dans la liste client. Il est prévenu par une notification dans son espace pro.</p>
-        </>
-      )}
-
-      {onglet === 'demandes' && (
-        <>
-          <h1 style={{ fontSize: 22 }}>Toutes les demandes</h1>
+          <h1 style={{ fontSize: 22 }}>Archives : anciennes demandes directes</h1>
           {demandes.length === 0 && <p className="vide">Aucune demande.</p>}
           {demandes.map((d) => (
             <div key={d.id} className="carte" style={{ gap: 8 }}>
@@ -223,6 +190,7 @@ export default function Admin() {
           ))}
         </>
       )}
-    </>
+      </div>
+    </div>
   );
 }

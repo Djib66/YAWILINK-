@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { ouvrirAppel } from '@/components/Appel';
-import { Menu as MenuIco, BriefcaseBusiness, CircleUserRound, ClipboardList, FileText, House, Info, Lock, LogIn, LogOut, PenLine, Phone, UserRound, X } from 'lucide-react';
+import { Menu as MenuIco, BriefcaseBusiness, CircleUserRound, ClipboardList, FileText, House, Info, Lock, LogIn, LogOut, PenLine, Phone, ShieldCheck, UserRound, X } from 'lucide-react';
 
 const NOMS = { client: 'Espace client', pro: 'Espace prestataire', admin: 'Espace admin' };
 
@@ -14,12 +14,20 @@ export default function Menu({ espace }) {
   const router = useRouter();
   const [ouvert, setOuvert] = useState(false);
   const [session, setSession] = useState(null);
+  const [admin, setAdmin] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
     const { data: ecoute } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => ecoute.subscription.unsubscribe();
   }, []);
+
+  // Compte de l'équipe Yawilink : « Administration » en premier dans le menu
+  useEffect(() => {
+    const u = session?.user;
+    if (!u || u.is_anonymous) { setAdmin(false); return; }
+    supabase.from('admins').select('user_id').eq('user_id', u.id).maybeSingle().then(({ data }) => setAdmin(!!data));
+  }, [session]);
 
   useEffect(() => {
     if (!ouvert) return undefined;
@@ -45,6 +53,9 @@ export default function Menu({ espace }) {
               <button className="papillon-x" style={{ position: 'static' }} onClick={fermer} aria-label="Fermer"><X size={22} /></button>
             </div>
             <span className="petit">Vous êtes ici : <b>{NOMS[espace]}</b></span>
+            {admin && (
+              <Link href="/admin" className={`menu-lien menu-admin ${espace === 'admin' ? 'ici' : ''}`} onClick={fermer}><span aria-hidden><ShieldCheck size={18} /></span>Administration</Link>
+            )}
 
             <div className="menu-groupe">
               <span className="menu-titre"><UserRound size={14} /> Client</span>
