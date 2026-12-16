@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { MessageCircle } from 'lucide-react';
+import { T } from '@/lib/affichage';
 
 const NOMS = { client: 'Client', prestataire: 'Prestataire', admin: 'Yawilink' };
 
@@ -55,7 +56,7 @@ export default function Chat({ requeteId, monRole, titre = 'Messages', vide = 'A
       {erreur && <div className="erreur">{erreur}</div>}
       <form className="chat-saisie" onSubmit={envoyer}>
         <input type="text" placeholder="Écrire un message…" value={texte} maxLength={2000} onChange={(e) => setTexte(e.target.value)} aria-label="Message" />
-        <button className="btn btn-vert btn-petit" style={{ width: 'auto' }} disabled={envoi || !texte.trim()}>Envoyer</button>
+        <button className="btn btn-vert btn-petit" style={{ width: 'auto' }} disabled={envoi || !texte.trim()}><T>Envoyer</T></button>
       </form>
     </section>
   );

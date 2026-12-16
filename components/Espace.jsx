@@ -7,7 +7,9 @@ import Menu from '@/components/Menu';
 import PanneauAppel, { ouvrirAppel } from '@/components/Appel';
 import SignalPresence from '@/components/SignalPresence';
 import { useCompte } from '@/lib/compte';
+import BoutonsAffichage from '@/components/Affichage';
 import { BriefcaseBusiness, CircleHelp, CircleUserRound, ClipboardList, House, LogIn, Search } from 'lucide-react';
+import { T } from '@/lib/affichage';
 
 // Trois espaces bien séparés :
 //  - client (accueil, services, « Mes demandes »)        → en-tête clair, onglets en bas
@@ -47,12 +49,15 @@ export default function Espace({ children }) {
           <div className="ligne" style={{ gap: 8 }}>
             <Menu espace={espace} />
             <Logo taille={22} sombre={espace !== 'client'} lien={espace === 'client' ? '/app' : `/${espace}`} />
-            {espace === 'pro' && <span className="pastille-espace">Espace prestataire</span>}
-            {espace === 'admin' && <span className="pastille-espace">Administration</span>}
+            {espace === 'pro' && <span className="pastille-espace"><T>Espace prestataire</T></span>}
+            {espace === 'admin' && <span className="pastille-espace"><T>Administration</T></span>}
           </div>
-          {!chargement && !session && !chemin.startsWith('/connexion')
-            ? <Link href="/connexion" className="btn btn-vert btn-petit btn-connexion"><LogIn size={16} /> Se connecter</Link>
-            : <Cloche />}
+          <div className="barre-droite">
+            <BoutonsAffichage sombre={espace !== 'client'} />
+            {!chargement && !session && !chemin.startsWith('/connexion')
+              ? <Link href="/connexion" className="btn btn-vert btn-petit btn-connexion"><LogIn size={16} /> <T>Se connecter</T></Link>
+              : <Cloche />}
+          </div>
         </div>
       </header>
       <main className="page" style={espace === 'admin' ? { maxWidth: 1160 } : undefined}>
@@ -62,8 +67,8 @@ export default function Espace({ children }) {
       {onglets && (
         <nav className="barre-onglets" aria-label={espace === 'pro' ? 'Espace prestataire' : 'Espace client'}>
           {onglets.map((o) => (o.href === 'appel'
-            ? <button key={o.nom} type="button" onClick={() => ouvrirAppel()} className="onglet-bas"><span aria-hidden>{o.icone}</span>{o.nom}</button>
-            : <Link key={o.nom} href={o.href} className={`onglet-bas ${o.actif(chemin) ? 'on' : ''}`}><span aria-hidden>{o.icone}</span>{o.nom}</Link>))}
+            ? <button key={o.nom} type="button" onClick={() => ouvrirAppel()} className="onglet-bas"><span aria-hidden>{o.icone}</span><T>{o.nom}</T></button>
+            : <Link key={o.nom} href={o.href} className={`onglet-bas ${o.actif(chemin) ? 'on' : ''}`}><span aria-hidden>{o.icone}</span><T>{o.nom}</T></Link>))}
         </nav>
       )}
       {espace === 'pro' && <SignalPresence />}

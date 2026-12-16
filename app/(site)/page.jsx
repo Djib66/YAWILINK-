@@ -9,6 +9,7 @@ import Apparition from '@/components/site/Apparition';
 import RechercheMetier from '@/components/site/RechercheMetier';
 import { traduire } from '@/lib/traductions';
 import { lireLangue } from '@/lib/langueServeur';
+import { T } from '@/lib/affichage';
 
 export const metadata = {
   title: 'Yawilink — La solution à votre problème, tout près de vous. Conakry, 24h/24',
@@ -56,7 +57,7 @@ const SITUATIONS = [
 
 export default async function Accueil() {
   const langue = await lireLangue();
-  const t = (cle) => traduire(cle, langue);
+  const t = (cle) => <T>{traduire(cle, langue)}</T>;
   return (
     <>
       {/* ================= Hero ================= */}
@@ -89,11 +90,11 @@ export default async function Accueil() {
             <EcranSuivi />
             <div className="s-flottant s-flottant-1">
               <span className="s-ico-rond"><Bouclier taille={20} /></span>
-              <div><b>Identité vérifiée</b><span>Dossier contrôlé par Yawilink</span></div>
+              <div><b><T>Identité vérifiée</T></b><span><T>Dossier contrôlé par Yawilink</T></span></div>
             </div>
             <div className="s-flottant s-flottant-2 jaune">
               <span className="s-ico-rond"><Document taille={20} /></span>
-              <div><b>Prix proposé sur place</b><span>Vous confirmez dans l'application</span></div>
+              <div><b><T>Prix proposé sur place</T></b><span><T>Vous confirmez dans l'application</T></span></div>
             </div>
           </div>
         </div>
@@ -123,14 +124,14 @@ export default async function Accueil() {
                 <div className="s-situation-metiers">
                   {sit.metiers.map((slug) => {
                     const m = METIERS.find((x) => x.slug === slug);
-                    return <Link key={slug} href={`/service/${slug}`}>{m.nom}</Link>;
+                    return <Link key={slug} href={`/service/${slug}`}><T>{m.nom}</T></Link>;
                   })}
                 </div>
                 <a href={lienAppel()} className="s-situation-appel"><Telephone taille={16} /> {t('appeler_probleme')}</a>
               </Apparition>
             ))}
           </div>
-          <p className="s-glisser">Faites glisser pour voir la suite →</p>
+          <p className="s-glisser"><T>Faites glisser pour voir la suite →</T></p>
         </div>
       </section>
 
@@ -150,9 +151,9 @@ export default async function Accueil() {
       <section className="s-section s-fond-blanc" id="comment">
         <div className="s-conteneur">
           <Apparition className="s-titre centre">
-            <span className="s-surtitre">Comment ça marche</span>
-            <h2>Les artisans les plus proches de vous, en 3 étapes</h2>
-            <p>Un compte en une minute, puis vous nous expliquez votre besoin : on s'occupe du reste.</p>
+            <span className="s-surtitre"><T>Comment ça marche</T></span>
+            <h2><T>Les artisans les plus proches de vous, en 3 étapes</T></h2>
+            <p><T>Un compte en une minute, puis vous nous expliquez votre besoin : on s'occupe du reste.</T></p>
           </Apparition>
           <div className="s-etapes">
             {[
@@ -163,12 +164,12 @@ export default async function Accueil() {
               <Apparition key={titre} className="s-etape" delai={i * 100}>
                 <span className="s-etape-num">0{i + 1}</span>
                 <span className="s-ico">{ico}</span>
-                <h3>{titre}</h3>
-                <p>{texte}</p>
+                <h3><T>{titre}</T></h3>
+                <p><T>{texte}</T></p>
               </Apparition>
             ))}
           </div>
-          <p className="s-glisser">Faites glisser pour voir la suite →</p>
+          <p className="s-glisser"><T>Faites glisser pour voir la suite →</T></p>
         </div>
       </section>
 
@@ -177,15 +178,15 @@ export default async function Accueil() {
         <div className="s-conteneur s-split">
           <Apparition>
             <div className="s-titre" style={{ marginBottom: 24 }}>
-              <span className="s-surtitre">L'application</span>
-              <h2>Tout se passe dans l'application. Du début à la fin.</h2>
-              <p>Plus besoin de relancer au téléphone ou de chercher un papier : chaque étape s'affiche en direct sur votre écran.</p>
+              <span className="s-surtitre"><T>L'application</T></span>
+              <h2><T>Tout se passe dans l'application. Du début à la fin.</T></h2>
+              <p><T>Plus besoin de relancer au téléphone ou de chercher un papier : chaque étape s'affiche en direct sur votre écran.</T></p>
             </div>
             <div className="s-liste-fonctions">
-              <div className="s-fonction"><span className="s-ico"><Route /></span><div><h3>Suivi en direct</h3><p>Le prestataire a bougé, il arrive, il est là : vous le voyez sur la carte et vous confirmez son arrivée.</p></div></div>
-              <div className="s-fonction"><span className="s-ico"><Document /></span><div><h3>Le prix avant les travaux</h3><p>Après le diagnostic, le prix détaillé (pièces, main-d'œuvre, déplacement) s'affiche. Rien ne commence sans votre accord.</p></div></div>
-              <div className="s-fonction"><span className="s-ico"><Bulle /></span><div><h3>Messagerie</h3><p>Échangez avec le prestataire et notre équipe sans donner votre numéro à tout le monde.</p></div></div>
-              <div className="s-fonction"><span className="s-ico"><Portefeuille /></span><div><h3>Vous payez à la fin</h3><p>Le travail est fini, vous payez. La facture numérotée arrive dans l'application, avec les frais Yawilink affichés à part. Mobile Money bientôt.</p></div></div>
+              <div className="s-fonction"><span className="s-ico"><Route /></span><div><h3><T>Suivi en direct</T></h3><p><T>Le prestataire a bougé, il arrive, il est là : vous le voyez sur la carte et vous confirmez son arrivée.</T></p></div></div>
+              <div className="s-fonction"><span className="s-ico"><Document /></span><div><h3><T>Le prix avant les travaux</T></h3><p><T>Après le diagnostic, le prix détaillé (pièces, main-d'œuvre, déplacement) s'affiche. Rien ne commence sans votre accord.</T></p></div></div>
+              <div className="s-fonction"><span className="s-ico"><Bulle /></span><div><h3><T>Messagerie</T></h3><p><T>Échangez avec le prestataire et notre équipe sans donner votre numéro à tout le monde.</T></p></div></div>
+              <div className="s-fonction"><span className="s-ico"><Portefeuille /></span><div><h3><T>Vous payez à la fin</T></h3><p><T>Le travail est fini, vous payez. La facture numérotée arrive dans l'application, avec les frais Yawilink affichés à part. Mobile Money bientôt.</T></p></div></div>
             </div>
           </Apparition>
           <Apparition className="s-duo" delai={120}>
@@ -200,9 +201,9 @@ export default async function Accueil() {
       <section className="s-section s-fond-blanc">
         <div className="s-conteneur">
           <Apparition className="s-titre">
-            <span className="s-surtitre">Confiance et sécurité</span>
-            <h2>On ne fait pas entrer n'importe qui chez vous.</h2>
-            <p>La confiance du bouche-à-oreille, avec en plus des contrôles, un suivi et une équipe qui répond jour et nuit.</p>
+            <span className="s-surtitre"><T>Confiance et sécurité</T></span>
+            <h2><T>On ne fait pas entrer n'importe qui chez vous.</T></h2>
+            <p><T>La confiance du bouche-à-oreille, avec en plus des contrôles, un suivi et une équipe qui répond jour et nuit.</T></p>
           </Apparition>
           <div className="s-confiance">
             {[
@@ -213,12 +214,12 @@ export default async function Accueil() {
             ].map(([ico, titre, texte], i) => (
               <Apparition key={titre} className="s-pilier" delai={i * 80}>
                 <span className="s-ico">{ico}</span>
-                <h3>{titre}</h3>
-                <p>{texte}</p>
+                <h3><T>{titre}</T></h3>
+                <p><T>{texte}</T></p>
               </Apparition>
             ))}
           </div>
-          <p className="s-glisser">Faites glisser pour voir la suite →</p>
+          <p className="s-glisser"><T>Faites glisser pour voir la suite →</T></p>
         </div>
       </section>
 
@@ -226,9 +227,9 @@ export default async function Accueil() {
       <section className="s-section s-pro" id="pro">
         <div className="s-conteneur">
           <Apparition className="s-titre">
-            <span className="s-surtitre">Vous êtes artisan ?</span>
-            <h2>Plus de clients, moins de temps perdu.</h2>
-            <p>Rejoignez Yawilink : recevez des missions près de chez vous, faites vos devis et vos factures depuis votre téléphone, et construisez votre réputation.</p>
+            <span className="s-surtitre"><T>Vous êtes artisan ?</T></span>
+            <h2><T>Plus de clients, moins de temps perdu.</T></h2>
+            <p><T>Rejoignez Yawilink : recevez des missions près de chez vous, faites vos devis et vos factures depuis votre téléphone, et construisez votre réputation.</T></p>
           </Apparition>
           <div className="s-avantages">
             {[
@@ -238,15 +239,15 @@ export default async function Accueil() {
             ].map(([ico, titre, texte], i) => (
               <Apparition key={titre} className="s-avantage" delai={i * 80}>
                 <span className="s-ico">{ico}</span>
-                <h3>{titre}</h3>
-                <p>{texte}</p>
+                <h3><T>{titre}</T></h3>
+                <p><T>{texte}</T></p>
               </Apparition>
             ))}
           </div>
-          <p className="s-glisser">Faites glisser pour voir la suite →</p>
+          <p className="s-glisser"><T>Faites glisser pour voir la suite →</T></p>
           <div className="s-boutons">
-            <Link href="/devenir-prestataire" className="s-btn s-btn-jaune">Devenir prestataire <Fleche taille={18} /></Link>
-            <Link href="/connexion" className="s-btn s-btn-contour-clair">J'ai déjà un compte</Link>
+            <Link href="/devenir-prestataire" className="s-btn s-btn-jaune"><T>Devenir prestataire</T> <Fleche taille={18} /></Link>
+            <Link href="/connexion" className="s-btn s-btn-contour-clair"><T>J'ai déjà un compte</T></Link>
           </div>
         </div>
       </section>
@@ -256,13 +257,13 @@ export default async function Accueil() {
         <div className="s-conteneur s-zones">
           <Apparition>
             <div className="s-titre" style={{ marginBottom: 24 }}>
-              <span className="s-surtitre">Zones couvertes</span>
-              <h2>Partout à Conakry.</h2>
-              <p>Les 5 communes de la capitale dès le lancement. Les grandes villes du pays ensuite.</p>
+              <span className="s-surtitre"><T>Zones couvertes</T></span>
+              <h2><T>Partout à Conakry.</T></h2>
+              <p><T>Les 5 communes de la capitale dès le lancement. Les grandes villes du pays ensuite.</T></p>
             </div>
             <div className="s-communes">
               {COMMUNES.map((c) => <span key={c.nom} className="s-commune"><Repere taille={18} /> {c.nom}</span>)}
-              <span className="s-commune bientot"><Repere taille={18} /> Kindia, Labé, Kankan… bientôt</span>
+              <span className="s-commune bientot"><Repere taille={18} /> <T>Kindia, Labé, Kankan… bientôt</T></span>
             </div>
           </Apparition>
           <Apparition className="s-carte-conakry" delai={120}>
@@ -275,15 +276,15 @@ export default async function Accueil() {
       <section className="s-section s-fond-blanc" id="questions">
         <div className="s-conteneur s-faq-grille">
           <Apparition className="s-titre">
-            <span className="s-surtitre">Questions fréquentes</span>
-            <h2>Vous vous demandez…</h2>
-            <p>Une autre question ? Notre centre répond 24h/24 au <a href={lienAppel()}>{TELEPHONE_YAWILINK}</a>.</p>
+            <span className="s-surtitre"><T>Questions fréquentes</T></span>
+            <h2><T>Vous vous demandez…</T></h2>
+            <p><T>Une autre question ? Notre centre répond 24h/24 au</T> <a href={lienAppel()}>{TELEPHONE_YAWILINK}</a>.</p>
           </Apparition>
           <div className="s-faq">
             {FAQ_CLIENTS.slice(0, 4).map(([q, r]) => (
-              <details key={q}><summary>{q}</summary><p>{r}</p></details>
+              <details key={q}><summary><T>{q}</T></summary><p><T>{r}</T></p></details>
             ))}
-            <Link href="/comment-ca-marche#questions" className="s-ruban-tous" style={{ marginTop: 12 }}>Toutes les questions <Fleche taille={16} /></Link>
+            <Link href="/comment-ca-marche#questions" className="s-ruban-tous" style={{ marginTop: 12 }}><T>Toutes les questions</T> <Fleche taille={16} /></Link>
           </div>
         </div>
       </section>
@@ -297,7 +298,7 @@ export default async function Accueil() {
               <p>{t('fin_texte')}</p>
             </div>
             <div className="s-boutons">
-              <a href={lienAppel()} className="s-btn s-btn-jaune s-btn-grand"><Telephone taille={20} /> Appeler {TELEPHONE_YAWILINK}</a>
+              <a href={lienAppel()} className="s-btn s-btn-jaune s-btn-grand"><Telephone taille={20} /> <T>Appeler</T> {TELEPHONE_YAWILINK}</a>
               <Link href="/app" className="s-btn s-btn-contour-clair">{t('demande_en_ligne')} <Fleche taille={18} /></Link>
             </div>
           </Apparition>

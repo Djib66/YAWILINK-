@@ -8,6 +8,8 @@ import { Fleche, Telephone } from '@/components/Icones';
 import { lienAppel, TELEPHONE_YAWILINK } from '@/lib/config';
 import { traduire } from '@/lib/traductions';
 import ChoixLangue from '@/components/site/ChoixLangue';
+import BoutonsAffichage from '@/components/Affichage';
+import { useT } from '@/lib/affichage';
 
 export const NAVIGATION = [
   { href: '/services', cle: 'nav_services' },
@@ -19,7 +21,8 @@ export const NAVIGATION = [
 
 // En-tête du site : transparent en haut de page, blanc dès qu'on défile ; menu plein écran sur mobile
 export default function EnTete({ langue = 'fr' }) {
-  const t = (cle) => traduire(cle, langue);
+  const tr = useT();
+  const t = (cle) => tr(traduire(cle, langue));
   const chemin = usePathname();
   const [defile, setDefile] = useState(false);
   const [ouvert, setOuvert] = useState(false);
@@ -47,6 +50,7 @@ export default function EnTete({ langue = 'fr' }) {
         </nav>
         <div className="s-entete-actions">
           <ChoixLangue langue={langue} />
+          <BoutonsAffichage />
           <Link href="/connexion" className="s-lien-discret">{t('espace_prestataire')}</Link>
           <a href={lienAppel()} className="s-btn s-btn-vert s-btn-petit s-entete-appel"><Telephone taille={16} /> <span>{t('appeler')}<span className="s-court"> 24h/24</span></span></a>
           <button className="s-burger" onClick={() => setOuvert((o) => !o)} aria-label={ouvert ? 'Fermer le menu' : 'Ouvrir le menu'} aria-expanded={ouvert}>

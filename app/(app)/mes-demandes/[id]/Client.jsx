@@ -16,9 +16,11 @@ import Papillon from '@/components/Papillon';
 import Retour from '@/components/Retour';
 import { BadgeCheck, Car, MapPin, Printer } from 'lucide-react';
 import IconeMetier from '@/components/IconeMetier';
+import { T, useT } from '@/lib/affichage';
 
 // Suivi d'une demande par le client, en direct : étapes, carte, devis, facture, messages
 export default function SuiviDemande() {
+  const t = useT();
   const id = useParametre('id');
   const [r, setR] = useState(undefined);
   const [evenements, setEvenements] = useState([]);
@@ -78,8 +80,8 @@ export default function SuiviDemande() {
     charger();
   }
 
-  if (r === undefined) return <p className="vide">Chargement…</p>;
-  if (r === null) return <><Retour href="/mes-demandes" /><p className="vide">Demande introuvable sur ce téléphone.</p></>;
+  if (r === undefined) return <p className="vide"><T>Chargement…</T></p>;
+  if (r === null) return <><Retour href="/mes-demandes" /><p className="vide"><T>Demande introuvable dans votre compte.</T></p></>;
 
   const m = trouverMetier(r.metier_slug);
   const rang = rangEtape(r.etape);
@@ -106,7 +108,7 @@ export default function SuiviDemande() {
           {presta.photo_url ? <img src={presta.photo_url} alt="" className="avatar" style={{ width: 52, height: 52 }} /> : <div className="avatar" style={{ width: 52, height: 52, fontSize: 22 }}><IconeMetier slug={r.metier_slug} nu taille={52} /></div>}
           <div className="pile" style={{ gap: 2 }}>
             <b>{presta.nom}</b>
-            <span className="badge"><BadgeCheck size={14} /> Prestataire vérifié</span>
+            <span className="badge"><BadgeCheck size={14} /> <T>Prestataire vérifié</T></span>
             <span className="petit">{presta.nb_avis ? `${presta.note_moyenne}/5 · ${presta.nb_avis} avis` : `${presta.nb_terminees || 0} intervention(s)`}</span>
           </div>
         </section>
@@ -115,7 +117,7 @@ export default function SuiviDemande() {
       {/* ---------- En route : carte en direct ---------- */}
       {r.etape === 'en_route' && (
         <section className="carte">
-          <h2 className="titre-icone"><Car size={19} /> {presta?.nom || 'Le prestataire'} arrive</h2>
+          <h2 className="titre-icone"><Car size={19} /> {t('{nom} arrive', { nom: presta?.nom || t('Le prestataire') })}</h2>
           {prestaPos && client && <p style={{ fontWeight: 600, color: 'var(--vert)' }}>À {formaterDistance(distanceKm(prestaPos, client)).replace('à ', '')} de vous</p>}
           <Carte hauteur={240} points={[...(client ? [{ ...client, type: 'client', titre: 'Vous' }] : []), ...(prestaPos ? [{ ...prestaPos, type: 'presta', titre: presta?.nom }] : [])]} />
           <Legende elements={[['client', 'Vous'], ['presta', 'Prestataire']]} />
@@ -126,46 +128,46 @@ export default function SuiviDemande() {
       {/* ---------- Arrivée : le client confirme ---------- */}
       {aConfirmer && (
         <section className="carte carte-alerte">
-          <h2 className="titre-icone"><MapPin size={19} /> {presta?.nom || 'Le prestataire'} dit qu'il est arrivé</h2>
-          <p className="petit">{pasEncore ? 'Yawilink et le prestataire sont prévenus. Dès qu\'il est là, confirmez ici.' : 'Il est bien chez vous ? Confirmez pour qu\'il commence.'}</p>
+          <h2 className="titre-icone"><MapPin size={19} /> {t('{nom} dit qu\'il est arrivé', { nom: presta?.nom || t('Le prestataire') })}</h2>
+          <p className="petit"><T>{pasEncore ? 'Yawilink et le prestataire sont prévenus. Dès qu\'il est là, confirmez ici.' : 'Il est bien chez vous ? Confirmez pour qu\'il commence.'}</T></p>
           <div className="grille2" style={{ gap: 8 }}>
-            <button className="btn btn-blanc btn-petit" disabled={envoi || pasEncore} onClick={() => confirmerArrivee(false)}>Pas encore</button>
-            <button className="btn btn-vert btn-petit" disabled={envoi} onClick={() => confirmerArrivee(true)}>Oui, il est arrivé</button>
+            <button className="btn btn-blanc btn-petit" disabled={envoi || pasEncore} onClick={() => confirmerArrivee(false)}><T>Pas encore</T></button>
+            <button className="btn btn-vert btn-petit" disabled={envoi} onClick={() => confirmerArrivee(true)}><T>Oui, il est arrivé</T></button>
           </div>
         </section>
       )}
       {['diagnostic_fait', 'devis_a_valider'].includes(r.etape) && (
-        <div className="info">Diagnostic fait. Le prestataire prépare votre devis, Yawilink le vérifie puis vous l'envoie ici.</div>
+        <div className="info"><T>Diagnostic fait. Le prestataire prépare votre devis, Yawilink le vérifie puis vous l'envoie ici.</T></div>
       )}
 
       {/* ---------- Devis à accepter ---------- */}
       {['devis_envoye', 'devis_accepte', 'devis_refuse', 'travaux'].includes(r.etape) && r.diagnostic && (
         <section className="carte">
-          <h2>Diagnostic du prestataire</h2>
+          <h2><T>Diagnostic du prestataire</T></h2>
           <p style={{ fontSize: 15 }}>{r.diagnostic}</p>
         </section>
       )}
       {r.etape === 'facturee' && <FactureCarte numero={r.facture_numero} le={r.facture_le} prestataire={presta?.nom} client={r.client_nom} service={m?.nom} total={r.montant_total} />}
       {['devis_envoye', 'devis_accepte', 'devis_refuse', 'travaux', 'facturee'].includes(r.etape) && r.devis_lignes.length > 0 && (
-        <DevisLecture lignes={r.devis_lignes} total={r.montant_total} frais={r.frais_yawilink} titre={r.etape === 'facturee' ? 'Détail de la facture' : 'Devis'} />
+        <DevisLecture lignes={r.devis_lignes} total={r.montant_total} frais={r.frais_yawilink} titre={t(r.etape === 'facturee' ? 'Détail de la facture' : 'Devis')} />
       )}
-      {erreur && <div className="erreur">{erreur}</div>}
+      {erreur && <div className="erreur"><T>{erreur}</T></div>}
       {r.etape === 'devis_envoye' && (
         <div className="pile">
           <button className="btn btn-vert" disabled={envoi} onClick={() => repondre(true)}>J'accepte le devis · {gnf(r.montant_total)}</button>
-          <button className="btn btn-rouge btn-petit" disabled={envoi} onClick={() => repondre(false)}>Refuser</button>
-          <p className="petit" style={{ textAlign: 'center' }}>Une question sur le devis ? Écrivez au prestataire ci-dessous.</p>
+          <button className="btn btn-rouge btn-petit" disabled={envoi} onClick={() => repondre(false)}><T>Refuser</T></button>
+          <p className="petit" style={{ textAlign: 'center' }}><T>Une question sur le devis ? Écrivez au prestataire ci-dessous.</T></p>
         </div>
       )}
-      {r.etape === 'devis_refuse' && <div className="info">Vous avez refusé le devis. Le prestataire peut vous en proposer un nouveau.</div>}
+      {r.etape === 'devis_refuse' && <div className="info"><T>Vous avez refusé le devis. Le prestataire peut vous en proposer un nouveau.</T></div>}
 
       {/* ---------- Facture ---------- */}
       {r.etape === 'facturee' && (
         <>
           <section className="carte pas-imprimer">
-            <h2>Paiement</h2>
+            <h2><T>Paiement</T></h2>
             <p className="petit">Le paiement Orange Money et MTN MoMo dans l'application arrive bientôt. Pour l'instant, réglez {gnf(r.montant_total)} au prestataire.</p>
-            <button className="btn btn-blanc btn-petit" onClick={() => window.print()}><Printer size={18} /> Imprimer / enregistrer en PDF</button>
+            <button className="btn btn-blanc btn-petit" onClick={() => window.print()}><Printer size={18} /> <T>Imprimer / enregistrer en PDF</T></button>
           </section>
         </>
       )}
@@ -173,23 +175,23 @@ export default function SuiviDemande() {
       {/* ---------- Étapes ---------- */}
       {!annulee && (
         <section className="carte pas-imprimer">
-          <h2>Suivi</h2>
+          <h2><T>Suivi</T></h2>
           <SuiviEtapes mission={r} evenements={evenements} role="client" />
-          {rang <= 1 && <p className="petit">Notre équipe cherche le prestataire le plus proche. Vous recevrez une notification ici.</p>}
+          {rang <= 1 && <p className="petit"><T>Notre équipe cherche le prestataire le plus proche. Vous recevrez une notification ici.</T></p>}
         </section>
       )}
 
       <div className="pas-imprimer" style={{ display: 'contents' }}>
-        <Chat requeteId={r.id} monRole="client" titre={presta ? `Messages avec ${presta.nom}` : 'Messages avec Yawilink'} vide="Une précision, une question ? Écrivez ici." />
+        <Chat requeteId={r.id} monRole="client" titre={presta ? t('Messages avec {nom}', { nom: presta.nom }) : t('Messages avec Yawilink')} vide={t('Une précision, une question ? Écrivez ici.')} />
         <a href={lienAppel()} className="petit" style={{ textAlign: 'center' }}>Besoin d'aide ? Appelez Yawilink 24h/24 : {TELEPHONE_YAWILINK}</a>
       </div>
 
       {/* Bulles animées : arrivée à confirmer, ou nouvelle étape */}
       {aConfirmer && !pasEncore ? (
-        <Papillon ton="jaune" message={`${presta?.nom || 'Le prestataire'} dit qu'il est arrivé`} sous="Il est bien là ?"
+        <Papillon ton="jaune" message={t('{nom} dit qu\'il est arrivé', { nom: presta?.nom || t('Le prestataire') })} sous={t('Il est bien là ?')}
           actions={[
-            { label: 'Pas encore', onClick: () => confirmerArrivee(false), disabled: envoi },
-            { label: 'Oui, il est arrivé', classe: 'btn-vert', onClick: () => confirmerArrivee(true), disabled: envoi },
+            { label: t('Pas encore'), onClick: () => confirmerArrivee(false), disabled: envoi },
+            { label: t('Oui, il est arrivé'), classe: 'btn-vert', onClick: () => confirmerArrivee(true), disabled: envoi },
           ]} />
       ) : bulle && <Papillon message={bulle} onFermer={() => setBulle(null)} />}
     </>

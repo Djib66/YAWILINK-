@@ -6,12 +6,14 @@ import { METIERS } from '@/lib/metiers';
 import { lienAppel } from '@/lib/config';
 import { Telephone, Fleche } from '@/components/Icones';
 import IconeMetier from '@/components/IconeMetier';
+import { T, useT } from '@/lib/affichage';
 
 // Retire les accents et met en minuscules, pour chercher « electricien » comme « Électricien »
 const simple = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 // Barre « De quoi avez-vous besoin ? » + rangée d'icônes de métiers (inspirée des grands sites occidentaux)
 export default function RechercheMetier() {
+  const t = useT();
   const router = useRouter();
   const [texte, setTexte] = useState('');
 
@@ -29,17 +31,17 @@ export default function RechercheMetier() {
   return (
     <div className="s-recherche">
       <form className="s-recherche-barre" onSubmit={valider} role="search">
-        <label htmlFor="recherche-metier" className="s-recherche-label">De quoi avez-vous besoin ?</label>
+        <label htmlFor="recherche-metier" className="s-recherche-label"><T>De quoi avez-vous besoin ?</T></label>
         <div className="s-recherche-champ">
           <input
             id="recherche-metier"
             type="search"
             value={texte}
             onChange={(e) => setTexte(e.target.value)}
-            placeholder="Ex. : pneu crevé, fuite d'eau, coiffure, mariage…"
+            placeholder={t("Ex. : pneu crevé, fuite d'eau, coiffure, mariage…")}
             autoComplete="off"
           />
-          <button type="submit" className="s-btn s-btn-vert" aria-label="Chercher">Chercher <Fleche taille={18} /></button>
+          <button type="submit" className="s-btn s-btn-vert" aria-label={t("Chercher")}><T>Chercher</T> <Fleche taille={18} /></button>
         </div>
         {texte.trim() && (
           <ul className="s-recherche-resultats">
@@ -47,24 +49,24 @@ export default function RechercheMetier() {
               <li key={m.slug}>
                 <Link href={`/service/${m.slug}`}>
                   <IconeMetier slug={m.slug} taille={40} />
-                  <span><b>{m.nom}</b><small>{m.exemples.slice(0, 2).join(' · ')}</small></span>
+                  <span><b><T>{m.nom}</T></b><small>{m.exemples.slice(0, 2).join(' · ')}</small></span>
                 </Link>
               </li>
             ))}
             {resultats.length === 0 && (
               <li className="s-recherche-vide">
-                Pas trouvé ? Pas de souci : <a href={lienAppel()}><Telephone taille={16} /> appelez-nous</a>, on trouve la solution.
+                <T>Pas trouvé ? Pas de souci :</T> <a href={lienAppel()}><Telephone taille={16} /> <T>appelez-nous</T></a><T>, on trouve la solution.</T>
               </li>
             )}
           </ul>
         )}
       </form>
 
-      <nav className="s-ruban-metiers" aria-label="Tous les métiers">
+      <nav className="s-ruban-metiers" aria-label={t("Tous les métiers")}>
         {METIERS.map((m) => (
           <Link key={m.slug} href={`/service/${m.slug}`} className="s-ruban-metier">
             <IconeMetier slug={m.slug} taille={52} className="s-ruban-ico" />
-            <span>{m.nom}</span>
+            <span><T>{m.nom}</T></span>
           </Link>
         ))}
       </nav>

@@ -65,6 +65,15 @@ désactivée.
   Yawilink » = l'équipe trouve le prestataire ; sinon le client contacte
   lui-même le prestataire depuis son profil.
 - Paiements : plus tard (idée gardée).
+- **Mode clair / sombre et français / anglais** (16 déc.) : boutons en haut de
+  chaque page, choix gardé sur le téléphone (sinon réglage du téléphone pour
+  le thème). Traduction : `lib/anglais.js` (phrase française → anglaise) et
+  `<T>…</T>` / `useT()` de `lib/affichage.js`. Faits en anglais : écrans
+  clients, menu, connexion, accueil du site. Encore en français : espace
+  prestataire, administration, pages longues du site (conditions…).
+- **Prochaines étapes validées en image (maquettes V3)** : accueil avec les
+  profils les plus actifs et des filtres, messagerie client ⇄ prestataire
+  (en ligne, lu), notifications même application fermée.
 
 **En attente d'une décision** :
 - Modèle d'argent : commission sur devis (actuel) ou abonnement des prestataires.

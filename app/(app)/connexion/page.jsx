@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { identifiantVersEmail, estNumero } from '@/lib/compte';
 import Retour from '@/components/Retour';
 import { BriefcaseBusiness, Eye, EyeOff, Search } from 'lucide-react';
+import { T } from '@/lib/affichage';
 
 const ERREURS = {
   'Invalid login credentials': 'Numéro (ou e-mail) ou mot de passe incorrect.',
@@ -84,48 +85,48 @@ export default function Connexion() {
     <>
       <Retour secours="/app" />
       <div className="pile" style={{ gap: 6 }}>
-        <h1>{nouveau ? 'Créer mon compte' : 'Se connecter'}</h1>
-        <p className="sous">{suite ? 'Un compte est nécessaire pour envoyer votre demande et la suivre. Ce que vous avez écrit est gardé.' : nouveau ? 'Un seul compte pour demander un service ou proposer les vôtres.' : 'Avec votre numéro de téléphone (ou votre e-mail) et votre mot de passe.'}</p>
+        <h1><T>{nouveau ? 'Créer mon compte' : 'Se connecter'}</T></h1>
+        <p className="sous"><T>{suite ? 'Un compte est nécessaire pour envoyer votre demande et la suivre. Ce que vous avez écrit est gardé.' : nouveau ? 'Un seul compte pour demander un service ou proposer les vôtres.' : 'Avec votre numéro de téléphone (ou votre e-mail) et votre mot de passe.'}</T></p>
       </div>
 
       <div className="onglets-compte" role="tablist">
-        <button role="tab" aria-selected={!nouveau} className={!nouveau ? 'on' : ''} onClick={() => { setNouveau(false); setErreur(''); }}>Se connecter</button>
-        <button role="tab" aria-selected={nouveau} className={nouveau ? 'on' : ''} onClick={() => { setNouveau(true); setErreur(''); }}>Créer un compte</button>
+        <button role="tab" aria-selected={!nouveau} className={!nouveau ? 'on' : ''} onClick={() => { setNouveau(false); setErreur(''); }}><T>Se connecter</T></button>
+        <button role="tab" aria-selected={nouveau} className={nouveau ? 'on' : ''} onClick={() => { setNouveau(true); setErreur(''); }}><T>Créer un compte</T></button>
       </div>
 
       <form className="carte" style={{ gap: 14, padding: 18 }} onSubmit={valider}>
         {nouveau && (
           <div className="choix-compte">
-            <button type="button" className={type === 'client' ? 'on' : ''} onClick={() => setType('client')}><Search size={20} />Je cherche un service</button>
-            <button type="button" className={type === 'prestataire' ? 'on' : ''} onClick={() => setType('prestataire')}><BriefcaseBusiness size={20} />Je propose mes services</button>
+            <button type="button" className={type === 'client' ? 'on' : ''} onClick={() => setType('client')}><Search size={20} /><T>Je cherche un service</T></button>
+            <button type="button" className={type === 'prestataire' ? 'on' : ''} onClick={() => setType('prestataire')}><BriefcaseBusiness size={20} /><T>Je propose mes services</T></button>
           </div>
         )}
         {nouveau && (
           <div className="champ">
-            <label htmlFor="nom">{type === 'prestataire' ? 'Votre nom ou celui de votre entreprise' : 'Votre nom'}</label>
+            <label htmlFor="nom"><T>{type === 'prestataire' ? 'Votre nom ou celui de votre entreprise' : 'Votre nom'}</T></label>
             <input id="nom" autoComplete="name" required value={nom} onChange={(e) => setNom(e.target.value)} />
           </div>
         )}
         <div className="champ">
-          <label htmlFor="id">Numéro de téléphone ou e-mail</label>
+          <label htmlFor="id"><T>Numéro de téléphone ou e-mail</T></label>
           <input id="id" inputMode={identifiant.includes('@') ? 'email' : 'tel'} autoComplete="username" placeholder="Ex. 621 00 00 00" required value={identifiant} onChange={(e) => setIdentifiant(e.target.value)} />
         </div>
         <div className="champ">
-          <label htmlFor="mdp">Mot de passe</label>
+          <label htmlFor="mdp"><T>Mot de passe</T></label>
           <div className="mdp">
             <input id="mdp" type={voirMdp ? 'text' : 'password'} autoComplete={nouveau ? 'new-password' : 'current-password'} minLength={6} required value={mdp} onChange={(e) => setMdp(e.target.value)} />
             <button type="button" onClick={() => setVoirMdp(!voirMdp)} aria-label={voirMdp ? 'Cacher le mot de passe' : 'Voir le mot de passe'}>{voirMdp ? <EyeOff size={18} /> : <Eye size={18} />}</button>
           </div>
-          {nouveau && <span className="petit">6 caractères minimum.</span>}
+          {nouveau && <span className="petit"><T>6 caractères minimum.</T></span>}
         </div>
-        {erreur && <div className="erreur" role="alert">{erreur}</div>}
-        <button className="btn btn-vert" disabled={attente}>{attente ? 'Un instant…' : nouveau ? 'Créer mon compte' : 'Se connecter'}</button>
+        {erreur && <div className="erreur" role="alert"><T>{erreur}</T></div>}
+        <button className="btn btn-vert" disabled={attente}><T>{attente ? 'Un instant…' : nouveau ? 'Créer mon compte' : 'Se connecter'}</T></button>
       </form>
       <p className="petit" style={{ textAlign: 'center' }}>
-        {nouveau ? 'Déjà un compte ? ' : 'Pas encore de compte ? '}
-        <button className="lien-btn" onClick={() => { setNouveau(!nouveau); setErreur(''); }}>{nouveau ? 'Se connecter' : 'Créer un compte'}</button>
+        <T>{nouveau ? 'Déjà un compte ? ' : 'Pas encore de compte ? '}</T>
+        <button className="lien-btn" onClick={() => { setNouveau(!nouveau); setErreur(''); }}><T>{nouveau ? 'Se connecter' : 'Créer un compte'}</T></button>
       </p>
-      <p className="petit" style={{ textAlign: 'center' }}>Mot de passe oublié ? Contactez Yawilink depuis le menu : on vous aide à le changer.</p>
+      <p className="petit" style={{ textAlign: 'center' }}><T>Mot de passe oublié ? Contactez Yawilink depuis le menu : on vous aide à le changer.</T></p>
     </>
   );
 }

@@ -12,11 +12,13 @@ import Carte, { Legende } from '@/components/Carte';
 import Retour from '@/components/Retour';
 import IconeMetier from '@/components/IconeMetier';
 import { BadgesVerification, TypeCompte, Presence, BadgeCertifie } from '@/components/Badges';
+import { T, useT } from '@/lib/affichage';
 
 const CHAMPS = 'id, nom, photo_url, note_moyenne, nb_avis, nb_terminees, statut, latitude, longitude, adresse, demo, created_at, metiers(nom, slug), prestataire_communes(communes(nom))';
 const CHAMPS_2026 = `${CHAMPS}, bio, type_compte, entreprise_nom, annees_experience, horaires, intervient_urgence, disponible, derniere_activite, verif_identite, verif_entreprise, verif_competences`;
 
 export default function Profil() {
+  const t = useT();
   const id = useParametre('id');
   const router = useRouter();
   const formulaire = useRef(null);
@@ -80,17 +82,17 @@ export default function Profil() {
     formulaire.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  if (introuvable) return <><Retour secours="/prestataires" /><p className="vide">Ce prestataire n'est pas disponible.</p></>;
-  if (!p) return <p className="vide">Chargement…</p>;
+  if (introuvable) return <><Retour secours="/prestataires" /><p className="vide"><T>Ce prestataire n'est pas disponible.</T></p></>;
+  if (!p) return <p className="vide"><T>Chargement…</T></p>;
   const aLieu = p.latitude != null && p.longitude != null;
   const distance = aLieu && moi ? distanceKm(moi, { lat: p.latitude, lng: p.longitude }) : null;
   const pres = presence(p.derniere_activite);
-  const anciennete = new Date(p.created_at).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  const anciennete = new Date(p.created_at).toLocaleDateString(t('fr-FR'), { month: 'long', year: 'numeric' });
 
   return (
     <>
       <Retour secours="/prestataires" />
-      {p.demo && <div className="alerte-demo"><b>Profil exemple.</b> Ce prestataire sert à montrer le fonctionnement de Yawilink : il ne reçoit pas de demandes.</div>}
+      {p.demo && <div className="alerte-demo"><b><T>Profil exemple.</T></b> <T>Ce prestataire sert à montrer le fonctionnement de Yawilink : il ne reçoit pas de demandes.</T></div>}
 
       {/* En-tête du profil */}
       <section className="carte profil-tete">
@@ -102,17 +104,17 @@ export default function Profil() {
           </div>
           <div className="pile" style={{ gap: 4 }}>
             <h1 style={{ fontSize: 24 }}>{p.nom}{p.certifie && <BadgeCertifie taille={22} />}</h1>
-            <span className="ligne" style={{ gap: 8, fontSize: 15, fontWeight: 600, color: '#2E3340' }}>
-              <IconeMetier slug={p.metiers?.slug} taille={26} /> {p.metiers?.nom}
-              {distance != null && <span className="petit" style={{ color: 'var(--vert)', fontWeight: 600 }}>· {formaterDistance(distance)} de vous</span>}
+            <span className="ligne" style={{ gap: 8, fontSize: 15, fontWeight: 600, color: 'var(--encre)' }}>
+              <IconeMetier slug={p.metiers?.slug} taille={26} /> <T>{p.metiers?.nom}</T>
+              {distance != null && <span className="petit" style={{ color: 'var(--vert)', fontWeight: 600 }}>· {t('{d} de vous', { d: formaterDistance(distance) })}</span>}
             </span>
             {'type_compte' in p && <TypeCompte p={p} />}
           </div>
           <BadgesVerification p={p} />
           <div className="chiffres">
-            <div><b>{p.nb_avis ? <><Star size={16} fill="#B07F00" color="#B07F00" /> {p.note_moyenne}</> : '—'}</b><span>{p.nb_avis ? `${p.nb_avis} avis` : 'Pas encore noté'}</span></div>
-            <div><b>{p.nb_terminees || 0}</b><span>interventions</span></div>
-            <div><b>{p.annees_experience != null ? `${p.annees_experience} an${p.annees_experience > 1 ? 's' : ''}` : '—'}</b><span>d'expérience</span></div>
+            <div><b>{p.nb_avis ? <><Star size={16} fill="#B07F00" color="#B07F00" /> {p.note_moyenne}</> : '—'}</b><span>{p.nb_avis ? t('{n} avis', { n: p.nb_avis }) : t('Pas encore noté')}</span></div>
+            <div><b>{p.nb_terminees || 0}</b><span><T>interventions</T></span></div>
+            <div><b>{p.annees_experience != null ? t(p.annees_experience > 1 ? '{n} ans' : '{n} an', { n: p.annees_experience }) : '—'}</b><span><T>d'expérience</T></span></div>
           </div>
         </div>
       </section>
@@ -120,20 +122,20 @@ export default function Profil() {
       {/* Présentation */}
       {(p.bio || p.horaires || p.intervient_urgence) && (
         <section className="carte">
-          <h2>Présentation</h2>
+          <h2><T>Présentation</T></h2>
           {p.bio && <p style={{ fontSize: 15, lineHeight: 1.6, whiteSpace: 'pre-line' }}>{p.bio}</p>}
           <div className="pile" style={{ gap: 8 }}>
             {p.horaires && <span className="petit titre-icone" style={{ fontSize: 14 }}><Clock size={16} /> {p.horaires}</span>}
-            {p.intervient_urgence && <span className="petit titre-icone" style={{ fontSize: 14 }}><Siren size={16} /> Intervient en urgence, y compris le soir</span>}
-            <span className="petit titre-icone" style={{ fontSize: 14 }}><CalendarClock size={16} /> Sur Yawilink depuis {anciennete}</span>
+            {p.intervient_urgence && <span className="petit titre-icone" style={{ fontSize: 14 }}><Siren size={16} /> <T>Intervient en urgence, y compris le soir</T></span>}
+            <span className="petit titre-icone" style={{ fontSize: 14 }}><CalendarClock size={16} /> {t('Sur Yawilink depuis {date}', { date: anciennete })}</span>
           </div>
         </section>
       )}
 
       {/* Services et prix */}
       <section className="carte">
-        <div className="section-titre-app"><h2>Services proposés</h2>{services.length > 0 && <span className="petit">{services.length}</span>}</div>
-        {services.length === 0 && <p className="petit">Ce prestataire n'a pas encore détaillé ses services. Décrivez votre besoin, il vous fera un devis.</p>}
+        <div className="section-titre-app"><h2><T>Services proposés</T></h2>{services.length > 0 && <span className="petit">{services.length}</span>}</div>
+        {services.length === 0 && <p className="petit"><T>Ce prestataire n'a pas encore détaillé ses services. Décrivez votre besoin, il vous fera un devis.</T></p>}
         {services.map((s) => (
           <button key={s.id} type="button" className="service-ligne" onClick={() => demanderService(s)}
             style={{ font: 'inherit', background: 'none', border: 'none', borderTop: '1px solid var(--bord)', width: '100%', textAlign: 'left', cursor: 'pointer', color: 'inherit' }}>
@@ -142,21 +144,21 @@ export default function Profil() {
               {s.description && <span className="petit">{s.description}</span>}
               {s.duree && <span className="petit titre-icone"><Clock size={13} /> {s.duree}</span>}
             </span>
-            <span className="service-prix">{prixService(s)}<br /><span className="petit" style={{ fontWeight: 600, color: 'var(--vert)' }}>Demander <ChevronRight size={13} style={{ verticalAlign: -2 }} /></span></span>
+            <span className="service-prix">{prixService(s)}<br /><span className="petit" style={{ fontWeight: 600, color: 'var(--vert)' }}><T>Demander</T> <ChevronRight size={13} style={{ verticalAlign: -2 }} /></span></span>
           </button>
         ))}
-        {services.length > 0 && <p className="petit" style={{ fontSize: 12 }}>Prix indicatifs. Le prix final est fixé après le diagnostic sur place, puis vérifié par Yawilink avant votre accord.</p>}
+        {services.length > 0 && <p className="petit" style={{ fontSize: 12 }}><T>Prix indicatifs. Le prix final est fixé après le diagnostic sur place, puis vérifié par Yawilink avant votre accord.</T></p>}
       </section>
 
       {/* Réalisations */}
       <section className="pile">
-        <div className="section-titre-app"><h2 className="titre-icone"><Images size={18} /> Réalisations</h2>{photos.length > 0 && <span className="petit">{photos.length} photo{photos.length > 1 ? 's' : ''}</span>}</div>
-        {photos.length === 0 && <p className="petit">Pas encore de photo de chantier.</p>}
+        <div className="section-titre-app"><h2 className="titre-icone"><Images size={18} /> <T>Réalisations</T></h2>{photos.length > 0 && <span className="petit">{photos.length} photo{photos.length > 1 ? 's' : ''}</span>}</div>
+        {photos.length === 0 && <p className="petit"><T>Pas encore de photo de chantier.</T></p>}
         <div className="galerie">
           {photos.map((ph) => (
             <button key={ph.id} type="button" className="realisation" onClick={() => setVue(ph)} style={{ position: 'relative' }}>
               <img src={ph.url} alt={ph.titre || 'Travail réalisé'} loading="lazy" />
-              {ph.avant_url && <span className="badge" style={{ position: 'absolute', top: 8, left: 8, padding: '3px 8px' }}>Avant / après</span>}
+              {ph.avant_url && <span className="badge" style={{ position: 'absolute', top: 8, left: 8, padding: '3px 8px' }}><T>Avant / après</T></span>}
               {ph.titre && <span>{ph.titre}</span>}
             </button>
           ))}
@@ -165,22 +167,22 @@ export default function Profil() {
 
       {/* Zones et carte */}
       <section className="carte">
-        <h2>Où il intervient</h2>
+        <h2><T>Où il intervient</T></h2>
         <span className="petit titre-icone" style={{ fontSize: 14 }}><MapPin size={16} /> {p.prestataire_communes.map((z) => z.communes?.nom).join(', ') || 'Conakry'}</span>
         {aLieu && (
           <>
             {p.adresse && <span className="petit" style={{ fontSize: 14 }}>Atelier : {p.adresse}</span>}
             <Carte hauteur={200} points={[{ lat: p.latitude, lng: p.longitude, type: 'presta', titre: p.nom }, ...(moi ? [{ ...moi, type: 'moi', titre: 'Vous' }] : [])]} />
             {moi && <Legende elements={[['presta', p.nom], ['moi', 'Vous']]} />}
-            <a href={`https://www.google.com/maps/dir/?api=1&destination=${p.latitude},${p.longitude}`} target="_blank" rel="noreferrer" className="btn btn-blanc btn-petit"><Navigation size={18} /> Itinéraire jusqu'à l'atelier</a>
+            <a href={`https://www.google.com/maps/dir/?api=1&destination=${p.latitude},${p.longitude}`} target="_blank" rel="noreferrer" className="btn btn-blanc btn-petit"><Navigation size={18} /> <T>Itinéraire jusqu'à l'atelier</T></a>
           </>
         )}
       </section>
 
       {/* Avis */}
       <section className="pile">
-        <div className="section-titre-app"><h2>Avis des clients</h2>{p.nb_avis > 0 && <span className="note-etoiles"><Star size={15} /> {p.note_moyenne} · {p.nb_avis}</span>}</div>
-        {avis.length === 0 && <p className="petit">Aucun avis pour le moment. Les avis viennent uniquement de clients qui ont eu une intervention par Yawilink.</p>}
+        <div className="section-titre-app"><h2><T>Avis des clients</T></h2>{p.nb_avis > 0 && <span className="note-etoiles"><Star size={15} /> {p.note_moyenne} · {p.nb_avis}</span>}</div>
+        {avis.length === 0 && <p className="petit"><T>Aucun avis pour le moment. Les avis viennent uniquement de clients qui ont eu une intervention par Yawilink.</T></p>}
         {avis.map((a) => (
           <div key={a.id} className="carte" style={{ gap: 6, padding: 14 }}>
             <span className="entete">
@@ -188,43 +190,43 @@ export default function Profil() {
               <span className="petit">{new Date(a.created_at).toLocaleDateString('fr-FR')}</span>
             </span>
             {a.commentaire && <p style={{ fontSize: 14.5 }}>{a.commentaire}</p>}
-            <span className="petit" style={{ fontSize: 12 }}>Client vérifié · intervention Yawilink</span>
+            <span className="petit" style={{ fontSize: 12 }}><T>Client vérifié · intervention Yawilink</T></span>
           </div>
         ))}
       </section>
 
       {/* Demande directe */}
       <section className="carte" ref={formulaire} style={{ gap: 14, scrollMarginTop: 80 }}>
-        <h2>Demander une intervention</h2>
+        <h2><T>Demander une intervention</T></h2>
         <div className="champ">
-          <label htmlFor="besoin">Votre besoin</label>
-          <textarea id="besoin" rows={3} placeholder="Décrivez la panne ou le travail en quelques mots" value={besoin} onChange={(e) => setBesoin(e.target.value)} />
+          <label htmlFor="besoin"><T>Votre besoin</T></label>
+          <textarea id="besoin" rows={3} placeholder={t("Décrivez la panne ou le travail en quelques mots")} value={besoin} onChange={(e) => setBesoin(e.target.value)} />
         </div>
         {!moi && (
           <div className="champ">
-            <label htmlFor="repere">Où êtes-vous ?</label>
-            <input id="repere" type="text" placeholder="Quartier, repère" value={repere} onChange={(e) => setRepere(e.target.value)} />
+            <label htmlFor="repere"><T>Où êtes-vous ?</T></label>
+            <input id="repere" type="text" placeholder={t("Quartier, repère")} value={repere} onChange={(e) => setRepere(e.target.value)} />
           </div>
         )}
         <div className="champ">
-          <label htmlFor="tel">Votre numéro de téléphone</label>
+          <label htmlFor="tel"><T>Votre numéro de téléphone</T></label>
           <input id="tel" type="tel" inputMode="tel" placeholder="6XX XX XX XX" value={tel} onChange={(e) => setTel(e.target.value)} />
         </div>
-        {erreur && <div className="erreur">{erreur}</div>}
+        {erreur && <div className="erreur"><T>{erreur}</T></div>}
         <button className="btn btn-vert" disabled={envoi || p.demo || p.disponible === false} onClick={contacter}>
-          <MessageCircle size={20} /> {envoi ? 'Envoi…' : p.disponible === false ? 'Indisponible pour le moment' : `Envoyer ma demande à ${p.nom.split(' ')[0]}`}
+          <MessageCircle size={20} /> {envoi ? t('Envoi…') : p.disponible === false ? t('Indisponible pour le moment') : t('Envoyer ma demande à {nom}', { nom: p.nom.split(' ')[0] })}
         </button>
-        <a className="btn btn-blanc" href={lienAppel()}><Phone size={20} /> Appeler Yawilink 24h/24</a>
-        <p className="petit" style={{ fontSize: 12 }}>Vous suivez ensuite chaque étape dans l'application : acceptation, trajet, devis validé par Yawilink, facture et messages.</p>
+        <a className="btn btn-blanc" href={lienAppel()}><Phone size={20} /> <T>Appeler Yawilink 24h/24</T></a>
+        <p className="petit" style={{ fontSize: 12 }}><T>Vous suivez ensuite chaque étape dans l'application : acceptation, trajet, devis validé par Yawilink, facture et messages.</T></p>
       </section>
 
       {vue && (
         <div className="visionneuse" role="dialog" aria-modal="true" onClick={() => setVue(null)}>
-          <button className="fermer" onClick={() => setVue(null)} aria-label="Fermer"><X size={22} /></button>
+          <button className="fermer" onClick={() => setVue(null)} aria-label={t("Fermer")}><X size={22} /></button>
           {vue.avant_url
             ? <div className="duo" onClick={(e) => e.stopPropagation()}>
-                <figure style={{ margin: 0 }}><img src={vue.avant_url} alt="Avant" /><figcaption>Avant</figcaption></figure>
-                <figure style={{ margin: 0 }}><img src={vue.url} alt="Après" /><figcaption>Après</figcaption></figure>
+                <figure style={{ margin: 0 }}><img src={vue.avant_url} alt="Avant" /><figcaption><T>Avant</T></figcaption></figure>
+                <figure style={{ margin: 0 }}><img src={vue.url} alt="Après" /><figcaption><T>Après</T></figcaption></figure>
               </div>
             : <img src={vue.url} alt={vue.titre || 'Réalisation'} onClick={(e) => e.stopPropagation()} />}
           {vue.titre && <b style={{ fontSize: 17 }}>{vue.titre}</b>}

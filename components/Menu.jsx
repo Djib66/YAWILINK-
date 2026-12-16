@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { supabase, initiales } from '@/lib/supabase';
 import { ouvrirAppel } from '@/components/Appel';
 import { BadgeCertifie } from '@/components/Badges';
+import { T } from '@/lib/affichage';
 import {
   Menu as MenuIco, BriefcaseBusiness, CircleHelp, CircleUserRound, ClipboardList, Gauge, LogIn, LogOut, Search, Sparkles, Store, UserPlus, X,
 } from 'lucide-react';
@@ -56,10 +57,10 @@ export default function Menu({ espace }) {
   const Lien = ({ href, icone, children, sous, ici }) => (
     <Link href={href} className={`menu-lien ${ici ? 'ici' : ''}`} onClick={fermer}>
       <span aria-hidden>{icone}</span>
-      <span className="menu-lien-txt">{children}{sous && <small>{sous}</small>}</span>
+      <span className="menu-lien-txt"><T>{children}</T>{sous && <small><T>{sous}</T></small>}</span>
     </Link>
   );
-  const Aide = () => <button className="menu-lien" onClick={() => { fermer(); ouvrirAppel(); }}><span aria-hidden><CircleHelp size={18} /></span>Aide et contact</button>;
+  const Aide = () => <button className="menu-lien" onClick={() => { fermer(); ouvrirAppel(); }}><span aria-hidden><CircleHelp size={18} /></span><T>Aide et contact</T></button>;
   const deconnexion = async () => { fermer(); await supabase.auth.signOut(); router.push('/app'); };
   const modeAdmin = espace === 'admin';
 
@@ -70,7 +71,7 @@ export default function Menu({ espace }) {
         <div className="voile voile-menu" onClick={fermer}>
           <nav className="tiroir" aria-label="Menu Yawilink" onClick={(e) => e.stopPropagation()}>
             <div className="entete">
-              <b style={{ fontFamily: 'var(--titre)', fontSize: 18 }}>Menu</b>
+              <b style={{ fontFamily: 'var(--titre)', fontSize: 18 }}><T>Menu</T></b>
               <button className="papillon-x" style={{ position: 'static' }} onClick={fermer} aria-label="Fermer"><X size={22} /></button>
             </div>
 
@@ -79,46 +80,46 @@ export default function Menu({ espace }) {
                 <span className="avatar">{initiales(compte.nom)}</span>
                 <span>
                   <b>{compte.nom}{compte.certifie && <BadgeCertifie taille={16} />}</b>
-                  <small>{compte.admin ? 'Équipe Yawilink' : compte.presta ? 'Prestataire' : 'Client'}</small>
+                  <small><T>{compte.admin ? 'Équipe Yawilink' : compte.presta ? 'Prestataire' : 'Client'}</T></small>
                 </span>
               </div>
             )}
 
             {compte?.admin && (
               <div className="bascule" role="tablist" aria-label="Mode">
-                <Link href="/admin" role="tab" aria-selected={modeAdmin} className={modeAdmin ? 'on' : ''} onClick={fermer}><Gauge size={16} /> Administration</Link>
-                <Link href={compte.presta ? '/pro' : '/app'} role="tab" aria-selected={!modeAdmin} className={!modeAdmin ? 'on' : ''} onClick={fermer}><Store size={16} /> Application</Link>
+                <Link href="/admin" role="tab" aria-selected={modeAdmin} className={modeAdmin ? 'on' : ''} onClick={fermer}><Gauge size={16} /> <T>Administration</T></Link>
+                <Link href={compte.presta ? '/pro' : '/app'} role="tab" aria-selected={!modeAdmin} className={!modeAdmin ? 'on' : ''} onClick={fermer}><Store size={16} /> <T>Application</T></Link>
               </div>
             )}
 
             {compte?.admin && modeAdmin ? (
               <div className="menu-groupe">
                 <Lien href="/admin" icone={<Gauge size={18} />} ici>Tableau de bord</Lien>
-                <button className="menu-lien" onClick={deconnexion}><span aria-hidden><LogOut size={18} /></span>Se déconnecter</button>
+                <button className="menu-lien" onClick={deconnexion}><span aria-hidden><LogOut size={18} /></span><T>Se déconnecter</T></button>
               </div>
             ) : (
               <>
                 {compte?.presta && (
                   <div className="menu-groupe">
-                    <Lien href="/pro" icone={<BriefcaseBusiness size={18} />} ici={espace === 'pro'}>Mes missions</Lien>
-                    <Lien href="/pro/profil" icone={<CircleUserRound size={18} />}>Mon profil et mes services</Lien>
+                    <Lien href="/pro" icone={<BriefcaseBusiness size={18} />} ici={espace === 'pro'}><T>Mes missions</T></Lien>
+                    <Lien href="/pro/profil" icone={<CircleUserRound size={18} />}><T>Mon profil et mes services</T></Lien>
                   </div>
                 )}
                 <div className="menu-groupe">
                   <Lien href="/prestataires" icone={<Search size={18} />} sous="Tous les prestataires et leurs services">Rechercher un service</Lien>
-                  <Lien href="/app" icone={<Sparkles size={18} />} sous="Décrivez votre besoin, on trouve le bon prestataire" ici={espace === 'client' && !compte?.presta}>Demander à Yawilink</Lien>
-                  {compte && <Lien href="/mes-demandes" icone={<ClipboardList size={18} />}>Mes demandes</Lien>}
+                  <Lien href="/app" icone={<Sparkles size={18} />} sous="Décrivez votre besoin, on trouve le bon prestataire" ici={espace === 'client' && !compte?.presta}><T>Demander à Yawilink</T></Lien>
+                  {compte && <Lien href="/mes-demandes" icone={<ClipboardList size={18} />}><T>Mes demandes</T></Lien>}
                   {compte && !compte.presta && <Lien href="/pro/inscription" icone={<BriefcaseBusiness size={18} />} sous="Proposez vos services sur Yawilink">Devenir prestataire</Lien>}
                   <Aide />
                 </div>
                 {compte ? (
                   <div className="menu-groupe">
-                    <button className="menu-lien" onClick={deconnexion}><span aria-hidden><LogOut size={18} /></span>Se déconnecter</button>
+                    <button className="menu-lien" onClick={deconnexion}><span aria-hidden><LogOut size={18} /></span><T>Se déconnecter</T></button>
                   </div>
                 ) : (
                   <div className="menu-actions">
-                    <Link href="/connexion" className="btn btn-vert" onClick={fermer}><LogIn size={18} /> Se connecter</Link>
-                    <Link href="/connexion?mode=inscription" className="btn btn-blanc" onClick={fermer}><UserPlus size={18} /> Créer un compte</Link>
+                    <Link href="/connexion" className="btn btn-vert" onClick={fermer}><LogIn size={18} /> <T>Se connecter</T></Link>
+                    <Link href="/connexion?mode=inscription" className="btn btn-blanc" onClick={fermer}><UserPlus size={18} /> <T>Créer un compte</T></Link>
                   </div>
                 )}
               </>

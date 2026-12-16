@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { TELEPHONE_YAWILINK, lienAppel } from '@/lib/config';
 import { Check, Copy, Phone, X } from 'lucide-react';
+import { T } from '@/lib/affichage';
 
 // Ouvre le panneau d'appel (bouton « Appeler » des onglets, menu…)
 export function ouvrirAppel(numero = TELEPHONE_YAWILINK, titre = 'Yawilink 24h/24') {
@@ -58,10 +59,10 @@ export default function PanneauAppel() {
         <h2>{appel.titre}</h2>
         <a href={lienAppel(appel.numero)} className="numero-appel" data-direct>{appel.numero}</a>
         {pasPret
-          ? <div className="erreur" style={{ fontSize: 13.5 }}>Numéro pas encore réglé. Mettez le vrai numéro dans <code>.env.local</code> : <code>NEXT_PUBLIC_TELEPHONE_YAWILINK=+224…</code>, puis relancez l'application.</div>
-          : <a href={lienAppel(appel.numero)} className="btn btn-vert" data-direct>Appeler maintenant</a>}
-        <button className="btn btn-blanc btn-petit" onClick={copier}>{copie ? <><Check size={18} /> Numéro copié</> : <><Copy size={18} /> Copier le numéro</>}</button>
-        {surOrdinateur() && !pasPret && <p className="petit" style={{ textAlign: 'center' }}>Sur ordinateur, composez ce numéro depuis votre téléphone.</p>}
+          ? <div className="erreur" style={{ fontSize: 13.5 }}><T>Numéro pas encore réglé. Mettez le vrai numéro dans</T> <code><T>.env.local</T></code> : <code>NEXT_PUBLIC_TELEPHONE_YAWILINK=+224…</code><T>, puis relancez l'application.</T></div>
+          : <a href={lienAppel(appel.numero)} className="btn btn-vert" data-direct><T>Appeler maintenant</T></a>}
+        <button className="btn btn-blanc btn-petit" onClick={copier}>{copie ? <><Check size={18} /> <T>Numéro copié</T></> : <><Copy size={18} /> <T>Copier le numéro</T></>}</button>
+        {surOrdinateur() && !pasPret && <p className="petit" style={{ textAlign: 'center' }}><T>Sur ordinateur, composez ce numéro depuis votre téléphone.</T></p>}
       </div>
     </div>
   );

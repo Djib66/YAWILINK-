@@ -11,10 +11,12 @@ import Carte, { Legende } from '@/components/Carte';
 import Retour from '@/components/Retour';
 import IconeMetier from '@/components/IconeMetier';
 import { BadgesVerification, Presence, BadgeCertifie } from '@/components/Badges';
+import { T, useT } from '@/lib/affichage';
 
 function sansAccents(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
 
 function Marketplace() {
+  const t = useT();
   const params = useSearchParams();
   const router = useRouter();
   const metier = params.get('metier') || '';
@@ -66,55 +68,55 @@ function Marketplace() {
   const nomMetier = METIERS.find((m) => m.slug === metier)?.nom;
   const metiersVisibles = categorie ? METIERS.filter((m) => m.categorie === categorie) : METIERS;
   const points = affiches.filter((p) => p.latitude != null).map((p) => ({ lat: p.latitude, lng: p.longitude, type: 'presta', titre: p.nom, lien: `/p/${p.id}` }));
-  if (moi) points.push({ ...moi, type: 'moi', titre: 'Vous êtes ici' });
+  if (moi) points.push({ ...moi, type: 'moi', titre: t('Vous êtes ici') });
 
   return (
     <>
       <div className="entete-page">
         <Retour secours="/app" />
         <div className="pile" style={{ gap: 2 }}>
-          <h1>{nomMetier ? `${nomMetier}s près de vous` : 'Les prestataires Yawilink'}</h1>
-          <span className="sous">Profils vérifiés, avec leurs services, leurs prix et leurs réalisations.</span>
+          <h1>{nomMetier ? t('{m} près de vous', { m: t(nomMetier) }) : t('Les prestataires Yawilink')}</h1>
+          <span className="sous"><T>Profils vérifiés, avec leurs services, leurs prix et leurs réalisations.</T></span>
         </div>
       </div>
 
       <label className="ligne" style={{ position: 'relative', gap: 0 }}>
         <Search size={18} style={{ position: 'absolute', left: 14, color: 'var(--gris)' }} aria-hidden />
-        <input type="search" placeholder="Nom, service, quartier…" value={texte} onChange={(e) => setTexte(e.target.value)} style={{ paddingLeft: 42 }} aria-label="Rechercher un prestataire" />
+        <input type="search" placeholder={t("Nom, service, quartier…")} value={texte} onChange={(e) => setTexte(e.target.value)} style={{ paddingLeft: 42 }} aria-label={t("Rechercher un prestataire")} />
       </label>
 
       <div className="filtres" role="tablist" aria-label="Catégories">
-        <button className={`puce ${!categorie ? 'on' : ''}`} onClick={() => { setCategorie(''); }}>Tout</button>
-        {CATEGORIES.map((c) => <button key={c.id} className={`puce ${categorie === c.id ? 'on' : ''}`} onClick={() => { setCategorie(c.id); if (metier && METIERS.find((m) => m.slug === metier)?.categorie !== c.id) choisirMetier(''); }}>{c.nom}</button>)}
+        <button className={`puce ${!categorie ? 'on' : ''}`} onClick={() => { setCategorie(''); }}><T>Tout</T></button>
+        {CATEGORIES.map((c) => <button key={c.id} className={`puce ${categorie === c.id ? 'on' : ''}`} onClick={() => { setCategorie(c.id); if (metier && METIERS.find((m) => m.slug === metier)?.categorie !== c.id) choisirMetier(''); }}><T>{c.nom}</T></button>)}
       </div>
       <div className="filtres" aria-label="Métiers">
-        <button className={`puce ${!metier ? 'on' : ''}`} onClick={() => choisirMetier('')}><SlidersHorizontal size={15} /> Tous les métiers</button>
+        <button className={`puce ${!metier ? 'on' : ''}`} onClick={() => choisirMetier('')}><SlidersHorizontal size={15} /> <T>Tous les métiers</T></button>
         {metiersVisibles.map((m) => (
           <button key={m.slug} className={`puce ${metier === m.slug ? 'on' : ''}`} onClick={() => choisirMetier(m.slug)}>
-            <IconeMetier slug={m.slug} nu taille={28} /> {m.nom}
+            <IconeMetier slug={m.slug} nu taille={28} /> <T>{m.nom}</T>
           </button>
         ))}
       </div>
 
       <label className="interrupteur carte" style={{ padding: '12px 16px', flexDirection: 'row' }}>
-        <span className="presence on" style={{ fontSize: 15, color: 'var(--encre)' }}><i /> En ligne maintenant seulement</span>
+        <span className="presence on" style={{ fontSize: 15, color: 'var(--encre)' }}><i /> <T>En ligne maintenant seulement</T></span>
         <input type="checkbox" checked={enLigneSeul} onChange={(e) => setEnLigneSeul(e.target.checked)} />
       </label>
 
       <div className="onglets">
-        <button className={`onglet ${vue === 'liste' ? 'on' : ''}`} onClick={() => setVue('liste')}><LayoutList size={16} className="ico-inline" />Liste</button>
-        <button className={`onglet ${vue === 'carte' ? 'on' : ''}`} onClick={() => setVue('carte')}><MapIco size={16} className="ico-inline" />Carte</button>
+        <button className={`onglet ${vue === 'liste' ? 'on' : ''}`} onClick={() => setVue('liste')}><LayoutList size={16} className="ico-inline" /><T>Liste</T></button>
+        <button className={`onglet ${vue === 'carte' ? 'on' : ''}`} onClick={() => setVue('carte')}><MapIco size={16} className="ico-inline" /><T>Carte</T></button>
       </div>
 
-      {erreur && <div className="alerte-demo">{erreur}</div>}
-      {liste === null && <p className="vide">Chargement…</p>}
-      {liste && affiches.length === 0 && !erreur && <p className="vide">Aucun prestataire ne correspond. Essayez un autre métier ou appelez Yawilink : on trouve pour vous.</p>}
+      {erreur && <div className="alerte-demo"><T>{erreur}</T></div>}
+      {liste === null && <p className="vide"><T>Chargement…</T></p>}
+      {liste && affiches.length === 0 && !erreur && <p className="vide"><T>Aucun prestataire ne correspond. Essayez un autre métier ou appelez Yawilink : on trouve pour vous.</T></p>}
 
       {vue === 'carte' && affiches.length > 0 && (
         <div className="pile">
           <Carte points={points} hauteur={460} />
           <Legende elements={moi ? [['presta', 'Prestataires'], ['moi', 'Vous']] : [['presta', 'Prestataires']]} />
-          <p className="petit">Touchez un point pour ouvrir le profil.</p>
+          <p className="petit"><T>Touchez un point pour ouvrir le profil.</T></p>
         </div>
       )}
 
@@ -135,9 +137,9 @@ function Marketplace() {
                   <b style={{ fontSize: 16 }}>{p.nom}{p.certifie && <BadgeCertifie taille={16} />}</b>
                   {moi && p.distance_km != null && <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--vert)', whiteSpace: 'nowrap' }}>{formaterDistance(p.distance_km)}</span>}
                 </span>
-                <span className="petit titre-icone" style={{ color: '#2E3340', fontWeight: 600 }}><IconeMetier slug={p.metier_slug} nu taille={28} /> {p.metier}{p.type_compte === 'entreprise' ? ' · Entreprise' : ''}</span>
+                <span className="petit titre-icone" style={{ color: 'var(--encre)', fontWeight: 600 }}><IconeMetier slug={p.metier_slug} nu taille={28} /> <T>{p.metier}</T>{p.type_compte === 'entreprise' ? ` · ${t('Entreprise')}` : ''}</span>
                 <span className="ligne" style={{ gap: 10, flexWrap: 'wrap' }}>
-                  {p.nb_avis ? <span className="note-etoiles" style={{ fontSize: 13 }}><Star size={14} /> {p.note_moyenne} <span className="petit" style={{ fontWeight: 400 }}>({p.nb_avis})</span></span> : <span className="petit">Nouveau</span>}
+                  {p.nb_avis ? <span className="note-etoiles" style={{ fontSize: 13 }}><Star size={14} /> {p.note_moyenne} <span className="petit" style={{ fontWeight: 400 }}>({p.nb_avis})</span></span> : <span className="petit"><T>Nouveau</T></span>}
                   {p.nb_terminees > 0 && <span className="petit">{p.nb_terminees} interventions</span>}
                   {'derniere_activite' in p && !p.demo && <Presence derniere={p.derniere_activite} disponible={p.disponible} info={pres} />}
                 </span>
@@ -146,17 +148,17 @@ function Marketplace() {
                   <span className="petit" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.communes}</span>
                   {prixDepuis(p.prix_min) && <b style={{ fontSize: 13.5, color: 'var(--vert-texte)', whiteSpace: 'nowrap' }}>{prixDepuis(p.prix_min)}</b>}
                 </span>
-                {p.intervient_urgence && <span className="petit titre-icone" style={{ color: '#B54708' }}><Siren size={14} style={{ color: '#B54708' }} /> Urgences acceptées</span>}
+                {p.intervient_urgence && <span className="petit titre-icone" style={{ color: '#B54708' }}><Siren size={14} style={{ color: '#B54708' }} /> <T>Urgences acceptées</T></span>}
               </div>
             </div>
           </Link>
         );
       })}
-      <p className="petit" style={{ textAlign: 'center' }}>Seuls les prestataires validés par l'équipe Yawilink apparaissent ici.</p>
+      <p className="petit" style={{ textAlign: 'center' }}><T>Seuls les prestataires validés par l'équipe Yawilink apparaissent ici.</T></p>
     </>
   );
 }
 
 export default function Page() {
-  return <Suspense fallback={<p className="vide">Chargement…</p>}><Marketplace /></Suspense>;
+  return <Suspense fallback={<p className="vide"><T>Chargement…</T></p>}><Marketplace /></Suspense>;
 }

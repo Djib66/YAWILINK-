@@ -5,12 +5,14 @@ import { CATEGORIES, METIERS } from '@/lib/metiers';
 import { lienAppel } from '@/lib/config';
 import { ChevronRight, PhoneCall, Store } from 'lucide-react';
 import IconeMetier from '@/components/IconeMetier';
+import { T, useT } from '@/lib/affichage';
 
 function sansAccents(t) {
   return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
 export default function Accueil() {
+  const t = useT();
   const [recherche, setRecherche] = useState('');
   const q = sansAccents(recherche.trim());
   const filtres = q ? METIERS.filter((m) => sansAccents(m.nom).includes(q) || m.exemples.some((e) => sansAccents(e).includes(q))) : METIERS;
@@ -18,34 +20,34 @@ export default function Accueil() {
   return (
     <>
       <a href={lienAppel()} className="bandeau-appel">
-        <span className="titre-icone" style={{ color: '#fff' }}><PhoneCall size={18} style={{ color: '#fff' }} /> Besoin d'aide tout de suite ?</span>
-        <b>Appelez-nous 24h/24</b>
+        <span className="titre-icone" style={{ color: '#fff' }}><PhoneCall size={18} style={{ color: '#fff' }} /> <T>Besoin d'aide tout de suite ?</T></span>
+        <b><T>Appelez-nous 24h/24</T></b>
       </a>
 
       <div className="pile" style={{ gap: 6 }}>
-        <h1>De quoi avez-vous besoin ?</h1>
-        <p className="sous">Choisissez un métier. On vous envoie le professionnel le plus proche.</p>
+        <h1><T>De quoi avez-vous besoin ?</T></h1>
+        <p className="sous"><T>Choisissez un métier. On vous envoie le professionnel le plus proche.</T></p>
       </div>
 
       <Link href="/prestataires" className="carte carte-lien" style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 }}>
         <span className="ico-metier" style={{ width: 46, height: 46, borderRadius: 14, background: 'var(--vert-clair)', color: 'var(--vert)' }}><Store size={22} /></span>
         <span className="pile" style={{ gap: 2, flex: 1 }}>
-          <b style={{ fontSize: 15.5 }}>Choisir moi-même mon prestataire</b>
-          <span className="petit">Profils vérifiés, prix, réalisations et avis</span>
+          <b style={{ fontSize: 15.5 }}><T>Choisir moi-même mon prestataire</T></b>
+          <span className="petit"><T>Profils vérifiés, prix, réalisations et avis</T></span>
         </span>
         <ChevronRight size={20} style={{ color: 'var(--gris)' }} />
       </Link>
 
       <input
         type="search"
-        placeholder="Mécanicien, fuite d'eau, pneu…"
+        placeholder={t("Mécanicien, fuite d'eau, pneu…")}
         value={recherche}
         onChange={(e) => setRecherche(e.target.value)}
-        aria-label="Chercher un métier"
+        aria-label={t("Chercher un métier")}
       />
 
       {filtres.length === 0 && (
-        <p className="vide">Aucun métier trouvé. <a href={lienAppel()}>Appelez-nous</a>, on trouve pour vous.</p>
+        <p className="vide"><T>Aucun métier trouvé.</T> <a href={lienAppel()}><T>Appelez-nous</T></a><T>, on trouve pour vous.</T></p>
       )}
 
       {CATEGORIES.map((c) => {
@@ -53,12 +55,12 @@ export default function Accueil() {
         if (!liste.length) return null;
         return (
           <section key={c.id} className="pile">
-            <h2 className="titre-categorie">{c.nom}</h2>
+            <h2 className="titre-categorie"><T>{c.nom}</T></h2>
             <div className="grille-metiers">
               {liste.map((m) => (
                 <Link key={m.slug} href={`/service/${m.slug}`} className="tuile-metier">
                   <IconeMetier slug={m.slug} taille={46} />
-                  <span>{m.nom}</span>
+                  <span><T>{m.nom}</T></span>
                 </Link>
               ))}
             </div>
@@ -67,7 +69,7 @@ export default function Accueil() {
       })}
 
       <p className="petit" style={{ marginTop: 'auto', textAlign: 'center', fontSize: 14 }}>
-        Vous êtes un professionnel ? <Link href="/connexion?type=prestataire" style={{ fontWeight: 600 }}>Rejoignez Yawilink</Link>
+        <T>Vous êtes un professionnel ?</T> <Link href="/connexion?type=prestataire" style={{ fontWeight: 600 }}><T>Rejoignez Yawilink</T></Link>
       </p>
     </>
   );

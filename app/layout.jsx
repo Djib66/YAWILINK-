@@ -1,6 +1,7 @@
 import './globals.css';
 import { IBM_Plex_Sans } from 'next/font/google';
 import InstallerApp from '@/components/InstallerApp';
+import { SCRIPT_AFFICHAGE } from '@/lib/scriptAffichage';
 
 // Police de la plateforme (la même famille que djofi.com), servie par le site lui-même
 const plex = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--police', display: 'swap' });
@@ -28,7 +29,8 @@ export const viewport = { themeColor: '#00875A', width: 'device-width', initialS
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="fr" className={plex.variable}>
+    <html lang="fr" className={plex.variable} data-theme="clair" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: SCRIPT_AFFICHAGE }} /></head>
       <body>{children}<InstallerApp /></body>
     </html>
   );

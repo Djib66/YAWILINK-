@@ -166,7 +166,7 @@ export default function MonProfil() {
           <input ref={champPhoto} type="file" accept="image/*" hidden onChange={changerPhotoProfil} />
           <div className="pile" style={{ gap: 5, minWidth: 0 }}>
             <b style={{ fontSize: 18 }}>{p.nom}</b>
-            <span className="petit titre-icone" style={{ color: '#2E3340' }}><IconeMetier slug={p.metiers?.slug} nu taille={26} /> {p.metiers?.nom}</span>
+            <span className="petit titre-icone" style={{ color: 'var(--encre)' }}><IconeMetier slug={p.metiers?.slug} nu taille={26} /> {p.metiers?.nom}</span>
             {aJour && <Presence derniere={p.derniere_activite} disponible={form.disponible} info={pres} />}
           </div>
         </div>

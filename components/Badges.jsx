@@ -1,8 +1,9 @@
 // Badges de confiance d'un prestataire : type de compte et vérifications faites par Yawilink
 import { BadgeCheck, Building2, ShieldCheck, Award, UserRound } from 'lucide-react';
+import { T } from '@/lib/affichage';
 
 export function BadgesVerification({ p, compact = false }) {
-  if (p.demo) return <span className="badge badge-demo">Profil exemple</span>;
+  if (p.demo) return <span className="badge badge-demo"><T>Profil exemple</T></span>;
   const liste = [];
   if (p.verif_identite) liste.push(['identite', <ShieldCheck key="i" size={14} />, 'Identité vérifiée']);
   if (p.type_compte === 'entreprise' && p.verif_entreprise) liste.push(['entreprise', <Building2 key="e" size={14} />, 'Entreprise vérifiée']);
@@ -10,20 +11,20 @@ export function BadgesVerification({ p, compact = false }) {
   if (!liste.length) liste.push(['valide', <BadgeCheck key="v" size={14} />, 'Validé par Yawilink']);
   return (
     <span className="badges">
-      {(compact ? liste.slice(0, 2) : liste).map(([cle, ico, texte]) => <span key={cle} className={`badge badge-${cle}`}>{ico} {texte}</span>)}
+      {(compact ? liste.slice(0, 2) : liste).map(([cle, ico, texte]) => <span key={cle} className={`badge badge-${cle}`}>{ico} <T>{texte}</T></span>)}
     </span>
   );
 }
 
 export function TypeCompte({ p }) {
   return p.type_compte === 'entreprise'
-    ? <span className="type-compte"><Building2 size={14} /> Entreprise{p.entreprise_nom ? ` · ${p.entreprise_nom}` : ''}</span>
-    : <span className="type-compte"><UserRound size={14} /> Artisan indépendant</span>;
+    ? <span className="type-compte"><Building2 size={14} /> <T>Entreprise</T>{p.entreprise_nom ? ` · ${p.entreprise_nom}` : ''}</span>
+    : <span className="type-compte"><UserRound size={14} /> <T>Artisan indépendant</T></span>;
 }
 
 export function Presence({ derniere, disponible = true, info }) {
-  if (disponible === false) return <span className="presence indispo"><i /> Indisponible</span>;
-  return <span className={`presence ${info.enLigne ? 'on' : ''}`}><i /> {info.texte}</span>;
+  if (disponible === false) return <span className="presence indispo"><i /> <T>Indisponible</T></span>;
+  return <span className={`presence ${info.enLigne ? 'on' : ''}`}><i /> <T v={info.v}>{info.cle}</T></span>;
 }
 
 // Badge bleu « certifié » (donné par l'équipe Yawilink), comme sur les grands réseaux

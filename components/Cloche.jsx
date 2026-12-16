@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { Bell } from 'lucide-react';
+import { T } from '@/lib/affichage';
 
 // En-tête : notifications de l'application (client, prestataire, back-office)
 export default function Cloche() {
@@ -67,10 +68,10 @@ export default function Cloche() {
       {ouvert && (
         <div className="notifs" role="menu">
           <div className="entete" style={{ padding: '12px 14px 6px' }}>
-            <b>Notifications</b>
-            {nonLues > 0 && <button className="lien-bouton" onClick={toutLu}>Tout marquer lu</button>}
+            <b><T>Notifications</T></b>
+            {nonLues > 0 && <button className="lien-bouton" onClick={toutLu}><T>Tout marquer lu</T></button>}
           </div>
-          {notifs.length === 0 && <p className="petit" style={{ padding: 14 }}>Aucune notification pour le moment.</p>}
+          {notifs.length === 0 && <p className="petit" style={{ padding: 14 }}><T>Aucune notification pour le moment.</T></p>}
           {notifs.map((n) => (
             <button key={n.id} className={`notif ${n.lu ? '' : 'non-lue'}`} onClick={() => ouvrir(n)} role="menuitem">
               <b>{n.titre}</b>

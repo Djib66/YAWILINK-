@@ -6,9 +6,11 @@ import { trouverMetier } from '@/lib/metiers';
 import { gnf, SUIVI, rangEtape, etapeVue } from '@/lib/mission';
 import Retour from '@/components/Retour';
 import IconeMetier from '@/components/IconeMetier';
+import { T, useT } from '@/lib/affichage';
 
 // Espace client : toutes les demandes faites depuis ce téléphone
 export default function MesDemandes() {
+  const t = useT();
   const [liste, setListe] = useState(null);
 
   useEffect(() => {
@@ -21,15 +23,15 @@ export default function MesDemandes() {
     });
   }, []);
 
-  if (liste === null) return <p className="vide">Chargement…</p>;
+  if (liste === null) return <p className="vide"><T>Chargement…</T></p>;
 
   return (
     <>
-      <div className="entete-page"><Retour href="/app" /><h1>Mes demandes</h1></div>
+      <div className="entete-page"><Retour href="/app" /><h1><T>Mes demandes</T></h1></div>
       {liste.length === 0 && (
         <div className="pile" style={{ gap: 14 }}>
-          <p className="vide">Aucune demande sur ce téléphone pour le moment.</p>
-          <Link href="/app" className="btn btn-vert">Faire une demande</Link>
+          <p className="vide"><T>Aucune demande pour le moment.</T></p>
+          <Link href="/app" className="btn btn-vert"><T>Faire une demande</T></Link>
         </div>
       )}
       {liste.map((r) => {
@@ -40,15 +42,15 @@ export default function MesDemandes() {
         return (
           <Link key={r.id} href={`/mes-demandes/${r.id}`} className={`carte carte-lien ${r.etape === 'devis_envoye' || aConfirmer ? 'carte-alerte' : ''}`} style={{ gap: 6 }}>
             <div className="entete">
-              <b style={{ display: 'flex', alignItems: 'center', gap: 10 }}><IconeMetier slug={r.metier_slug} taille={32} /> {m?.nom}</b>
+              <b style={{ display: 'flex', alignItems: 'center', gap: 10 }}><IconeMetier slug={r.metier_slug} taille={32} /> <T>{m?.nom}</T></b>
               <span className="petit" style={{ fontSize: 12 }}>{new Date(r.created_at).toLocaleDateString('fr-FR')}</span>
             </div>
             <span style={{ fontSize: 14 }}>{r.description}</span>
-            <span className="action-suivante">{r.etape === 'devis_envoye' ? `Devis à accepter · ${gnf(r.montant_total)} ` : aConfirmer ? 'Le prestataire est-il arrivé ? Confirmez ' : `${etat} `}</span>
+            <span className="action-suivante">{r.etape === 'devis_envoye' ? `${t('Devis à accepter')} · ${gnf(r.montant_total)} ` : aConfirmer ? t('Le prestataire est-il arrivé ? Confirmez') + ' ' : `${t(etat)} `}</span>
           </Link>
         );
       })}
-      <p className="petit" style={{ textAlign: 'center' }}>Vos demandes sont gardées sur ce téléphone, sans mot de passe.</p>
+      <p className="petit" style={{ textAlign: 'center' }}><T>Toutes vos demandes sont gardées dans votre compte.</T></p>
     </>
   );
 }
