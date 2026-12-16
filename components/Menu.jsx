@@ -5,20 +5,21 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase, initiales } from '@/lib/supabase';
 import { ouvrirAppel } from '@/components/Appel';
+import { BadgeCertifie } from '@/components/Badges';
 import {
-  Menu as MenuIco, BriefcaseBusiness, CircleUserRound, ClipboardList, FileText, Gauge, House, LogIn, LogOut, PenLine, Phone, Search, Smartphone, X,
+  Menu as MenuIco, BriefcaseBusiness, CircleHelp, CircleUserRound, ClipboardList, Gauge, LogIn, LogOut, Search, Sparkles, Store, UserPlus, X,
 } from 'lucide-react';
 
-// Menu ☰ : son contenu dépend du compte connecté
-//  - équipe Yawilink (admin) : l'administration, rien d'autre d'inutile
-//  - prestataire : ses missions et son profil
-//  - client ou visiteur : chercher, demander, suivre ; se connecter ou devenir prestataire
+// Menu ☰ : son contenu dépend du compte.
+//  - équipe Yawilink : bascule Administration / Application, puis les liens du mode choisi
+//  - prestataire : ses missions, son profil et ses services
+//  - client : rechercher, demander à Yawilink, ses demandes
+//  - visiteur : rechercher, se connecter, créer un compte
 export default function Menu({ espace }) {
   const router = useRouter();
   const [ouvert, setOuvert] = useState(false);
   const [session, setSession] = useState(null);
-  const [role, setRole] = useState('visiteur'); // visiteur | admin | prestataire
-  const [nom, setNom] = useState('');
+  const [compte, setCompte] = useState(null); // { admin, presta, nom, certifie }
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -28,14 +29,19 @@ export default function Menu({ espace }) {
 
   useEffect(() => {
     const u = session?.user;
-    if (!u || u.is_anonymous) { setRole('visiteur'); setNom(''); return; }
+    if (!u || u.is_anonymous) { setCompte(null); return; }
     (async () => {
-      const [{ data: a }, { data: p }] = await Promise.all([
+      const [{ data: a }, { data: p }, { data: pr }] = await Promise.all([
         supabase.from('admins').select('user_id').eq('user_id', u.id).maybeSingle(),
-        supabase.from('prestataires').select('nom').eq('user_id', u.id).maybeSingle(),
+        supabase.from('prestataires').select('nom, certifie').eq('user_id', u.id).maybeSingle(),
+        supabase.from('profils').select('nom, certifie').eq('user_id', u.id).maybeSingle(),
       ]);
-      setRole(a ? 'admin' : p ? 'prestataire' : 'visiteur');
-      setNom(p?.nom || u.email || '');
+      setCompte({
+        admin: !!a,
+        presta: !!p,
+        nom: p?.nom || pr?.nom || u.user_metadata?.nom || 'Mon compte',
+        certifie: !!(p?.certifie || pr?.certifie),
+      });
     })();
   }, [session]);
 
@@ -47,11 +53,15 @@ export default function Menu({ espace }) {
   }, [ouvert]);
 
   const fermer = () => setOuvert(false);
-  const Lien = ({ href, icone, children, ici }) => (
-    <Link href={href} className={`menu-lien ${ici ? 'ici' : ''}`} onClick={fermer}><span aria-hidden>{icone}</span>{children}</Link>
+  const Lien = ({ href, icone, children, sous, ici }) => (
+    <Link href={href} className={`menu-lien ${ici ? 'ici' : ''}`} onClick={fermer}>
+      <span aria-hidden>{icone}</span>
+      <span className="menu-lien-txt">{children}{sous && <small>{sous}</small>}</span>
+    </Link>
   );
+  const Aide = () => <button className="menu-lien" onClick={() => { fermer(); ouvrirAppel(); }}><span aria-hidden><CircleHelp size={18} /></span>Aide et contact</button>;
   const deconnexion = async () => { fermer(); await supabase.auth.signOut(); router.push('/app'); };
-  const ROLES = { admin: 'Équipe Yawilink · administrateur', prestataire: 'Prestataire', visiteur: '' };
+  const modeAdmin = espace === 'admin';
 
   return (
     <>
@@ -64,47 +74,53 @@ export default function Menu({ espace }) {
               <button className="papillon-x" style={{ position: 'static' }} onClick={fermer} aria-label="Fermer"><X size={22} /></button>
             </div>
 
-            {role !== 'visiteur' && (
+            {compte && (
               <div className="menu-compte">
-                <span className="avatar">{initiales(nom)}</span>
-                <span><b>{nom}</b><small>{ROLES[role]}</small></span>
+                <span className="avatar">{initiales(compte.nom)}</span>
+                <span>
+                  <b>{compte.nom}{compte.certifie && <BadgeCertifie taille={16} />}</b>
+                  <small>{compte.admin ? 'Équipe Yawilink' : compte.presta ? 'Prestataire' : 'Client'}</small>
+                </span>
               </div>
             )}
 
-            {role === 'admin' && (
+            {compte?.admin && (
+              <div className="bascule" role="tablist" aria-label="Mode">
+                <Link href="/admin" role="tab" aria-selected={modeAdmin} className={modeAdmin ? 'on' : ''} onClick={fermer}><Gauge size={16} /> Administration</Link>
+                <Link href={compte.presta ? '/pro' : '/app'} role="tab" aria-selected={!modeAdmin} className={!modeAdmin ? 'on' : ''} onClick={fermer}><Store size={16} /> Application</Link>
+              </div>
+            )}
+
+            {compte?.admin && modeAdmin ? (
               <div className="menu-groupe">
-                <Lien href="/admin" icone={<Gauge size={18} />} ici={espace === 'admin'}>Administration</Lien>
-                <Lien href="/app" icone={<Smartphone size={18} />} ici={espace === 'client'}>Voir l'application côté client</Lien>
+                <Lien href="/admin" icone={<Gauge size={18} />} ici>Tableau de bord</Lien>
                 <button className="menu-lien" onClick={deconnexion}><span aria-hidden><LogOut size={18} /></span>Se déconnecter</button>
               </div>
-            )}
-
-            {role === 'prestataire' && (
-              <div className="menu-groupe">
-                <Lien href="/pro" icone={<BriefcaseBusiness size={18} />} ici={espace === 'pro'}>Mes missions</Lien>
-                <Lien href="/pro/profil" icone={<CircleUserRound size={18} />}>Mon profil et mes services</Lien>
-                <button className="menu-lien" onClick={() => { fermer(); ouvrirAppel(); }}><span aria-hidden><Phone size={18} /></span>Contacter Yawilink</button>
-                <button className="menu-lien" onClick={deconnexion}><span aria-hidden><LogOut size={18} /></span>Se déconnecter</button>
-              </div>
-            )}
-
-            {role === 'visiteur' && (
+            ) : (
               <>
+                {compte?.presta && (
+                  <div className="menu-groupe">
+                    <Lien href="/pro" icone={<BriefcaseBusiness size={18} />} ici={espace === 'pro'}>Mes missions</Lien>
+                    <Lien href="/pro/profil" icone={<CircleUserRound size={18} />}>Mon profil et mes services</Lien>
+                  </div>
+                )}
                 <div className="menu-groupe">
-                  <Lien href="/prestataires" icone={<Search size={18} />}>Trouver un prestataire</Lien>
-                  <Lien href="/app" icone={<House size={18} />} ici={espace === 'client'}>Faire une demande</Lien>
-                  <Lien href="/mes-demandes" icone={<ClipboardList size={18} />}>Mes demandes</Lien>
-                  <button className="menu-lien" onClick={() => { fermer(); ouvrirAppel(); }}><span aria-hidden><Phone size={18} /></span>Contacter Yawilink</button>
+                  <Lien href="/prestataires" icone={<Search size={18} />} sous="Tous les prestataires et leurs services">Rechercher un service</Lien>
+                  <Lien href="/app" icone={<Sparkles size={18} />} sous="Décrivez votre besoin, on trouve le bon prestataire" ici={espace === 'client' && !compte?.presta}>Demander à Yawilink</Lien>
+                  {compte && <Lien href="/mes-demandes" icone={<ClipboardList size={18} />}>Mes demandes</Lien>}
+                  {compte && !compte.presta && <Lien href="/pro/inscription" icone={<BriefcaseBusiness size={18} />} sous="Proposez vos services sur Yawilink">Devenir prestataire</Lien>}
+                  <Aide />
                 </div>
-                <div className="menu-groupe">
-                  <Lien href="/pro/connexion?mode=connexion" icone={<LogIn size={18} />}>Se connecter</Lien>
-                  <Lien href="/pro/connexion" icone={<PenLine size={18} />}>Proposer mes services (devenir prestataire)</Lien>
-                </div>
-                <div className="menu-pied">
-                  <Link href="/" onClick={fermer}>Le site Yawilink</Link>
-                  <Link href="/conditions" onClick={fermer}><FileText size={13} /> Conditions</Link>
-                  <Link href="/confidentialite" onClick={fermer}>Confidentialité</Link>
-                </div>
+                {compte ? (
+                  <div className="menu-groupe">
+                    <button className="menu-lien" onClick={deconnexion}><span aria-hidden><LogOut size={18} /></span>Se déconnecter</button>
+                  </div>
+                ) : (
+                  <div className="menu-actions">
+                    <Link href="/connexion" className="btn btn-vert" onClick={fermer}><LogIn size={18} /> Se connecter</Link>
+                    <Link href="/connexion?mode=inscription" className="btn btn-blanc" onClick={fermer}><UserPlus size={18} /> Créer un compte</Link>
+                  </div>
+                )}
               </>
             )}
           </nav>

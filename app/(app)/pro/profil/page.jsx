@@ -49,7 +49,7 @@ export default function MonProfil() {
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       const u = data.session?.user;
-      if (!u || u.is_anonymous) { router.replace('/pro/connexion?mode=connexion'); return; }
+      if (!u || u.is_anonymous) { router.replace('/connexion'); return; }
       setUid(u.id);
       charger(u.id);
     });

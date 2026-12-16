@@ -604,3 +604,21 @@ label { font-size: 13.5px; color: #2E3340; }
 .menu-compte small { color: var(--gris); font-size: 13px; }
 .menu-pied { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 4px 8px; font-size: 13px; }
 .menu-pied a { color: var(--gris); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+/* Connexion unique */
+.onglets-compte { display: grid; grid-template-columns: 1fr 1fr; background: #ECE8DD; border-radius: 14px; padding: 4px; gap: 4px; }
+.onglets-compte button { border: 0; background: none; border-radius: 10px; padding: 11px; font: 600 15px var(--police), sans-serif; color: var(--gris); cursor: pointer; }
+.onglets-compte button.on { background: #fff; color: var(--encre); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.choix-compte { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choix-compte button { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 2px solid var(--bord); background: #fff; border-radius: 14px; padding: 14px 8px; font: 600 14px var(--police), sans-serif; color: var(--encre); cursor: pointer; text-align: center; }
+.choix-compte button.on { border-color: var(--vert); background: var(--vert-clair); color: var(--vert-texte); }
+.mdp { position: relative; display: flex; }
+.mdp input { flex: 1; padding-right: 48px; }
+.mdp button { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--gris); width: 40px; height: 40px; display: grid; place-items: center; cursor: pointer; }
+.btn-connexion { width: auto !important; white-space: nowrap; }
+.badge-bleu { display: inline-block; vertical-align: -3px; flex: none; margin-left: 4px; }
+.bascule { display: grid; grid-template-columns: 1fr 1fr; background: #ECE8DD; border-radius: 12px; padding: 4px; gap: 4px; }
+.bascule a { display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 9px; padding: 9px 6px; font-weight: 600; font-size: 14px; color: var(--gris); text-decoration: none; }
+.bascule a.on { background: #fff; color: var(--encre); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.menu-lien .menu-lien-txt { display: flex; flex-direction: column; gap: 1px; width: auto; flex: 1; min-width: 0; text-align: left; color: inherit; justify-content: flex-start; }
+.menu-lien-txt small { color: var(--gris); font-weight: 400; font-size: 12.5px; }
+.menu-actions { display: grid; gap: 8px; }

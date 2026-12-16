@@ -152,7 +152,7 @@ export default async function Accueil() {
           <Apparition className="s-titre centre">
             <span className="s-surtitre">Comment ça marche</span>
             <h2>Les artisans les plus proches de vous, en 3 étapes</h2>
-            <p>Pas de compte à créer, pas de numéro à chercher : vous nous expliquez votre problème, on s'occupe du reste.</p>
+            <p>Un compte en une minute, puis vous nous expliquez votre besoin : on s'occupe du reste.</p>
           </Apparition>
           <div className="s-etapes">
             {[
@@ -246,7 +246,7 @@ export default async function Accueil() {
           <p className="s-glisser">Faites glisser pour voir la suite →</p>
           <div className="s-boutons">
             <Link href="/devenir-prestataire" className="s-btn s-btn-jaune">Devenir prestataire <Fleche taille={18} /></Link>
-            <Link href="/pro/connexion?mode=connexion" className="s-btn s-btn-contour-clair">J'ai déjà un compte</Link>
+            <Link href="/connexion" className="s-btn s-btn-contour-clair">J'ai déjà un compte</Link>
           </div>
         </div>
       </section>

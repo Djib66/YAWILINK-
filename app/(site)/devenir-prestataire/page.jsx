@@ -21,8 +21,8 @@ export default function DevenirPrestataire() {
             <h1>Développez votre activité avec Yawilink.</h1>
             <p>Mécanicien, électricien, plombier, frigoriste, soudeur, coiffeuse… Recevez des clients de votre quartier et gérez tout depuis votre téléphone : missions, devis, factures et réputation.</p>
             <div className="s-boutons" style={{ marginTop: 32 }}>
-              <Link href="/pro/connexion" className="s-btn s-btn-vert">Créer mon compte prestataire <Fleche taille={18} /></Link>
-              <Link href="/pro/connexion?mode=connexion" className="s-btn s-btn-blanc">Se connecter</Link>
+              <Link href="/connexion?type=prestataire" className="s-btn s-btn-vert">Créer mon compte prestataire <Fleche taille={18} /></Link>
+              <Link href="/connexion" className="s-btn s-btn-blanc">Se connecter</Link>
             </div>
             <div className="s-garanties">
               <span><Coche taille={18} /> Inscription gratuite pendant le lancement</span>
@@ -97,7 +97,7 @@ export default function DevenirPrestataire() {
             <span className="s-surtitre">Questions des prestataires</span>
             <h2>Vous vous posez des questions ?</h2>
             <div className="s-boutons" style={{ marginTop: 8 }}>
-              <Link href="/pro/connexion" className="s-btn s-btn-vert">Je m'inscris <Fleche taille={18} /></Link>
+              <Link href="/connexion?type=prestataire" className="s-btn s-btn-vert">Je m'inscris <Fleche taille={18} /></Link>
             </div>
           </div>
           <div className="s-faq">

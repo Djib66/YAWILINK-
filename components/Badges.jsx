@@ -25,3 +25,14 @@ export function Presence({ derniere, disponible = true, info }) {
   if (disponible === false) return <span className="presence indispo"><i /> Indisponible</span>;
   return <span className={`presence ${info.enLigne ? 'on' : ''}`}><i /> {info.texte}</span>;
 }
+
+// Badge bleu « certifié » (donné par l'équipe Yawilink), comme sur les grands réseaux
+export function BadgeCertifie({ taille = 18, titre = 'Certifié par Yawilink' }) {
+  return (
+    <svg className="badge-bleu" width={taille} height={taille} viewBox="0 0 24 24" role="img" aria-label={titre}>
+      <title>{titre}</title>
+      <path fill="#1D9BF0" d="M12 1.5l2.4 1.8 3-.2 1 2.8 2.6 1.6-.6 2.9 1.3 2.7-2.2 2 .1 3-2.9.7-1.4 2.6-2.9-.8L12 22.5l-2.4-1.8-3 .2-1-2.8L3 16.5l.6-2.9-1.3-2.7 2.2-2-.1-3 2.9-.7L8.7 2.6l2.9.8z" />
+      <path fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" d="M7.6 12.3l3 3 5.8-6" />
+    </svg>
+  );
+}

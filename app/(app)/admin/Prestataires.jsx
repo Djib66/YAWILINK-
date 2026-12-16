@@ -4,13 +4,15 @@ import Link from 'next/link';
 import { supabase, lienWhatsApp, initiales } from '@/lib/supabase';
 import { presence } from '@/lib/marketplace';
 import Carte from '@/components/Carte';
+import { BadgeCertifie } from '@/components/Badges';
 import { ArrowLeft, Award, Ban, Building2, CircleCheck, ExternalLink, IdCard, MessageCircle, RotateCcw, Search, ShieldCheck, Star, X } from 'lucide-react';
 
 const STATUTS = { en_attente: ['À vérifier', 'jaune'], valide: ['Actif', 'vert'], refuse: ['Refusé', 'gris'], suspendu: ['Suspendu', 'rouge'] };
 const FILTRES = [
   ['tous', 'Tous'], ['en_ligne', 'En ligne'], ['en_attente', 'À vérifier'], ['valide', 'Actifs'], ['suspendu', 'Suspendus'], ['refuse', 'Refusés'],
 ];
-const CHAMPS = 'id, nom, whatsapp, photo_url, piece_identite_path, statut, motif_refus, created_at, valide_le, note_moyenne, nb_avis, nb_terminees, demo, derniere_activite, disponible, type_compte, entreprise_nom, rccm, nif, verif_identite, verif_entreprise, verif_competences, latitude, longitude, adresse, metiers(nom), prestataire_communes(communes(nom)), photos_travaux(id, url)';
+const CHAMPS_BASE = 'id, nom, whatsapp, photo_url, piece_identite_path, statut, motif_refus, created_at, valide_le, note_moyenne, nb_avis, nb_terminees, demo, derniere_activite, disponible, type_compte, entreprise_nom, rccm, nif, verif_identite, verif_entreprise, verif_competences, latitude, longitude, adresse, metiers(nom), prestataire_communes(communes(nom)), photos_travaux(id, url)';
+const CHAMPS = `${CHAMPS_BASE}, certifie`;
 const jour = (d) => (d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '–');
 
 // Membres prestataires : liste, filtres, et fiche complète avec les actions de l'équipe
@@ -22,7 +24,9 @@ export default function Prestataires({ filtreInitial = 'tous', ouvrirId = null }
   const [msg, setMsg] = useState('');
 
   async function charger() {
-    const { data, error } = await supabase.from('prestataires').select(CHAMPS).order('created_at', { ascending: false });
+    let r = await supabase.from('prestataires').select(CHAMPS).order('created_at', { ascending: false });
+    if (r.error) r = await supabase.from('prestataires').select(CHAMPS_BASE).order('created_at', { ascending: false }); // avant la mise à jour 0010
+    const { data, error } = r;
     if (error) setMsg(error.message);
     setListe(data || []);
   }
@@ -68,7 +72,7 @@ export default function Prestataires({ filtreInitial = 'tous', ouvrirId = null }
               <button key={x.id} className="ck-membre" onClick={() => setFiche(x.id)}>
                 {x.photo_url ? <img src={x.photo_url} alt="" className="avatar" /> : <span className="avatar">{initiales(x.nom)}</span>}
                 <span className="ck-membre-txt">
-                  <b>{x.nom}{x.demo ? ' (exemple)' : ''}</b>
+                  <b>{x.nom}{x.certifie && <BadgeCertifie taille={15} />}{x.demo ? ' (exemple)' : ''}</b>
                   <small>{x.whatsapp} · {x.metiers?.nom} · {x.prestataire_communes.map((z) => z.communes?.nom).join(', ') || 'zone non indiquée'}</small>
                   <small>{x.statut === 'valide' ? (x.disponible === false ? 'Indisponible' : pr.texte) : `Inscrit le ${jour(x.created_at)}`}</small>
                 </span>
@@ -117,7 +121,7 @@ function Fiche({ p, retour, maj }) {
       <div className="carte ck-fiche-tete">
         {p.photo_url ? <img src={p.photo_url} alt="" className="avatar" style={{ width: 64, height: 64 }} /> : <span className="avatar" style={{ width: 64, height: 64, fontSize: 20 }}>{initiales(p.nom)}</span>}
         <div className="pile" style={{ gap: 4 }}>
-          <h1 style={{ fontSize: 22 }}>{p.nom}{p.demo ? ' (exemple)' : ''}</h1>
+          <h1 style={{ fontSize: 22 }}>{p.nom}{p.certifie && <BadgeCertifie taille={20} />}{p.demo ? ' (exemple)' : ''}</h1>
           <span className="petit">{p.metiers?.nom} · {p.type_compte === 'entreprise' ? `Entreprise${p.entreprise_nom ? ` ${p.entreprise_nom}` : ''}` : 'Artisan indépendant'}</span>
           <span className="ligne" style={{ gap: 8, flexWrap: 'wrap' }}>
             <span className={`ck-statut ${ton}`}>{lib}</span>
@@ -144,6 +148,7 @@ function Fiche({ p, retour, maj }) {
             ? <button className="btn btn-blanc btn-petit" onClick={voirIdentite}><IdCard size={16} /> Ouvrir la pièce d'identité</button>
             : <span className="petit">Pas de pièce d'identité envoyée.</span>}
           {identite && <span className="petit">Lien ouvert dans un nouvel onglet (valable 10 min).</span>}
+          {'certifie' in p && <Verif champ="certifie" icone={<BadgeCertifie taille={16} />} nom="Certifié (badge bleu)" />}
           <Verif champ="verif_identite" icone={<ShieldCheck size={16} />} nom="Identité vérifiée" />
           {p.type_compte === 'entreprise' && <Verif champ="verif_entreprise" icone={<Building2 size={16} />} nom="Entreprise vérifiée" />}
           <Verif champ="verif_competences" icone={<Award size={16} />} nom="Compétences vérifiées" />

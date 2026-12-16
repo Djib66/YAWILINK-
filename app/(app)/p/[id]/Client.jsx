@@ -4,14 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Star, CalendarClock, MapPin, Clock, Siren, MessageCircle, Phone, Navigation, X, Images, ChevronRight } from 'lucide-react';
 import { supabase, initiales } from '@/lib/supabase';
-import { assurerSession } from '@/lib/compte';
+import { exigerCompte, lireBrouillon } from '@/lib/compte';
 import { lienAppel } from '@/lib/config';
 import { positionGardee, distanceKm, formaterDistance } from '@/lib/position';
 import { presence, prixService } from '@/lib/marketplace';
 import Carte, { Legende } from '@/components/Carte';
 import Retour from '@/components/Retour';
 import IconeMetier from '@/components/IconeMetier';
-import { BadgesVerification, TypeCompte, Presence } from '@/components/Badges';
+import { BadgesVerification, TypeCompte, Presence, BadgeCertifie } from '@/components/Badges';
 
 const CHAMPS = 'id, nom, photo_url, note_moyenne, nb_avis, nb_terminees, statut, latitude, longitude, adresse, demo, created_at, metiers(nom, slug), prestataire_communes(communes(nom))';
 const CHAMPS_2026 = `${CHAMPS}, bio, type_compte, entreprise_nom, annees_experience, horaires, intervient_urgence, disponible, derniere_activite, verif_identite, verif_entreprise, verif_competences`;
@@ -33,10 +33,17 @@ export default function Profil() {
   const [envoi, setEnvoi] = useState(false);
   const [moi, setMoi] = useState(null);
 
+  // Demande commencée avant la connexion : on la retrouve
+  useEffect(() => {
+    const b = lireBrouillon();
+    if (b) { setBesoin(b.besoin || ''); setTel(b.tel || ''); setRepere(b.repere || ''); }
+  }, []);
+
   useEffect(() => {
     setMoi(positionGardee());
     (async () => {
-      let r = await supabase.from('prestataires').select(CHAMPS_2026).eq('id', id).eq('statut', 'valide').maybeSingle();
+      let r = await supabase.from('prestataires').select(`${CHAMPS_2026}, certifie`).eq('id', id).eq('statut', 'valide').maybeSingle();
+      if (r.error) r = await supabase.from('prestataires').select(CHAMPS_2026).eq('id', id).eq('statut', 'valide').maybeSingle(); // avant la mise à jour 0010
       if (r.error) r = await supabase.from('prestataires').select(CHAMPS).eq('id', id).eq('statut', 'valide').maybeSingle(); // base pas encore mise à jour
       if (r.data) setP(r.data); else setIntrouvable(true);
     })();
@@ -57,7 +64,7 @@ export default function Profil() {
     if (!moi && repere.trim().length < 3) { setErreur('Indiquez votre quartier ou un repère.'); return; }
     setEnvoi(true);
     try {
-      await assurerSession();
+      await exigerCompte({ besoin, tel, repere });
       const { data: idDemande, error } = await supabase.rpc('creer_requete', {
         p_metier: p.metiers?.slug, p_description: besoin.trim(), p_telephone: numero,
         p_latitude: moi?.lat ?? null, p_longitude: moi?.lng ?? null, p_repere: repere.trim() || null,
@@ -94,7 +101,7 @@ export default function Profil() {
             {'derniere_activite' in p && <Presence derniere={p.derniere_activite} disponible={p.disponible} info={pres} />}
           </div>
           <div className="pile" style={{ gap: 4 }}>
-            <h1 style={{ fontSize: 24 }}>{p.nom}</h1>
+            <h1 style={{ fontSize: 24 }}>{p.nom}{p.certifie && <BadgeCertifie taille={22} />}</h1>
             <span className="ligne" style={{ gap: 8, fontSize: 15, fontWeight: 600, color: '#2E3340' }}>
               <IconeMetier slug={p.metiers?.slug} taille={26} /> {p.metiers?.nom}
               {distance != null && <span className="petit" style={{ color: 'var(--vert)', fontWeight: 600 }}>· {formaterDistance(distance)} de vous</span>}

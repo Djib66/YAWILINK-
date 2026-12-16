@@ -27,7 +27,7 @@
 
 **En ligne** : Netlify, par zip (`scripts/zip-netlify.sh` fabrique
 `yawilink-netlify.zip`, version statique du site). Base Supabase à jour
-jusqu'à la migration 0009. Connexions anonymes activées, confirmation d'email
+jusqu'à la migration 0009 (la 0010 « comptes » est à coller). Connexions anonymes activées, confirmation d'email
 désactivée.
 
 **Décidé** :
@@ -51,6 +51,20 @@ désactivée.
   (OpenStreetMap).
 - Accueil : plus de « Un artisan vérifié près de chez vous » ; une barre de
   recherche « Quel service cherchez-vous ? ». Titre à choisir (A, B ou C).
+- **Comptes obligatoires** (16 déc., migration 0010) : une seule page
+  `/connexion` (se connecter / créer un compte), avec numéro de téléphone ou
+  e-mail + mot de passe. Le client retrouve tout son historique. Ce qu'il a
+  écrit avant de s'inscrire est gardé.
+- **Deux administrateurs** : même administration, mais chacun a aussi son côté
+  application (il peut publier ses services). Bouton « Administration ⇄
+  Application » dans le menu. Les e-mails des admins ne s'écrivent jamais dans
+  le dépôt (il est public) : la ligne SQL se donne dans la conversation.
+- **Badge bleu « Certifié »** (style Facebook) pour prestataires et clients,
+  donné par un admin.
+- Menu : plus de liens site / conditions / confidentialité. « Demander à
+  Yawilink » = l'équipe trouve le prestataire ; sinon le client contacte
+  lui-même le prestataire depuis son profil.
+- Paiements : plus tard (idée gardée).
 
 **En attente d'une décision** :
 - Modèle d'argent : commission sur devis (actuel) ou abonnement des prestataires.

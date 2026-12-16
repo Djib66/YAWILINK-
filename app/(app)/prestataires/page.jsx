@@ -10,7 +10,7 @@ import { presence, prixDepuis } from '@/lib/marketplace';
 import Carte, { Legende } from '@/components/Carte';
 import Retour from '@/components/Retour';
 import IconeMetier from '@/components/IconeMetier';
-import { BadgesVerification, Presence } from '@/components/Badges';
+import { BadgesVerification, Presence, BadgeCertifie } from '@/components/Badges';
 
 function sansAccents(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
 
@@ -132,7 +132,7 @@ function Marketplace() {
               {p.photo_url ? <img src={p.photo_url} alt="" className="avatar" /> : <div className="avatar">{initiales(p.nom)}</div>}
               <div className="pile" style={{ gap: 5, flex: 1, minWidth: 0 }}>
                 <span className="entete" style={{ alignItems: 'flex-start' }}>
-                  <b style={{ fontSize: 16 }}>{p.nom}</b>
+                  <b style={{ fontSize: 16 }}>{p.nom}{p.certifie && <BadgeCertifie taille={16} />}</b>
                   {moi && p.distance_km != null && <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--vert)', whiteSpace: 'nowrap' }}>{formaterDistance(p.distance_km)}</span>}
                 </span>
                 <span className="petit titre-icone" style={{ color: '#2E3340', fontWeight: 600 }}><IconeMetier slug={p.metier_slug} nu taille={28} /> {p.metier}{p.type_compte === 'entreprise' ? ' · Entreprise' : ''}</span>

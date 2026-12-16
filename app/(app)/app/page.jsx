@@ -67,7 +67,7 @@ export default function Accueil() {
       })}
 
       <p className="petit" style={{ marginTop: 'auto', textAlign: 'center', fontSize: 14 }}>
-        Vous êtes un professionnel ? <Link href="/pro/connexion" style={{ fontWeight: 600 }}>Rejoignez Yawilink</Link>
+        Vous êtes un professionnel ? <Link href="/connexion?type=prestataire" style={{ fontWeight: 600 }}>Rejoignez Yawilink</Link>
       </p>
     </>
   );

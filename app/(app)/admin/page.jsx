@@ -50,7 +50,7 @@ export default function Admin() {
     supabase.auth.getSession().then(async ({ data }) => {
       const u = data.session?.user;
       // Pas connecté (ou simple client) : page de connexion de l'équipe
-      if (!u || u.is_anonymous) { router.replace('/admin/connexion'); return; }
+      if (!u || u.is_anonymous) { router.replace('/connexion'); return; }
       const { data: a } = await supabase.from('admins').select('user_id').eq('user_id', u.id).maybeSingle();
       if (!a) { setRefus(u); return; }
       setOk(true);
@@ -84,7 +84,7 @@ export default function Admin() {
         <p className="sous">Vous êtes connecté avec <b>{refus.email}</b>. Pour lui donner l'accès, dans Supabase › SQL Editor :</p>
         <pre className="carte" style={{ whiteSpace: 'pre-wrap', fontSize: 13, margin: 0 }}>{`insert into public.admins (user_id)\nselect id from auth.users where email = '${refus.email}';`}</pre>
         <p className="petit">Puis rechargez cette page.</p>
-        <button className="btn btn-blanc" onClick={async () => { await supabase.auth.signOut(); router.replace('/admin/connexion'); }}>Se connecter avec un autre compte</button>
+        <button className="btn btn-blanc" onClick={async () => { await supabase.auth.signOut(); router.replace('/connexion'); }}>Se connecter avec un autre compte</button>
       </div>
     );
   }

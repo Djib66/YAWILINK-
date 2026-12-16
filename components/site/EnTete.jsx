@@ -47,7 +47,7 @@ export default function EnTete({ langue = 'fr' }) {
         </nav>
         <div className="s-entete-actions">
           <ChoixLangue langue={langue} />
-          <Link href="/pro/connexion?mode=connexion" className="s-lien-discret">{t('espace_prestataire')}</Link>
+          <Link href="/connexion" className="s-lien-discret">{t('espace_prestataire')}</Link>
           <a href={lienAppel()} className="s-btn s-btn-vert s-btn-petit s-entete-appel"><Telephone taille={16} /> <span>{t('appeler')}<span className="s-court"> 24h/24</span></span></a>
           <button className="s-burger" onClick={() => setOuvert((o) => !o)} aria-label={ouvert ? 'Fermer le menu' : 'Ouvrir le menu'} aria-expanded={ouvert}>
             {ouvert ? <Fermer taille={24} /> : <Menu taille={24} />}
@@ -66,7 +66,7 @@ export default function EnTete({ langue = 'fr' }) {
           <div className="s-mobile-actions">
             <a href={lienAppel()} className="s-btn s-btn-vert"><Telephone taille={18} /> {t('appeler_24h')}</a>
             <Link href="/app" className="s-btn s-btn-blanc">{t('demande_en_ligne')}</Link>
-            <Link href="/pro/connexion?mode=connexion" className="s-btn s-btn-contour">{t('espace_prestataire')}</Link>
+            <Link href="/connexion" className="s-btn s-btn-contour">{t('espace_prestataire')}</Link>
             <p className="s-mobile-info">{t('centre_ouvert')} · {TELEPHONE_YAWILINK}</p>
           </div>
         </div>

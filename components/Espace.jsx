@@ -6,7 +6,8 @@ import Cloche from '@/components/Cloche';
 import Menu from '@/components/Menu';
 import PanneauAppel, { ouvrirAppel } from '@/components/Appel';
 import SignalPresence from '@/components/SignalPresence';
-import { BriefcaseBusiness, CircleUserRound, ClipboardList, House, Phone } from 'lucide-react';
+import { useCompte } from '@/lib/compte';
+import { BriefcaseBusiness, CircleHelp, CircleUserRound, ClipboardList, House, LogIn, Search } from 'lucide-react';
 
 // Trois espaces bien séparés :
 //  - client (accueil, services, « Mes demandes »)        → en-tête clair, onglets en bas
@@ -21,21 +22,23 @@ export function espaceDe(chemin) {
 const ONGLETS = {
   client: [
     { href: '/app', icone: <House />, nom: 'Accueil', actif: (c) => c === '/app' || c.startsWith('/service') },
+    { href: '/prestataires', icone: <Search />, nom: 'Rechercher', actif: (c) => c.startsWith('/prestataires') || c.startsWith('/p/') },
     { href: '/mes-demandes', icone: <ClipboardList />, nom: 'Mes demandes', actif: (c) => c.startsWith('/mes-demandes') },
-    { href: 'appel', icone: <Phone />, nom: 'Appeler 24h/24' },
+    { href: 'appel', icone: <CircleHelp />, nom: 'Aide' },
   ],
   pro: [
     { href: '/pro', icone: <BriefcaseBusiness />, nom: 'Mes missions', actif: (c) => c === '/pro' || c.startsWith('/pro/mission') },
     { href: '/pro/profil', icone: <CircleUserRound />, nom: 'Mon profil', actif: (c) => c.startsWith('/pro/profil') },
-    { href: 'appel', icone: <Phone />, nom: 'Appeler Yawilink' },
+    { href: 'appel', icone: <CircleHelp />, nom: 'Aide' },
   ],
 };
 
 export default function Espace({ children }) {
   const chemin = usePathname() || '/';
   const espace = espaceDe(chemin);
-  // Pas d'onglets sur la connexion / l'inscription des prestataires
-  const onglets = espace === 'pro' && /^\/pro\/(connexion|inscription)/.test(chemin) ? null : ONGLETS[espace];
+  const { chargement, session } = useCompte();
+  // Pas d'onglets sur la connexion / l'inscription
+  const onglets = chemin.startsWith('/connexion') || /^\/pro\/(connexion|inscription)/.test(chemin) ? null : ONGLETS[espace];
 
   return (
     <div className={`espace espace-${espace} ${onglets ? 'avec-onglets' : ''}`}>
@@ -45,20 +48,16 @@ export default function Espace({ children }) {
             <Menu espace={espace} />
             <Logo taille={22} sombre={espace !== 'client'} lien={espace === 'client' ? '/app' : `/${espace}`} />
             {espace === 'pro' && <span className="pastille-espace">Espace prestataire</span>}
-            {espace === 'admin' && <span className="pastille-espace">Back-office</span>}
+            {espace === 'admin' && <span className="pastille-espace">Administration</span>}
           </div>
-          <Cloche />
+          {!chargement && !session && !chemin.startsWith('/connexion')
+            ? <Link href="/connexion" className="btn btn-vert btn-petit btn-connexion"><LogIn size={16} /> Se connecter</Link>
+            : <Cloche />}
         </div>
       </header>
       <main className="page" style={espace === 'admin' ? { maxWidth: 1160 } : undefined}>
         {children}
-        {/* Tout en bas du site */}
-        {espace !== 'admin' && (
-          <footer className="pied-app">
-            <span>© {new Date().getFullYear()} Yawilink</span>
-            <Link href="/admin/connexion">Connexion équipe</Link>
-          </footer>
-        )}
+        {espace !== 'admin' && <footer className="pied-app"><span>© {new Date().getFullYear()} Yawilink</span></footer>}
       </main>
       {onglets && (
         <nav className="barre-onglets" aria-label={espace === 'pro' ? 'Espace prestataire' : 'Espace client'}>

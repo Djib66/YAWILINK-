@@ -27,7 +27,7 @@ export default function Pied() {
         <div>
           <h4>Prestataires</h4>
           <Link href="/devenir-prestataire">Devenir prestataire</Link>
-          <Link href="/pro/connexion?mode=connexion">Espace prestataire</Link>
+          <Link href="/connexion">Espace prestataire</Link>
           <Link href="/devenir-prestataire#questions">Questions des prestataires</Link>
         </div>
         <div>
@@ -43,7 +43,7 @@ export default function Pied() {
           <Link href="/conditions">Conditions d'utilisation</Link>
           <Link href="/confidentialite">Confidentialité</Link>
           <Link href="/mentions-legales">Mentions légales</Link>
-          <Link href="/admin/connexion">Connexion admin</Link>
+          <Link href="/connexion">Se connecter</Link>
         </nav>
       </div>
     </footer>

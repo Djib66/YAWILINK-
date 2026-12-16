@@ -79,7 +79,7 @@ function Recherche() {
       <button className="btn btn-noir" disabled={!metier} onClick={chercher}>Voir les prestataires</button>
       <div className="info" style={{ display: 'flex', gap: 10 }}><Bouclier taille={20} style={{ flex: 'none' }} /><span>Chaque prestataire est vérifié (identité et travaux) avant d'apparaître. Les avis viennent uniquement de vrais clients.</span></div>
       <p className="petit" style={{ marginTop: 'auto', textAlign: 'center', fontSize: 14 }}>
-        Vous êtes prestataire ? <Link href="/pro/connexion" style={{ fontWeight: 600 }}>Inscrivez-vous</Link>
+        Vous êtes prestataire ? <Link href="/connexion?type=prestataire" style={{ fontWeight: 600 }}>Inscrivez-vous</Link>
       </p>
     </>
   );

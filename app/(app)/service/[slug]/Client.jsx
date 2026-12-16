@@ -8,7 +8,7 @@ import { trouverMetier } from '@/lib/metiers';
 import { TELEPHONE_YAWILINK, lienAppel } from '@/lib/config';
 import { compresserImage } from '@/lib/images';
 import { garderPosition } from '@/lib/position';
-import { assurerSession } from '@/lib/compte';
+import { exigerCompte, lireBrouillon } from '@/lib/compte';
 import Retour from '@/components/Retour';
 import { Camera, Check, ChevronRight, LocateFixed, MapPin, MapPinOff, PhoneCall, ShieldCheck, Store, X } from 'lucide-react';
 import IconeMetier from '@/components/IconeMetier';
@@ -19,6 +19,8 @@ export default function Service() {
   const slug = useParametre('slug');
   const metier = trouverMetier(slug);
   const [mode, setMode] = useState('choix'); // choix | ecrire
+  // Retour de la connexion avec une demande en cours : on rouvre le formulaire
+  useEffect(() => { try { if (sessionStorage.getItem(`yawilink-brouillon:${window.location.pathname}`)) setMode('ecrire'); } catch { /* rien */ } }, []);
 
   if (!metier) {
     return (
@@ -78,7 +80,7 @@ function Choix({ metier, onEcrire }) {
         <ChevronRight size={20} />
       </Link>
 
-      <div className="info ligne" style={{ flexWrap: 'wrap', gap: '6px 14px' }}><span className="titre-icone"><ShieldCheck size={17} /> Professionnels vérifiés</span><span className="titre-icone"><Check size={17} /> Sans créer de compte</span></div>
+      <div className="info ligne" style={{ flexWrap: 'wrap', gap: '6px 14px' }}><span className="titre-icone"><ShieldCheck size={17} /> Professionnels vérifiés</span><span className="titre-icone"><Check size={17} /> Suivi dans votre compte</span></div>
     </>
   );
 }
@@ -111,6 +113,13 @@ function Formulaire({ metier }) {
 
   // La position est demandée dès l'ouverture du formulaire
   useEffect(localiser, []);
+
+  // Demande commencée avant la connexion : on la retrouve
+  useEffect(() => {
+    const b = lireBrouillon();
+    if (!b) return;
+    setDescription(b.description || ''); setTelephone(b.telephone || ''); setNom(b.nom || ''); setRepere(b.repere || '');
+  }, []);
 
   // Libère les aperçus des photos quand on quitte la page
   useEffect(() => () => photos.forEach((p) => URL.revokeObjectURL(p.apercu)), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -145,8 +154,8 @@ function Formulaire({ metier }) {
 
     setEnvoi(true);
     try {
-      // 0. Espace client automatique (sans formulaire) pour suivre la demande dans l'application
-      await assurerSession();
+      // 0. Il faut un compte Yawilink (le texte écrit est gardé pendant la connexion)
+      await exigerCompte({ description, telephone, nom, repere });
 
       // 1. Envoi des photos (dossier unique pour cette demande)
       const dossier = crypto.randomUUID();

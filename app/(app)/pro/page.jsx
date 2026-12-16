@@ -35,7 +35,7 @@ export default function EspacePro() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (!data.session) router.replace('/pro/connexion');
+      if (!data.session) router.replace('/connexion');
       else charger(data.session.user.id);
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -53,7 +53,7 @@ export default function EspacePro() {
 
   async function deconnexion() {
     await supabase.auth.signOut();
-    router.replace('/pro/connexion');
+    router.replace('/connexion');
   }
 
   if (!p) return <p className="vide">Chargement…</p>;

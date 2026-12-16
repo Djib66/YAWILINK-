@@ -47,7 +47,7 @@ export default function Mission() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (!data.session) router.replace('/pro/connexion');
+      if (!data.session) router.replace('/connexion');
       else charger();
     });
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps

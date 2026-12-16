@@ -35,7 +35,7 @@ export default function Inscription() {
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data }) => {
       const u = data.session?.user;
-      if (!u) { router.replace('/pro/connexion'); return; }
+      if (!u) { router.replace('/connexion'); return; }
       const { data: p } = await supabase.from('prestataires').select('id').eq('user_id', u.id).maybeSingle();
       if (p) { router.replace('/pro'); return; }
       setUid(u.id);
@@ -87,7 +87,7 @@ export default function Inscription() {
 
   return (
     <>
-      <Retour href="/pro/connexion?mode=connexion" />
+      <Retour href="/connexion" />
       <span className="surtitre">Espace pro · Inscription</span>
       <div className="pile" style={{ gap: 8 }}>
         <h1>Votre dossier</h1>
