@@ -1,18 +1,28 @@
 import Link from 'next/link';
 
-// Logo Yawilink : « yawi » + « link », repère jaune Kola sur le i
+// Le symbole Yawilink : repère de carte jaune Kola (« tout près de vous »)
+// avec un maillon de chaîne (« link ») : on vous relie à l'artisan le plus proche.
+export function SymboleYawilink({ taille = 28, maillon = '#00573A' }) {
+  return (
+    <svg aria-hidden="true" width={taille} height={taille} viewBox="0 0 100 100" style={{ flex: 'none', display: 'block' }}>
+      <path d="M50 95S15 62 15 37a35 35 0 0 1 70 0c0 25-35 58-35 58z" fill="#F5B700" />
+      <g transform="rotate(-40 50 37)" fill="none" stroke={maillon} strokeWidth="6.5" strokeLinecap="round">
+        <rect x="25" y="29" width="30" height="16" rx="8" />
+        <rect x="45" y="29" width="30" height="16" rx="8" />
+      </g>
+    </svg>
+  );
+}
+
+// Logo complet : symbole + « yawi » « link »
 export default function Logo({ sombre = false, taille = 24, lien = '/' }) {
   const contenu = (
-    <span style={{ fontFamily: 'var(--titre)', fontWeight: 800, fontSize: taille, letterSpacing: -0.8, display: 'inline-flex', alignItems: 'center', lineHeight: 1 }}>
-      <span style={{ color: sombre ? '#fff' : 'var(--encre)' }}>yaw</span>
-      <span style={{ position: 'relative', color: sombre ? '#fff' : 'var(--encre)' }}>
-        ı
-        <svg aria-hidden="true" width={taille * 0.42} height={taille * 0.52} viewBox="0 0 10 12" style={{ position: 'absolute', left: '50%', top: -taille * 0.34, transform: 'translateX(-50%)' }}>
-          <path d="M5 12S0 7.4 0 4.6a5 5 0 0 1 10 0C10 7.4 5 12 5 12z" fill="#F5B700" />
-          <circle cx="5" cy="4.6" r="1.8" fill={sombre ? '#00573A' : '#fff'} />
-        </svg>
+    <span style={{ fontFamily: 'var(--titre)', fontWeight: 800, fontSize: taille, letterSpacing: -0.8, display: 'inline-flex', alignItems: 'center', gap: taille * 0.22, lineHeight: 1 }}>
+      <SymboleYawilink taille={taille * 1.35} />
+      <span>
+        <span style={{ color: sombre ? '#fff' : 'var(--encre)' }}>yawi</span>
+        <span style={{ color: sombre ? '#7FE0B5' : 'var(--vert)' }}>link</span>
       </span>
-      <span style={{ color: sombre ? '#7FE0B5' : 'var(--vert)' }}>link</span>
     </span>
   );
   if (!lien) return <span aria-label="Yawilink">{contenu}</span>;

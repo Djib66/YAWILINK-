@@ -2,7 +2,7 @@
 // - Pages : réseau d'abord, copie gardée en secours (hors ligne : dernière version vue, sinon /hors-ligne)
 // - Fichiers du site (_next/static, icônes, polices) : cache d'abord
 // - Supabase (données, photos privées) : jamais mis en cache ici
-const VERSION = 'yawilink-v1';
+const VERSION = 'yawilink-v2';
 const ESSENTIEL = ['/app', '/hors-ligne', '/icone-192.png', '/manifest.json'];
 
 self.addEventListener('install', (e) => {
