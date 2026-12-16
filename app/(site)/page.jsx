@@ -6,6 +6,7 @@ import { Bouclier, Bulle, Coche, Etoile, Fleche, Horloge, Repere, Route, Telepho
 import { IconeCategorie, Camera, Document, Portefeuille, Personnes, Cadenas, Casque, Croissance, Voiture, Maison, Coeur } from '@/components/site/Icones';
 import { EcranSuivi, EcranDevis, EcranFacture } from '@/components/site/Maquettes';
 import Apparition from '@/components/site/Apparition';
+import RechercheMetier from '@/components/site/RechercheMetier';
 
 export const metadata = {
   title: 'Yawilink — La solution à votre problème, tout près de vous. Conakry, 24h/24',
@@ -26,6 +27,26 @@ const PROBLEMES = [
   ['🧹', 'Femme de ménage', 'menage'],
   ['🍲', 'Cuisinier pour une fête', 'cuisine'],
   ['📷', 'Photographe pour une cérémonie', 'photographe'],
+];
+
+// Les demandes qu'on reçoit le plus souvent (cartes « près de chez vous »)
+const FREQUENTES = [
+  ['🛞', 'Pneu crevé sur la route', 'Le vulcanisateur vient à vous, même au bord de la route.', 'vulcanisation'],
+  ['🔋', 'Batterie à plat', 'La voiture ne démarre plus ? On vous envoie un électricien auto.', 'electricite-auto'],
+  ['🚰', "Fuite d'eau, WC bouché", 'Un plombier vérifié arrive avant que ça empire.', 'plomberie'],
+  ['⚡', 'Coupure de courant', 'Prise qui chauffe, disjoncteur qui saute : un électricien arrive.', 'electricite'],
+  ['❄️', 'Clim qui ne refroidit plus', 'Recharge de gaz, nettoyage, panne : le frigoriste s\'en occupe.', 'climatisation'],
+  ['🔌', 'Groupe qui ne démarre pas', 'Entretien ou panne de groupe électrogène, chez vous ou au bureau.', 'groupe-electrogene'],
+  ['🔥', 'Portail ou grille à souder', 'Le soudeur répare ou fabrique sur place.', 'soudure'],
+  ['🧹', 'Grand ménage avant une fête', 'Une équipe de ménage vérifiée pour une maison propre.', 'menage'],
+];
+
+// Conseils selon la saison et les moments de la vie (rubrique « prenez soin de… »)
+const CONSEILS = [
+  { couleur: 'bleu', emoji: '🌧️', titre: 'Avant la saison des pluies', texte: 'Faites vérifier la toiture, les murs fissurés et videz la fosse avant les grosses pluies.', metiers: ['maconnerie', 'vidange-fosse', 'plomberie'] },
+  { couleur: 'jaune', emoji: '☀️', titre: 'Pendant la chaleur', texte: 'Une clim bien entretenue refroidit mieux et consomme moins. Pensez aussi au frigo.', metiers: ['climatisation', 'electromenager'] },
+  { couleur: 'vert', emoji: '🚗', titre: 'Avant un long voyage', texte: 'Freins, pneus, batterie, huile : un contrôle rapide évite la panne loin de chez vous.', metiers: ['mecanique', 'vulcanisation', 'electricite-auto'] },
+  { couleur: 'rouge', emoji: '🎉', titre: 'Avant une cérémonie', texte: 'Mariage, baptême, cérémonie officielle : coiffure, traiteur et photographe au même endroit.', metiers: ['tresses', 'cuisine', 'photographe'] },
 ];
 
 // Où que vous soyez : sur la route, à la maison, pour vous et votre famille
@@ -92,6 +113,13 @@ export default function Accueil() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* ================= Recherche + métiers ================= */}
+      <section className="s-conteneur s-recherche-section">
+        <Apparition>
+          <RechercheMetier />
+        </Apparition>
       </section>
 
       {/* ================= Situations ================= */}
@@ -172,6 +200,29 @@ export default function Accueil() {
         </div>
       </section>
 
+      {/* ================= Demandes fréquentes ================= */}
+      <section className="s-section s-section-serree">
+        <div className="s-conteneur">
+          <Apparition className="s-titre">
+            <span className="s-surtitre">Près de chez vous</span>
+            <h2>Les demandes les plus fréquentes à Conakry</h2>
+            <p>Les problèmes qu'on règle tous les jours. Touchez une carte pour voir le métier, ou appelez-nous directement.</p>
+          </Apparition>
+          <div className="s-frequentes">
+            {FREQUENTES.map(([emoji, titre, texte, slug], i) => (
+              <Apparition key={slug} delai={(i % 4) * 70}>
+                <Link href={`/service/${slug}`} className="s-frequente">
+                  <span className="s-frequente-emoji" aria-hidden="true">{emoji}</span>
+                  <h3>{titre}</h3>
+                  <p>{texte}</p>
+                  <span className="s-frequente-lien">{METIERS.find((m) => m.slug === slug).nom} <Fleche taille={16} /></span>
+                </Link>
+              </Apparition>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ================= Comment ça marche ================= */}
       <section className="s-section s-fond-blanc" id="comment">
         <div className="s-conteneur">
@@ -218,6 +269,32 @@ export default function Accueil() {
             <EcranDevis />
             <EcranFacture />
           </Apparition>
+        </div>
+      </section>
+
+      {/* ================= Conseils ================= */}
+      <section className="s-section s-section-serree">
+        <div className="s-conteneur">
+          <Apparition className="s-titre">
+            <span className="s-surtitre">Bon à savoir</span>
+            <h2>Prenez soin de votre maison, de votre voiture et de vos fêtes.</h2>
+            <p>Un peu d'entretien au bon moment évite les grosses pannes. Nos conseils, saison après saison.</p>
+          </Apparition>
+          <div className="s-conseils">
+            {CONSEILS.map((c, i) => (
+              <Apparition key={c.titre} className={`s-conseil ${c.couleur}`} delai={i * 80}>
+                <span className="s-conseil-emoji" aria-hidden="true">{c.emoji}</span>
+                <h3>{c.titre}</h3>
+                <p>{c.texte}</p>
+                <div className="s-situation-metiers">
+                  {c.metiers.map((slug) => {
+                    const m = METIERS.find((x) => x.slug === slug);
+                    return <Link key={slug} href={`/service/${slug}`}>{m.icone} {m.nom}</Link>;
+                  })}
+                </div>
+              </Apparition>
+            ))}
+          </div>
         </div>
       </section>
 

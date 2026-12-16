@@ -345,3 +345,55 @@
   .s-problemes a { padding: 6px 11px; font-size: 13px; }
   .s-entete-appel .s-court { display: none; }
 }
+
+/* ---------- Inspirations : recherche, ruban de métiers, demandes fréquentes, conseils ---------- */
+.s-recherche-section { position: relative; z-index: 2; margin-top: -48px; }
+.s-recherche { background: #fff; border: 1px solid var(--bord); border-radius: 28px; box-shadow: var(--s-ombre); padding: 28px 28px 18px; }
+.s-recherche-barre { position: relative; }
+.s-recherche-label { display: block; font-family: var(--titre); font-weight: 800; font-size: 22px; margin-bottom: 12px; color: var(--encre); }
+.s-recherche-champ { display: flex; gap: 10px; }
+.s-recherche-champ input { flex: 1; min-width: 0; height: 56px; padding: 0 20px; border: 1.5px solid var(--bord); border-radius: 14px; font-size: 16px; font-family: inherit; background: #FBF9F4; }
+.s-recherche-champ input:focus { outline: none; border-color: var(--vert); background: #fff; box-shadow: 0 0 0 4px rgba(0,135,90,.12); }
+.s-recherche-resultats { list-style: none; margin: 8px 0 0; padding: 6px; position: absolute; left: 0; right: 0; top: 100%; background: #fff; border: 1px solid var(--bord); border-radius: 16px; box-shadow: var(--s-ombre-douce); z-index: 5; }
+.s-recherche-resultats a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: var(--encre); text-decoration: none; }
+.s-recherche-resultats a:hover { background: var(--vert-clair); }
+.s-recherche-resultats b { display: block; font-size: 15px; }
+.s-recherche-resultats small { color: var(--gris); font-size: 13px; }
+.s-recherche-emoji { font-size: 24px; width: 40px; text-align: center; }
+.s-recherche-vide { padding: 12px; color: var(--gris); font-size: 15px; }
+.s-recherche-vide a { display: inline-flex; align-items: center; gap: 4px; color: var(--vert); font-weight: 700; }
+.s-ruban-metiers { display: flex; gap: 4px; overflow-x: auto; margin-top: 18px; padding: 6px 2px 10px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.s-ruban-metier { flex: none; width: 96px; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 4px; border-radius: 14px; text-decoration: none; color: var(--encre); font-size: 12.5px; font-weight: 600; text-align: center; line-height: 1.25; transition: background .15s; }
+.s-ruban-metier:hover { background: var(--vert-clair); color: var(--vert-fonce); }
+.s-ruban-ico { width: 52px; height: 52px; border-radius: 50%; background: #FBF9F4; border: 1px solid var(--bord); display: flex; align-items: center; justify-content: center; font-size: 26px; transition: transform .15s; }
+.s-ruban-metier:hover .s-ruban-ico { transform: translateY(-3px); }
+@media (max-width: 640px) {
+  .s-recherche-section { margin-top: -40px; }
+  .s-recherche { padding: 20px 16px 12px; border-radius: 22px; }
+  .s-recherche-label { font-size: 19px; }
+  .s-recherche-champ .s-btn { padding: 0 16px; }
+  .s-recherche-champ .s-btn svg { display: none; }
+}
+
+.s-frequentes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.s-frequente { height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 22px; background: #fff; border: 1px solid var(--bord); border-radius: 20px; text-decoration: none; color: var(--encre); transition: transform .2s, box-shadow .2s, border-color .2s; }
+.s-frequente:hover { transform: translateY(-4px); box-shadow: var(--s-ombre-douce); border-color: transparent; color: var(--encre); }
+.s-frequente-emoji { width: 52px; height: 52px; border-radius: 14px; background: var(--vert-clair); display: flex; align-items: center; justify-content: center; font-size: 26px; }
+.s-frequente h3 { font-size: 17px; font-weight: 700; }
+.s-frequente p { color: var(--gris); font-size: 14px; line-height: 1.5; }
+.s-frequente-lien { margin-top: auto; padding-top: 6px; display: inline-flex; align-items: center; gap: 6px; color: var(--vert); font-weight: 700; font-size: 14px; }
+@media (max-width: 1000px) { .s-frequentes { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .s-frequentes { grid-template-columns: 1fr; } }
+
+.s-conseils { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.s-conseil { display: flex; flex-direction: column; gap: 12px; padding: 26px 22px; border-radius: 24px; border: 1px solid var(--bord); }
+.s-conseil.bleu { background: linear-gradient(170deg, #E3EEFB, #fff 70%); }
+.s-conseil.jaune { background: linear-gradient(170deg, #FFF3CC, #fff 70%); }
+.s-conseil.vert { background: linear-gradient(170deg, #DDF1E7, #fff 70%); }
+.s-conseil.rouge { background: linear-gradient(170deg, #FBE1E1, #fff 70%); }
+.s-conseil-emoji { font-size: 40px; line-height: 1; }
+.s-conseil h3 { font-size: 19px; font-weight: 800; }
+.s-conseil p { color: var(--gris); font-size: 14.5px; line-height: 1.55; }
+.s-conseil .s-situation-metiers { margin-top: auto; }
+@media (max-width: 1000px) { .s-conseils { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .s-conseils { grid-template-columns: 1fr; } }
