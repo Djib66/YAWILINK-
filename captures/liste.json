@@ -144,6 +144,34 @@
   "url": "/pro/mission/bbbbbbb5-0000-4000-8000-000000000005"
  },
  {
+  "nom": "7-marketplace-tous",
+  "url": "/prestataires"
+ },
+ {
+  "nom": "7-marketplace-plombiers",
+  "url": "/prestataires?metier=plomberie"
+ },
+ {
+  "nom": "7-profil-public-prestataire",
+  "url": "/p/aaaaaaa1-0000-4000-8000-000000000001"
+ },
+ {
+  "nom": "7-profil-realisation-avant-apres",
+  "url": "/p/aaaaaaa1-0000-4000-8000-000000000001"
+ },
+ {
+  "nom": "7-pro-mon-profil",
+  "url": "/pro/profil"
+ },
+ {
+  "nom": "8-installer-application-iphone",
+  "url": "/app"
+ },
+ {
+  "nom": "8-hors-ligne",
+  "url": "/hors-ligne"
+ },
+ {
   "nom": "6-admin-connexion",
   "url": "/admin/connexion"
  },

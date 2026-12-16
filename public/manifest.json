@@ -1,9 +1,26 @@
 {
-  "name": "Yawilink",
+  "id": "/app",
+  "name": "Yawilink — l'artisan vérifié le plus proche",
   "short_name": "Yawilink",
-  "start_url": "/",
+  "description": "Mécanicien, plombier, électricien… Demandez, suivez le prestataire en direct, recevez le devis et la facture.",
+  "start_url": "/app?source=pwa",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#F6F5F1",
-  "theme_color": "#0B6E4F",
-  "lang": "fr"
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#F7F4EC",
+  "theme_color": "#00875A",
+  "lang": "fr",
+  "dir": "ltr",
+  "categories": ["lifestyle", "business", "utilities"],
+  "icons": [
+    { "src": "/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Faire une demande", "url": "/app", "icons": [{ "src": "/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Mes demandes", "url": "/mes-demandes", "icons": [{ "src": "/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Espace prestataire", "url": "/pro", "icons": [{ "src": "/icone-192.png", "sizes": "192x192" }] }
+  ]
 }

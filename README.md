@@ -146,3 +146,23 @@ WhatsApp n'est plus utilisé entre client et prestataire. Seul l'admin garde des
 Paiement Orange Money / MTN MoMo : prochaine étape (pour l'instant le client paie le prestataire directement).
 
 `0005_missions.sql` corrige aussi un bug de `0001` : les notes des clients et le nombre d'interventions des prestataires n'étaient jamais enregistrés.
+
+## Mise à jour de la base (à faire une fois)
+
+La base en ligne n'a que les migrations 0001 et 0002. Dans Supabase › SQL Editor, collez tout le fichier
+`supabase/A-EXECUTER-UNE-FOIS.sql` (migrations 0003 à 0009 réunies, testées sans erreur), puis « Run ».
+Ensuite, dans Authentication : activer « Allow anonymous sign-ins » et désactiver « Confirm email ».
+
+## Marketplace (0009)
+
+- `/prestataires` : tous les prestataires validés, filtres par catégorie et métier, recherche, « en ligne maintenant », liste ou carte.
+- `/p/[id]` : profil public : présentation, particulier ou entreprise, badges de vérification, services et prix, réalisations (avant / après), avis, demande directe.
+- `/pro/profil` : le prestataire gère sa photo, sa présentation, ses services, ses réalisations et sa disponibilité.
+- Présence : l'application du prestataire signale « en ligne » chaque minute (`signaler_presence`).
+- Vérifications (`verif_identite`, `verif_entreprise`, `verif_competences`) : seule l'équipe peut les changer.
+- Avis et réclamations reliés aux missions : `noter_mission`, `reclamer_mission`.
+
+## Application installable
+
+Manifest complet, icônes, service worker (`public/sw.js`), page `/hors-ligne`. Dès la première visite, une fenêtre propose
+d'installer Yawilink (bouton officiel sur Android, explication en 2 gestes sur iPhone). Installée, elle s'ouvre en plein écran.

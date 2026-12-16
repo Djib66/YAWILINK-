@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { demanderPosition, distanceKm, formaterDistance } from '@/lib/position';
 import { trouverMetier } from '@/lib/metiers';
 import { ETAPES, gnf } from '@/lib/mission';
-import { BadgeCheck, Star } from 'lucide-react';
+import { BadgeCheck, ChevronRight, Star, Store } from 'lucide-react';
 import IconeMetier from '@/components/IconeMetier';
 
 const STATUTS = {
@@ -77,6 +77,14 @@ export default function EspacePro() {
         </div>
       )}
       {message && <div className="info">{message}</div>}
+      <Link href="/pro/profil" className="carte carte-lien" style={{ flexDirection: 'row', alignItems: 'center', gap: 14, background: 'linear-gradient(135deg, var(--vert-fonce), var(--vert))', color: '#fff', border: 'none' }}>
+        <span className="option-icone" style={{ color: '#fff' }}><Store size={24} /></span>
+        <span className="pile" style={{ gap: 2, flex: 1 }}>
+          <b style={{ fontSize: 16 }}>Mon profil sur la marketplace</b>
+          <span style={{ fontSize: 13.5, opacity: .9 }}>Services, prix, réalisations : soignez-le pour recevoir plus de clients.</span>
+        </span>
+        <ChevronRight size={20} />
+      </Link>
       <h1 style={{ fontSize: 24 }}>Mes missions</h1>
       <div className="grille3">
         <div className="carte" style={{ gap: 4, padding: 12 }}><b style={{ fontSize: 20 }}>{nb((x) => x.etape === 'a_accepter')}</b><span className="petit" style={{ fontSize: 12 }}>À accepter</span></div>
@@ -99,7 +107,7 @@ export default function EspacePro() {
               {x.latitude != null && p.latitude != null ? `${formaterDistance(distanceKm({ lat: p.latitude, lng: p.longitude }, { lat: x.latitude, lng: x.longitude }))} de l'atelier` : (x.repere || '')}
               {x.montant_total ? ` · ${gnf(x.montant_total)}` : ''}
             </span>
-            {aFaire && <span className="action-suivante">{x.etape === 'a_accepter' ? 'Accepter ou refuser ' : 'Continuer '}</span>}
+            {aFaire && <span className="action-suivante">{x.etape === 'a_accepter' ? 'Accepter ou refuser' : 'Continuer'} <ChevronRight size={15} style={{ verticalAlign: -3 }} /></span>}
           </Link>
         );
       })}

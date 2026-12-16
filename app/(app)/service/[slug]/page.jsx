@@ -9,7 +9,7 @@ import { compresserImage } from '@/lib/images';
 import { garderPosition } from '@/lib/position';
 import { assurerSession } from '@/lib/compte';
 import Retour from '@/components/Retour';
-import { Camera, Check, LocateFixed, MapPin, MapPinOff, PhoneCall, ShieldCheck, X } from 'lucide-react';
+import { Camera, Check, ChevronRight, LocateFixed, MapPin, MapPinOff, PhoneCall, ShieldCheck, Store, X } from 'lucide-react';
 import IconeMetier from '@/components/IconeMetier';
 
 const MAX_PHOTOS = 3;
@@ -66,6 +66,16 @@ function Choix({ metier, onEcrire }) {
         <span className="option-titre">Écrire et envoyer une photo</span>
         <span className="option-texte">Décrivez le problème, ajoutez une photo. Suivez ensuite chaque étape ici, dans l'application.</span>
       </button>
+
+      {/* Option 3 : choisir soi-même sur la marketplace */}
+      <Link href={`/prestataires?metier=${metier.slug}`} className="option option-ecrire" style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <span className="option-icone" aria-hidden style={{ margin: 0 }}><Store size={24} /></span>
+        <span className="pile" style={{ gap: 2, flex: 1 }}>
+          <span className="option-titre" style={{ fontSize: 17 }}>Voir les {metier.nom.toLowerCase()}s</span>
+          <span className="option-texte">Comparez les profils, les prix et les réalisations, puis choisissez.</span>
+        </span>
+        <ChevronRight size={20} />
+      </Link>
 
       <div className="info ligne" style={{ flexWrap: 'wrap', gap: '6px 14px' }}><span className="titre-icone"><ShieldCheck size={17} /> Professionnels vérifiés</span><span className="titre-icone"><Check size={17} /> Sans créer de compte</span></div>
     </>

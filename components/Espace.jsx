@@ -5,6 +5,7 @@ import Logo from '@/components/Logo';
 import Cloche from '@/components/Cloche';
 import Menu from '@/components/Menu';
 import PanneauAppel, { ouvrirAppel } from '@/components/Appel';
+import SignalPresence from '@/components/SignalPresence';
 import { BriefcaseBusiness, CircleUserRound, ClipboardList, House, Phone } from 'lucide-react';
 
 // Trois espaces bien séparés :
@@ -64,6 +65,7 @@ export default function Espace({ children }) {
             : <Link key={o.nom} href={o.href} className={`onglet-bas ${o.actif(chemin) ? 'on' : ''}`}><span aria-hidden>{o.icone}</span>{o.nom}</Link>))}
         </nav>
       )}
+      {espace === 'pro' && <SignalPresence />}
       <PanneauAppel />
     </div>
   );

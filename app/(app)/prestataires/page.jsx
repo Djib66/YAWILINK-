@@ -1,94 +1,162 @@
 'use client';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Search, Star, LayoutList, Map as MapIco, SlidersHorizontal, Siren } from 'lucide-react';
 import { supabase, initiales } from '@/lib/supabase';
-import { formaterDistance } from '@/lib/position';
+import { formaterDistance, positionGardee } from '@/lib/position';
+import { CATEGORIES, METIERS } from '@/lib/metiers';
+import { presence, prixDepuis } from '@/lib/marketplace';
 import Carte, { Legende } from '@/components/Carte';
-import { Retour, Chevron, Bouclier } from '@/components/Icones';
+import Retour from '@/components/Retour';
+import IconeMetier from '@/components/IconeMetier';
+import { BadgesVerification, Presence } from '@/components/Badges';
 
-function Liste() {
+function sansAccents(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+
+function Marketplace() {
   const params = useSearchParams();
-  const metier = params.get('metier');
+  const router = useRouter();
+  const metier = params.get('metier') || '';
   const commune = params.get('commune');
-  const lat = params.get('lat') ? Number(params.get('lat')) : null;
-  const lng = params.get('lng') ? Number(params.get('lng')) : null;
-  const aPosition = lat != null && lng != null;
-  const [titre, setTitre] = useState({ metier: '', commune: '' });
+  const [moi, setMoi] = useState(null);
   const [liste, setListe] = useState(null);
+  const [texte, setTexte] = useState('');
+  const [categorie, setCategorie] = useState('');
+  const [enLigneSeul, setEnLigneSeul] = useState(false);
   const [vue, setVue] = useState('liste');
   const [erreur, setErreur] = useState('');
 
   useEffect(() => {
-    async function charger() {
-      const { data: m } = await supabase.from('metiers').select('nom').eq('slug', metier).maybeSingle();
-      let lieu = aPosition ? 'Autour de vous' : 'Toutes les communes';
-      if (commune) {
-        const { data: c } = await supabase.from('communes').select('nom').eq('id', commune).maybeSingle();
-        lieu = c?.nom || lieu;
-      }
-      setTitre({ metier: m?.nom || '', commune: lieu });
-      if (!m) { setListe([]); return; }
+    const lat = params.get('lat'), lng = params.get('lng');
+    setMoi(lat && lng ? { lat: Number(lat), lng: Number(lng) } : positionGardee());
+  }, [params]);
 
-      // Sans position : on prend le centre de Conakry, la distance n'est pas affichée
-      const { data, error } = await supabase.rpc('prestataires_proches', {
-        p_metier: metier,
-        p_lat: aPosition ? lat : 9.59,
-        p_lng: aPosition ? lng : -13.63,
-        p_commune: commune ? Number(commune) : null,
+  useEffect(() => {
+    setListe(null); setErreur('');
+    (async () => {
+      const { data, error } = await supabase.rpc('marketplace', {
+        p_metier: metier || null, p_lat: moi?.lat ?? null, p_lng: moi?.lng ?? null,
+        p_commune: commune ? Number(commune) : null, p_recherche: null,
       });
-      if (error) setErreur(error.message);
-      setListe(data || []);
-    }
-    charger();
-  }, [metier, commune, lat, lng]); // eslint-disable-line react-hooks/exhaustive-deps
+      if (!error) { setListe(data || []); return; }
+      // Base pas encore mise à jour (0009) : ancienne liste, un métier à la fois
+      if (!metier) { setListe([]); setErreur('La marketplace sera disponible dès la mise à jour de la base (fichier supabase/A-EXECUTER-UNE-FOIS.sql).'); return; }
+      const r = await supabase.rpc('prestataires_proches', { p_metier: metier, p_lat: moi?.lat ?? 9.59, p_lng: moi?.lng ?? -13.63, p_commune: commune ? Number(commune) : null });
+      setListe((r.data || []).map((x) => ({ ...x, metier: METIERS.find((m) => m.slug === metier)?.nom, metier_slug: metier, distance_km: moi ? x.distance_km : null })));
+    })();
+  }, [metier, commune, moi]);
 
-  const points = (liste || []).map((p) => ({ lat: p.latitude, lng: p.longitude, type: 'presta', titre: p.nom, lien: `/p/${p.id}` }));
-  if (aPosition) points.push({ lat, lng, type: 'moi', titre: 'Vous êtes ici' });
+  const choisirMetier = (slug) => {
+    const q = new URLSearchParams(params.toString());
+    if (slug) q.set('metier', slug); else q.delete('metier');
+    router.replace(`/prestataires${q.toString() ? `?${q}` : ''}`, { scroll: false });
+  };
+
+  const affiches = useMemo(() => {
+    const q = sansAccents(texte.trim());
+    return (liste || []).filter((p) => {
+      if (enLigneSeul && !(p.en_ligne && p.disponible !== false)) return false;
+      if (categorie && METIERS.find((m) => m.slug === p.metier_slug)?.categorie !== categorie) return false;
+      if (q && !sansAccents(`${p.nom} ${p.metier} ${p.communes} ${p.entreprise_nom || ''} ${p.bio || ''}`).includes(q)) return false;
+      return true;
+    });
+  }, [liste, texte, categorie, enLigneSeul]);
+
+  const nomMetier = METIERS.find((m) => m.slug === metier)?.nom;
+  const metiersVisibles = categorie ? METIERS.filter((m) => m.categorie === categorie) : METIERS;
+  const points = affiches.filter((p) => p.latitude != null).map((p) => ({ lat: p.latitude, lng: p.longitude, type: 'presta', titre: p.nom, lien: `/p/${p.id}` }));
+  if (moi) points.push({ ...moi, type: 'moi', titre: 'Vous êtes ici' });
 
   return (
     <>
-      <div className="ligne">
-        <Link href={`/rechercher?metier=${metier || ''}`} className="retour" aria-label="Retour"><Retour /></Link>
+      <div className="entete-page">
+        <Retour secours="/app" />
         <div className="pile" style={{ gap: 2 }}>
-          <h1 style={{ fontSize: 20 }}>{titre.metier}</h1>
-          <span className="petit">{titre.commune} · prestataires vérifiés</span>
+          <h1>{nomMetier ? `${nomMetier}s près de vous` : 'Les prestataires Yawilink'}</h1>
+          <span className="sous">Profils vérifiés, avec leurs services, leurs prix et leurs réalisations.</span>
         </div>
       </div>
-      <div className="onglets">
-        <button className={`onglet ${vue === 'liste' ? 'on' : ''}`} onClick={() => setVue('liste')}>Liste</button>
-        <button className={`onglet ${vue === 'carte' ? 'on' : ''}`} onClick={() => setVue('carte')}>Carte</button>
-      </div>
-      {erreur && <div className="erreur">{erreur}</div>}
-      {liste === null && <p className="vide">Chargement…</p>}
-      {liste?.length === 0 && <p className="vide">Aucun prestataire vérifié ici pour le moment.</p>}
 
-      {vue === 'carte' && liste?.length > 0 && (
+      <label className="ligne" style={{ position: 'relative', gap: 0 }}>
+        <Search size={18} style={{ position: 'absolute', left: 14, color: 'var(--gris)' }} aria-hidden />
+        <input type="search" placeholder="Nom, service, quartier…" value={texte} onChange={(e) => setTexte(e.target.value)} style={{ paddingLeft: 42 }} aria-label="Rechercher un prestataire" />
+      </label>
+
+      <div className="filtres" role="tablist" aria-label="Catégories">
+        <button className={`puce ${!categorie ? 'on' : ''}`} onClick={() => { setCategorie(''); }}>Tout</button>
+        {CATEGORIES.map((c) => <button key={c.id} className={`puce ${categorie === c.id ? 'on' : ''}`} onClick={() => { setCategorie(c.id); if (metier && METIERS.find((m) => m.slug === metier)?.categorie !== c.id) choisirMetier(''); }}>{c.nom}</button>)}
+      </div>
+      <div className="filtres" aria-label="Métiers">
+        <button className={`puce ${!metier ? 'on' : ''}`} onClick={() => choisirMetier('')}><SlidersHorizontal size={15} /> Tous les métiers</button>
+        {metiersVisibles.map((m) => (
+          <button key={m.slug} className={`puce ${metier === m.slug ? 'on' : ''}`} onClick={() => choisirMetier(m.slug)}>
+            <IconeMetier slug={m.slug} nu taille={28} /> {m.nom}
+          </button>
+        ))}
+      </div>
+
+      <label className="interrupteur carte" style={{ padding: '12px 16px', flexDirection: 'row' }}>
+        <span className="presence on" style={{ fontSize: 15, color: 'var(--encre)' }}><i /> En ligne maintenant seulement</span>
+        <input type="checkbox" checked={enLigneSeul} onChange={(e) => setEnLigneSeul(e.target.checked)} />
+      </label>
+
+      <div className="onglets">
+        <button className={`onglet ${vue === 'liste' ? 'on' : ''}`} onClick={() => setVue('liste')}><LayoutList size={16} className="ico-inline" />Liste</button>
+        <button className={`onglet ${vue === 'carte' ? 'on' : ''}`} onClick={() => setVue('carte')}><MapIco size={16} className="ico-inline" />Carte</button>
+      </div>
+
+      {erreur && <div className="alerte-demo">{erreur}</div>}
+      {liste === null && <p className="vide">Chargement…</p>}
+      {liste && affiches.length === 0 && !erreur && <p className="vide">Aucun prestataire ne correspond. Essayez un autre métier ou appelez Yawilink : on trouve pour vous.</p>}
+
+      {vue === 'carte' && affiches.length > 0 && (
         <div className="pile">
-          <Carte points={points} hauteur={420} />
-          <Legende elements={aPosition ? [['presta', 'Prestataires'], ['moi', 'Vous']] : [['presta', 'Prestataires']]} />
-          <p className="petit">Touchez un point pour voir le prestataire.</p>
+          <Carte points={points} hauteur={460} />
+          <Legende elements={moi ? [['presta', 'Prestataires'], ['moi', 'Vous']] : [['presta', 'Prestataires']]} />
+          <p className="petit">Touchez un point pour ouvrir le profil.</p>
         </div>
       )}
 
-      {vue === 'liste' && liste?.map((p) => (
-        <Link key={p.id} href={`/p/${p.id}${aPosition ? `?lat=${lat}&lng=${lng}` : ''}`} className="carte" style={{ flexDirection: 'row', alignItems: 'center', gap: 14, textDecoration: 'none', color: 'inherit', padding: 14 }}>
-          {p.photo_url ? <img src={p.photo_url} alt="" className="avatar" /> : <div className="avatar">{initiales(p.nom)}</div>}
-          <div className="pile" style={{ gap: 5, flex: 1, minWidth: 0 }}>
-            <span style={{ fontSize: 16, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}>{p.nom} {p.demo ? <span className="badge badge-demo">Exemple</span> : <span title="Vérifié" style={{ color: 'var(--vert)', display: 'inline-flex' }}><Bouclier taille={16} /></span>}</span>
-            <span className="petit">{p.nb_avis ? <><span className="note">★ {p.note_moyenne}</span> · {p.nb_avis} avis</> : 'Nouveau · pas encore d\'avis'}</span>
-            <span className="petit">{p.communes}</span>
-          </div>
-          {aPosition && p.distance_km != null
-            ? <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--vert)', whiteSpace: 'nowrap' }}>{formaterDistance(p.distance_km)}</span>
-            : <span className="petit" aria-hidden="true"><Chevron taille={18} /></span>}
-        </Link>
-      ))}
-      <p className="petit" style={{ textAlign: 'center' }}>Seuls les prestataires validés par notre équipe apparaissent ici.</p>
+      {vue === 'liste' && affiches.map((p) => {
+        const pres = presence(p.derniere_activite);
+        const apercu = (p.apercu || []).filter(Boolean);
+        return (
+          <Link key={p.id} href={`/p/${p.id}`} className="carte carte-lien carte-presta">
+            {apercu.length > 0 && (
+              <div className={`carte-presta-photos ${apercu.length === 1 ? 'une' : ''}`}>
+                {apercu.slice(0, 3).map((u, i) => <img key={u} src={u} alt="" loading="lazy" style={apercu.length === 2 && i === 1 ? { gridRow: '1 / 3' } : undefined} />)}
+              </div>
+            )}
+            <div className="carte-presta-corps">
+              {p.photo_url ? <img src={p.photo_url} alt="" className="avatar" /> : <div className="avatar">{initiales(p.nom)}</div>}
+              <div className="pile" style={{ gap: 5, flex: 1, minWidth: 0 }}>
+                <span className="entete" style={{ alignItems: 'flex-start' }}>
+                  <b style={{ fontSize: 16 }}>{p.nom}</b>
+                  {moi && p.distance_km != null && <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--vert)', whiteSpace: 'nowrap' }}>{formaterDistance(p.distance_km)}</span>}
+                </span>
+                <span className="petit titre-icone" style={{ color: '#2E3340', fontWeight: 600 }}><IconeMetier slug={p.metier_slug} nu taille={28} /> {p.metier}{p.type_compte === 'entreprise' ? ' · Entreprise' : ''}</span>
+                <span className="ligne" style={{ gap: 10, flexWrap: 'wrap' }}>
+                  {p.nb_avis ? <span className="note-etoiles" style={{ fontSize: 13 }}><Star size={14} /> {p.note_moyenne} <span className="petit" style={{ fontWeight: 400 }}>({p.nb_avis})</span></span> : <span className="petit">Nouveau</span>}
+                  {p.nb_terminees > 0 && <span className="petit">{p.nb_terminees} interventions</span>}
+                  {'derniere_activite' in p && !p.demo && <Presence derniere={p.derniere_activite} disponible={p.disponible} info={pres} />}
+                </span>
+                <BadgesVerification p={p} compact />
+                <span className="entete" style={{ marginTop: 2 }}>
+                  <span className="petit" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.communes}</span>
+                  {prixDepuis(p.prix_min) && <b style={{ fontSize: 13.5, color: 'var(--vert-texte)', whiteSpace: 'nowrap' }}>{prixDepuis(p.prix_min)}</b>}
+                </span>
+                {p.intervient_urgence && <span className="petit titre-icone" style={{ color: '#B54708' }}><Siren size={14} style={{ color: '#B54708' }} /> Urgences acceptées</span>}
+              </div>
+            </div>
+          </Link>
+        );
+      })}
+      <p className="petit" style={{ textAlign: 'center' }}>Seuls les prestataires validés par l'équipe Yawilink apparaissent ici.</p>
     </>
   );
 }
 
 export default function Page() {
-  return <Suspense fallback={<p className="vide">Chargement…</p>}><Liste /></Suspense>;
+  return <Suspense fallback={<p className="vide">Chargement…</p>}><Marketplace /></Suspense>;
 }

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { CATEGORIES, METIERS } from '@/lib/metiers';
 import { lienAppel } from '@/lib/config';
-import { PhoneCall } from 'lucide-react';
+import { ChevronRight, PhoneCall, Store } from 'lucide-react';
 import IconeMetier from '@/components/IconeMetier';
 
 function sansAccents(t) {
@@ -26,6 +26,15 @@ export default function Accueil() {
         <h1>De quoi avez-vous besoin ?</h1>
         <p className="sous">Choisissez un métier. On vous envoie le professionnel le plus proche.</p>
       </div>
+
+      <Link href="/prestataires" className="carte carte-lien" style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 }}>
+        <span className="ico-metier" style={{ width: 46, height: 46, borderRadius: 14, background: 'var(--vert-clair)', color: 'var(--vert)' }}><Store size={22} /></span>
+        <span className="pile" style={{ gap: 2, flex: 1 }}>
+          <b style={{ fontSize: 15.5 }}>Choisir moi-même mon prestataire</b>
+          <span className="petit">Profils vérifiés, prix, réalisations et avis</span>
+        </span>
+        <ChevronRight size={20} style={{ color: 'var(--gris)' }} />
+      </Link>
 
       <input
         type="search"

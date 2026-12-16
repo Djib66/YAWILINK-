@@ -440,3 +440,77 @@ label { font-size: 13.5px; color: #2E3340; }
 .tableau-bord > div { box-shadow: var(--ombre-1); }
 .suivi-point svg { width: 15px; height: 15px; }
 .frise-rond svg { width: 16px; height: 16px; }
+
+/* ===== Marketplace : badges, présence, services, réalisations ===== */
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge-entreprise { background: #E8F0FE; color: #1D4ED8; }
+.badge-competences { background: #FFF3CC; color: #7A5600; }
+.type-compte { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #2E3340; }
+.presence { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--gris); }
+.presence i { width: 8px; height: 8px; border-radius: 50%; background: #B8B2A3; }
+.presence.on { color: var(--vert); }
+.presence.on i { background: #12B76A; box-shadow: 0 0 0 3px rgba(18,183,106,.18); animation: pouls 2s infinite; }
+.presence.indispo i { background: var(--rouge); }
+
+.profil-tete { position: relative; overflow: hidden; padding: 0; gap: 0; }
+.profil-couverture { height: 96px; background: linear-gradient(135deg, var(--vert-fonce), var(--vert)); position: relative; }
+.profil-couverture::after { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.12) 1px, transparent 1px); background-size: 16px 16px; }
+.profil-corps { padding: 0 18px 18px; display: flex; flex-direction: column; gap: 10px; }
+.profil-photo { width: 92px; height: 92px; border-radius: 24px; border: 4px solid #fff; margin-top: -46px; position: relative; z-index: 1; box-shadow: var(--ombre-2); background: var(--vert-clair); color: var(--vert); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 28px; object-fit: cover; }
+.chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.chiffres > div { background: var(--fond); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.chiffres b { font-size: 18px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.chiffres span { font-size: 12px; color: var(--gris); }
+
+.service-ligne { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--bord); }
+.service-ligne:first-of-type { border-top: none; padding-top: 0; }
+.service-ligne b { font-size: 15px; }
+.service-prix { font-size: 14px; font-weight: 700; color: var(--vert-texte); white-space: nowrap; text-align: right; }
+
+.galerie { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.realisation { font: inherit; text-align: left; border: 1px solid var(--bord); background: #fff; border-radius: 14px; overflow: hidden; padding: 0; cursor: pointer; display: flex; flex-direction: column; box-shadow: var(--ombre-1); color: var(--encre); }
+.realisation img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: #E8E3D6; }
+.realisation span { padding: 8px 10px; font-size: 13px; font-weight: 600; }
+.realisation .avant-apres { position: absolute; }
+.visionneuse { position: fixed; inset: 0; z-index: 3000; background: rgba(10,12,16,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; color: #fff; }
+.visionneuse img { max-width: min(100%, 900px); max-height: 62vh; border-radius: 14px; object-fit: contain; }
+.visionneuse .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 900px; width: 100%; }
+.visionneuse .duo img { width: 100%; max-height: 52vh; object-fit: cover; }
+.visionneuse figcaption { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; opacity: .8; margin-top: 4px; }
+.visionneuse .fermer { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(255,255,255,.14); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+.carte-presta { padding: 0; overflow: hidden; gap: 0; text-decoration: none; color: inherit; }
+.carte-presta:hover { color: inherit; }
+.carte-presta-photos { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 74px 74px; gap: 2px; height: 150px; overflow: hidden; background: #E8E3D6; }
+.carte-presta-photos.une { grid-template-rows: 150px; }
+.carte-presta-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.carte-presta-photos img:first-child { grid-row: 1 / 3; }
+.carte-presta-photos.une img:first-child { grid-column: 1 / 3; grid-row: 1; }
+.carte-presta-corps { padding: 14px; display: flex; gap: 12px; }
+.carte-presta-corps .avatar { width: 52px; height: 52px; border-radius: 14px; }
+.filtres { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; margin: 0 -20px; padding-left: 20px; padding-right: 20px; scrollbar-width: none; }
+.filtres::-webkit-scrollbar { display: none; }
+.filtres .puce { white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 6px; }
+.interrupteur { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.interrupteur input { appearance: none; -webkit-appearance: none; width: 48px; height: 28px; border-radius: 14px; background: #D5CFC1; position: relative; flex: none; cursor: pointer; transition: background .2s; border: none; box-shadow: none; padding: 0; }
+.interrupteur input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .2s; }
+.interrupteur input:checked { background: var(--vert); }
+.interrupteur input:checked::after { transform: translateX(20px); }
+.barre-action { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 40; }
+.section-titre-app { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+
+/* ===== Installation de l'application ===== */
+.installer { gap: 14px; text-align: center; }
+.installer-atouts { list-style: none; margin: 0; padding: 12px 14px; background: var(--fond); border-radius: 14px; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.installer-atouts li { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.installer-atouts svg { color: var(--vert); flex: none; }
+.installer-etapes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.installer-etapes li { display: flex; align-items: center; gap: 12px; font-size: 15px; background: var(--vert-clair); border-radius: 14px; padding: 12px 14px; }
+.installer-etapes li > span { width: 28px; height: 28px; border-radius: 50%; background: var(--vert); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none; }
+/* Application installée : on tient compte de l'encoche et de la barre du téléphone */
+@media (display-mode: standalone) {
+  .barre { padding-top: env(safe-area-inset-top); }
+  .pied-app { display: none; }
+}
+.service-ligne > span:first-child { flex: 1; min-width: 0; }
+.service-ligne .service-prix { white-space: normal; }
