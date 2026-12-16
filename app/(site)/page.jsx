@@ -7,6 +7,8 @@ import { Camera, Document, Portefeuille, Personnes, Cadenas, Casque, Croissance,
 import { EcranSuivi, EcranDevis, EcranFacture } from '@/components/site/Maquettes';
 import Apparition from '@/components/site/Apparition';
 import RechercheMetier from '@/components/site/RechercheMetier';
+import { traduire } from '@/lib/traductions';
+import { lireLangue } from '@/lib/langueServeur';
 
 export const metadata = {
   title: 'Yawilink — La solution à votre problème, tout près de vous. Conakry, 24h/24',
@@ -15,67 +17,71 @@ export const metadata = {
 
 // Les problèmes de tous les jours que Yawilink règle (affichés tout en haut)
 const PROBLEMES = [
-  ['🚗', 'Voiture en panne en route', 'mecanique'],
-  ['🚰', "Fuite ou plus d'eau", 'plomberie'],
-  ['⚡', 'Plus de courant', 'electricite'],
-  ['❄️', 'Clim ou frigo en panne', 'climatisation'],
-  ['🔥', 'Portail à souder', 'soudure'],
-  ['🪚', 'Porte, lit, meuble', 'menuiserie'],
-  ['💈', 'Coiffure à domicile', 'coiffure'],
-  ['🧹', 'Femme de ménage', 'menage'],
-  ['🍲', 'Cuisinier pour une fête', 'cuisine'],
-  ['📷', 'Photographe pour une cérémonie', 'photographe'],
+  ['🚗', 'Voiture en panne en route', 'mecanique', 'pb_voiture'],
+  ['🚰', "Fuite ou plus d'eau", 'plomberie', 'pb_eau'],
+  ['⚡', 'Plus de courant', 'electricite', 'pb_courant'],
+  ['❄️', 'Clim ou frigo en panne', 'climatisation', 'pb_clim'],
+  ['🔥', 'Portail à souder', 'soudure', 'pb_soudure'],
+  ['🪚', 'Porte, lit, meuble', 'menuiserie', 'pb_menuiserie'],
+  ['💈', 'Coiffure à domicile', 'coiffure', 'pb_coiffure'],
+  ['🧹', 'Femme de ménage', 'menage', 'pb_menage'],
+  ['🍲', 'Cuisinier pour une fête', 'cuisine', 'pb_cuisine'],
+  ['📷', 'Photographe pour une cérémonie', 'photographe', 'pb_photo'],
 ];
 
 // Où que vous soyez : sur la route, à la maison, pour vous et votre famille
 const SITUATIONS = [
   {
     ico: <Voiture key="i" taille={28} />,
+    cle: 'sit_route',
     titre: 'Sur la route',
     texte: 'Vous êtes en déplacement et la voiture tombe en panne ? Restez où vous êtes : on vous envoie le mécanicien ou la dépanneuse le plus proche.',
     metiers: ['mecanique', 'vulcanisation', 'electricite-auto', 'remorquage'],
   },
   {
     ico: <Maison key="i" taille={28} />,
+    cle: 'sit_maison',
     titre: 'À la maison ou au bureau',
     texte: "Plus d'eau, plus de courant, la clim qui chauffe, le portail cassé, la porte qui ne ferme plus : un artisan vérifié arrive vite.",
     metiers: ['plomberie', 'electricite', 'climatisation', 'soudure', 'menuiserie', 'groupe-electrogene'],
   },
   {
     ico: <Coeur key="i" taille={28} />,
+    cle: 'sit_famille',
     titre: 'Pour vous et votre famille',
     texte: "Coiffure, tresses, couture, ménage, un cuisinier pour le baptême, un photographe pour le mariage ou une cérémonie officielle : on s'occupe de vous, chez vous.",
     metiers: ['coiffure', 'tresses', 'couture', 'menage', 'cuisine', 'photographe'],
   },
 ];
 
-export default function Accueil() {
+export default async function Accueil() {
+  const langue = await lireLangue();
+  const t = (cle) => traduire(cle, langue);
   return (
     <>
       {/* ================= Hero ================= */}
       <section className="s-hero">
         <div className="s-conteneur s-hero-grille">
           <div>
-            <span className="s-badge-lancement"><b>Nouveau</b> Lancement à Conakry</span>
-            <h1>La solution à votre problème, <span className="s-vert">tout près</span> de vous.</h1>
+            <span className="s-badge-lancement"><b>{t('badge_nouveau')}</b> {t('badge_lancement')}</span>
+            <h1>{t('titre_debut')} <span className="s-vert">{t('titre_vert')}</span> {t('titre_fin')}</h1>
             <p className="s-hero-texte">
-              En route, à la maison ou pour votre famille : un seul appel, et Yawilink vous envoie l'artisan vérifié le plus proche.
-              Vous suivez la mission du début jusqu'à la fin et vous recevez la facture dans l'application.
+              {t('hero_texte')}
             </p>
             <ul className="s-problemes" aria-label="Exemples de problèmes réglés par Yawilink">
-              {PROBLEMES.map(([ico, nom, slug]) => (
-                <li key={slug}><Link href={`/service/${slug}`}>{nom}</Link></li>
+              {PROBLEMES.map(([, , slug, cle]) => (
+                <li key={slug}><Link href={`/service/${slug}`}>{t(cle)}</Link></li>
               ))}
             </ul>
             <div className="s-boutons">
-              <a href={lienAppel()} className="s-btn s-btn-vert s-btn-grand"><Telephone taille={20} /> Appeler maintenant, 24h/24</a>
-              <Link href="/app" className="s-btn s-btn-blanc">Faire une demande en ligne <Fleche taille={18} /></Link>
+              <a href={lienAppel()} className="s-btn s-btn-vert s-btn-grand"><Telephone taille={20} /> {t('appeler_maintenant')}</a>
+              <Link href="/app" className="s-btn s-btn-blanc">{t('demande_en_ligne')} <Fleche taille={18} /></Link>
             </div>
-            <p className="s-hero-note">Le plus simple, c'est d'appeler : expliquez votre problème, notre équipe s'occupe du reste.</p>
+            <p className="s-hero-note">{t('hero_note')}</p>
             <div className="s-garanties">
-              <span><Bouclier taille={18} /> Artisans vérifiés</span>
-              <span><Coche taille={18} /> Sans inscription</span>
-              <span><Horloge taille={18} /> 7j/7, 24h/24</span>
+              <span><Bouclier taille={18} /> {t('garantie_verifies')}</span>
+              <span><Coche taille={18} /> {t('garantie_inscription')}</span>
+              <span><Horloge taille={18} /> {t('garantie_horaires')}</span>
             </div>
           </div>
           <div className="s-hero-visuel">
@@ -104,23 +110,23 @@ export default function Accueil() {
       <section className="s-section s-section-serree">
         <div className="s-conteneur">
           <Apparition className="s-titre centre">
-            <span className="s-surtitre">Où que vous soyez</span>
-            <h2>Un problème ? Il y a une solution, et elle est tout près.</h2>
-            <p>Sur la route, chez vous ou pour un événement en famille : dites-nous ce qui se passe, on trouve la bonne personne.</p>
+            <span className="s-surtitre">{t('situations_surtitre')}</span>
+            <h2>{t('situations_titre')}</h2>
+            <p>{t('situations_texte')}</p>
           </Apparition>
           <div className="s-situations">
             {SITUATIONS.map((sit, i) => (
               <Apparition key={sit.titre} className="s-situation" delai={i * 90}>
                 <span className="s-ico">{sit.ico}</span>
-                <h3>{sit.titre}</h3>
-                <p>{sit.texte}</p>
+                <h3>{t(`${sit.cle}_titre`)}</h3>
+                <p>{t(`${sit.cle}_texte`)}</p>
                 <div className="s-situation-metiers">
                   {sit.metiers.map((slug) => {
                     const m = METIERS.find((x) => x.slug === slug);
                     return <Link key={slug} href={`/service/${slug}`}>{m.nom}</Link>;
                   })}
                 </div>
-                <a href={lienAppel()} className="s-situation-appel"><Telephone taille={16} /> Appeler pour ce problème</a>
+                <a href={lienAppel()} className="s-situation-appel"><Telephone taille={16} /> {t('appeler_probleme')}</a>
               </Apparition>
             ))}
           </div>
@@ -133,8 +139,8 @@ export default function Accueil() {
         <Apparition className="s-bande-appel">
           <span className="s-bande-ico"><Telephone taille={30} /></span>
           <div className="s-bande-texte">
-            <h2>Le plus rapide : appelez-nous.</h2>
-            <p>Pas besoin de compte ni d'application. Un conseiller vous répond jour et nuit, comprend votre problème et vous envoie l'artisan le plus proche.</p>
+            <h2>{t('bandeau_titre')}</h2>
+            <p>{t('bandeau_texte')}</p>
           </div>
           <a href={lienAppel()} className="s-btn s-btn-jaune s-btn-grand"><Telephone taille={20} /> {TELEPHONE_YAWILINK}</a>
         </Apparition>
@@ -287,12 +293,12 @@ export default function Accueil() {
         <div className="s-conteneur">
           <Apparition className="s-cta">
             <div style={{ position: 'relative', zIndex: 1 }}>
-              <h2>Un problème ?<br />On vous envoie la solution.</h2>
-              <p>Appelez-nous, jour et nuit. Ou décrivez-le en une minute dans l'application.</p>
+              <h2>{t('fin_titre_1')}<br />{t('fin_titre_2')}</h2>
+              <p>{t('fin_texte')}</p>
             </div>
             <div className="s-boutons">
               <a href={lienAppel()} className="s-btn s-btn-jaune s-btn-grand"><Telephone taille={20} /> Appeler {TELEPHONE_YAWILINK}</a>
-              <Link href="/app" className="s-btn s-btn-contour-clair">Faire une demande en ligne <Fleche taille={18} /></Link>
+              <Link href="/app" className="s-btn s-btn-contour-clair">{t('demande_en_ligne')} <Fleche taille={18} /></Link>
             </div>
           </Apparition>
         </div>

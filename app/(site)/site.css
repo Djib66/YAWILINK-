@@ -497,3 +497,18 @@
 .s-reclamation a { color: var(--vert); font-weight: 600; }
 @media (max-width: 1000px) { .s-reclamation { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .s-reclamation { grid-template-columns: 1fr; } .s-reclamation li { flex-direction: row; } .s-reclamation-num { flex: none; } }
+
+/* ---------- Langues ---------- */
+.s-langue select { height: 40px; padding: 0 10px; border: 1px solid var(--bord); border-radius: 10px; background: #fff; font: inherit; font-weight: 600; font-size: 14px; color: var(--encre); cursor: pointer; }
+.s-cache-visuel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.s-langues-cartes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.s-langue-carte { background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.s-langue-carte small { color: var(--gris); font-size: 14px; }
+.s-langue-barre { height: 8px; border-radius: 8px; background: var(--vert-clair); overflow: hidden; }
+.s-langue-barre span { display: block; height: 100%; background: var(--vert); }
+.s-langues-tableau { overflow-x: auto; background: #fff; border: 1px solid var(--bord); border-radius: 16px; }
+.s-langues-tableau table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.s-langues-tableau th, .s-langues-tableau td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--bord); min-width: 220px; line-height: 1.5; }
+.s-langues-tableau th { background: #FBF9F4; position: sticky; top: 0; }
+@media (max-width: 760px) { .s-langues-cartes { grid-template-columns: 1fr; } }
+.s-legal.s-legal-large > * { max-width: none; }

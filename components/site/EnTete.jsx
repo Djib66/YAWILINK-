@@ -6,17 +6,20 @@ import Logo from '@/components/Logo';
 import { Menu, Fermer } from '@/components/site/Icones';
 import { Fleche, Telephone } from '@/components/Icones';
 import { lienAppel, TELEPHONE_YAWILINK } from '@/lib/config';
+import { traduire } from '@/lib/traductions';
+import ChoixLangue from '@/components/site/ChoixLangue';
 
 export const NAVIGATION = [
-  { href: '/services', nom: 'Services' },
-  { href: '/comment-ca-marche', nom: 'Comment ça marche' },
-  { href: '/devenir-prestataire', nom: 'Devenir prestataire' },
-  { href: '/a-propos', nom: 'À propos' },
-  { href: '/contact', nom: 'Contact' },
+  { href: '/services', cle: 'nav_services' },
+  { href: '/comment-ca-marche', cle: 'nav_comment' },
+  { href: '/devenir-prestataire', cle: 'nav_devenir' },
+  { href: '/a-propos', cle: 'nav_apropos' },
+  { href: '/contact', cle: 'nav_contact' },
 ];
 
 // En-tête du site : transparent en haut de page, blanc dès qu'on défile ; menu plein écran sur mobile
-export default function EnTete() {
+export default function EnTete({ langue = 'fr' }) {
+  const t = (cle) => traduire(cle, langue);
   const chemin = usePathname();
   const [defile, setDefile] = useState(false);
   const [ouvert, setOuvert] = useState(false);
@@ -39,12 +42,13 @@ export default function EnTete() {
         <Logo taille={26} />
         <nav className="s-nav" aria-label="Navigation principale">
           {NAVIGATION.map((n) => (
-            <Link key={n.href} href={n.href} className={chemin === n.href ? 'actif' : ''}>{n.nom}</Link>
+            <Link key={n.href} href={n.href} className={chemin === n.href ? 'actif' : ''}>{t(n.cle)}</Link>
           ))}
         </nav>
         <div className="s-entete-actions">
-          <Link href="/pro/connexion?mode=connexion" className="s-lien-discret">Espace prestataire</Link>
-          <a href={lienAppel()} className="s-btn s-btn-vert s-btn-petit s-entete-appel"><Telephone taille={16} /> <span>Appeler<span className="s-court"> 24h/24</span></span></a>
+          <ChoixLangue langue={langue} />
+          <Link href="/pro/connexion?mode=connexion" className="s-lien-discret">{t('espace_prestataire')}</Link>
+          <a href={lienAppel()} className="s-btn s-btn-vert s-btn-petit s-entete-appel"><Telephone taille={16} /> <span>{t('appeler')}<span className="s-court"> 24h/24</span></span></a>
           <button className="s-burger" onClick={() => setOuvert((o) => !o)} aria-label={ouvert ? 'Fermer le menu' : 'Ouvrir le menu'} aria-expanded={ouvert}>
             {ouvert ? <Fermer taille={24} /> : <Menu taille={24} />}
           </button>
@@ -53,17 +57,17 @@ export default function EnTete() {
       {ouvert && (
         <div className="s-mobile">
           <nav aria-label="Navigation mobile">
-            <Link href="/">Accueil <Fleche taille={18} /></Link>
+            <Link href="/">{t('nav_accueil')} <Fleche taille={18} /></Link>
             {NAVIGATION.map((n) => (
-              <Link key={n.href} href={n.href}>{n.nom} <Fleche taille={18} /></Link>
+              <Link key={n.href} href={n.href}>{t(n.cle)} <Fleche taille={18} /></Link>
             ))}
-            <Link href="/mes-demandes">Suivre ma demande <Fleche taille={18} /></Link>
+            <Link href="/mes-demandes">{t('nav_suivre')} <Fleche taille={18} /></Link>
           </nav>
           <div className="s-mobile-actions">
-            <a href={lienAppel()} className="s-btn s-btn-vert"><Telephone taille={18} /> Appeler 24h/24</a>
-            <Link href="/app" className="s-btn s-btn-blanc">Faire une demande en ligne</Link>
-            <Link href="/pro/connexion?mode=connexion" className="s-btn s-btn-contour">Espace prestataire</Link>
-            <p className="s-mobile-info">Centre d'appel ouvert jour et nuit, 7j/7 · {TELEPHONE_YAWILINK}</p>
+            <a href={lienAppel()} className="s-btn s-btn-vert"><Telephone taille={18} /> {t('appeler_24h')}</a>
+            <Link href="/app" className="s-btn s-btn-blanc">{t('demande_en_ligne')}</Link>
+            <Link href="/pro/connexion?mode=connexion" className="s-btn s-btn-contour">{t('espace_prestataire')}</Link>
+            <p className="s-mobile-info">{t('centre_ouvert')} · {TELEPHONE_YAWILINK}</p>
           </div>
         </div>
       )}
