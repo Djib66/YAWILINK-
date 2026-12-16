@@ -18,6 +18,16 @@
   Vous pouvez expliquer, lire et proposer, mais vous ne modifiez rien tant que
   l'accord n'est pas donné.
 
+## 1 bis. Au début de chaque session : le bilan
+
+Avant toute nouvelle tâche, l'agent :
+1. récupère tout (`git fetch --all`) ;
+2. regarde ce qui a changé depuis la dernière fois : nouveaux commits sur `main`,
+   nouvelles branches, Pull Requests ouvertes ;
+3. fait un **bilan court en français** au développeur principal : qui a changé
+   quoi, sur quelle branche, et si quelque chose risque de casser ;
+4. attend son accord avant d'avancer.
+
 ## 2. Branches : ne jamais écraser le travail de l'autre
 
 - **Ne jamais pousser sur `main`.** `main` reçoit le travail uniquement par une
