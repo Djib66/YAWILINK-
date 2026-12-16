@@ -1,8 +1,8 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { supabase, lienWhatsApp, masquerNumero, initiales } from '@/lib/supabase';
+import { supabase, lienWhatsApp, initiales } from '@/lib/supabase';
 import { trouverMetier } from '@/lib/metiers';
-import { ArrowLeft, Eye, MessageCircle, Search, X } from 'lucide-react';
+import { ArrowLeft, MessageCircle, Search, X } from 'lucide-react';
 
 const LIB = { nouvelle: 'Nouvelle', en_traitement: 'En traitement', assignee: 'Chez le prestataire', terminee: 'Terminée', annulee: 'Annulée' };
 const jour = (d) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -12,7 +12,6 @@ export default function Clients() {
   const [demandes, setDemandes] = useState(null);
   const [q, setQ] = useState('');
   const [ouvert, setOuvert] = useState(null);
-  const [voir, setVoir] = useState(false);
 
   useEffect(() => {
     supabase.from('requetes').select('id, client_telephone, client_nom, client_user_id, metier_slug, description, statut, created_at')
@@ -36,12 +35,12 @@ export default function Clients() {
   if (c) {
     return (
       <div className="pile" style={{ gap: 14 }}>
-        <button className="btn btn-blanc btn-petit ck-retour" onClick={() => { setOuvert(null); setVoir(false); }}><ArrowLeft size={18} /> Clients</button>
+        <button className="btn btn-blanc btn-petit ck-retour" onClick={() => { setOuvert(null); }}><ArrowLeft size={18} /> Clients</button>
         <div className="carte ck-fiche-tete">
           <span className="avatar" style={{ width: 64, height: 64, fontSize: 20 }}>{initiales(c.nom || 'Client')}</span>
           <div className="pile" style={{ gap: 4 }}>
             <h1 style={{ fontSize: 22 }}>{c.nom || 'Client sans nom'}</h1>
-            <span className="petit">{voir ? c.tel : masquerNumero(c.tel)} <button className="lien-btn" onClick={() => setVoir(!voir)}><Eye size={14} /> {voir ? 'Cacher' : 'Voir'}</button></span>
+            <span className="petit"><a href={`tel:${c.tel.replace(/\s/g, '')}`}>{c.tel}</a></span>
             <span className="petit">{c.demandes.length} demande(s) · client depuis le {jour(c.demandes[c.demandes.length - 1].created_at)}</span>
           </div>
         </div>
@@ -72,7 +71,7 @@ export default function Clients() {
               <span className="avatar">{initiales(x.nom || 'Client')}</span>
               <span className="ck-membre-txt">
                 <b>{x.nom || 'Client sans nom'}</b>
-                <small>{masquerNumero(x.tel)}</small>
+                <small>{x.tel}</small>
                 <small>Dernière demande le {jour(x.demandes[0].created_at)}</small>
               </span>
               <span className="ck-statut gris">{x.demandes.length} demande{x.demandes.length > 1 ? 's' : ''}</span>

@@ -37,6 +37,15 @@ désactivée.
 - Administration « cockpit » faite (16 déc.) : état, recherche, « À faire
   maintenant », chiffres du jour, 14 jours, fiches prestataires (valider,
   refuser, suspendre, réactiver, badges de vérification), clients.
+- **Vision** : une plateforme de services de type « freelance ». Chacun peut
+  proposer ses services, quels qu'ils soient (réparation, formation, crypto,
+  dépannage…). Le client contacte le prestataire directement, ou demande à
+  Yawilink de le mettre en relation. Devis, paiements, suivi en route
+  (position, proche ou loin) et notifications même application fermée.
+- Menu ☰ selon le compte : admin (Administration, voir côté client,
+  déconnexion), prestataire (missions, profil, contact), visiteur (chercher,
+  demander, se connecter, proposer ses services).
+- Numéros affichés en entier dans l'administration (pas de masque).
 - **Pas pour le moment** : chiffrement des numéros, IA (admin ou support),
   Google Maps payant. Cartes et adresses : outils libres et gratuits
   (OpenStreetMap).

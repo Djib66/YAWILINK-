@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { supabase, lienWhatsApp, masquerNumero, initiales } from '@/lib/supabase';
+import { supabase, lienWhatsApp, initiales } from '@/lib/supabase';
 import { presence } from '@/lib/marketplace';
 import Carte from '@/components/Carte';
-import { ArrowLeft, Award, Ban, Building2, CircleCheck, ExternalLink, Eye, IdCard, MessageCircle, RotateCcw, Search, ShieldCheck, Star, X } from 'lucide-react';
+import { ArrowLeft, Award, Ban, Building2, CircleCheck, ExternalLink, IdCard, MessageCircle, RotateCcw, Search, ShieldCheck, Star, X } from 'lucide-react';
 
 const STATUTS = { en_attente: ['À vérifier', 'jaune'], valide: ['Actif', 'vert'], refuse: ['Refusé', 'gris'], suspendu: ['Suspendu', 'rouge'] };
 const FILTRES = [
@@ -69,7 +69,7 @@ export default function Prestataires({ filtreInitial = 'tous', ouvrirId = null }
                 {x.photo_url ? <img src={x.photo_url} alt="" className="avatar" /> : <span className="avatar">{initiales(x.nom)}</span>}
                 <span className="ck-membre-txt">
                   <b>{x.nom}{x.demo ? ' (exemple)' : ''}</b>
-                  <small>{x.metiers?.nom} · {x.prestataire_communes.map((z) => z.communes?.nom).join(', ') || 'zone non indiquée'}</small>
+                  <small>{x.whatsapp} · {x.metiers?.nom} · {x.prestataire_communes.map((z) => z.communes?.nom).join(', ') || 'zone non indiquée'}</small>
                   <small>{x.statut === 'valide' ? (x.disponible === false ? 'Indisponible' : pr.texte) : `Inscrit le ${jour(x.created_at)}`}</small>
                 </span>
                 <span className={`ck-statut ${ton}`}>{lib}</span>
@@ -83,7 +83,6 @@ export default function Prestataires({ filtreInitial = 'tous', ouvrirId = null }
 }
 
 function Fiche({ p, retour, maj }) {
-  const [numero, setNumero] = useState(false);
   const [identite, setIdentite] = useState('');
   const [motif, setMotif] = useState(null); // null = fermé ; texte = en cours de saisie
   const [occupe, setOccupe] = useState(false);
@@ -128,7 +127,7 @@ function Fiche({ p, retour, maj }) {
       </div>
 
       <div className="carte ck-infos">
-        <div><span>Téléphone</span><b>{numero ? p.whatsapp : masquerNumero(p.whatsapp)} <button className="lien-btn" onClick={() => setNumero(!numero)}><Eye size={14} /> {numero ? 'Cacher' : 'Voir'}</button></b></div>
+        <div><span>Téléphone</span><b><a href={`tel:${String(p.whatsapp).replace(/\s/g, '')}`}>{p.whatsapp}</a></b></div>
         <div><span>Zones</span><b>{p.prestataire_communes.map((z) => z.communes?.nom).join(', ') || '–'}</b></div>
         <div><span>Inscrit le</span><b>{jour(p.created_at)}</b></div>
         <div><span>Validé le</span><b>{jour(p.valide_le)}</b></div>
