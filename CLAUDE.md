@@ -27,9 +27,8 @@
 
 **En ligne** : Netlify, par zip (`scripts/zip-netlify.sh` fabrique
 `yawilink-netlify.zip`, version statique du site). Base Supabase à jour
-jusqu'à la migration 0010 (vérifié le 16 déc.). À coller :
-`supabase/A-COLLER-0011-0012.sql` (0011 code de service, suivi,
-confidentialité + 0012 visites et profil complet). Connexions anonymes
+jusqu'à la migration 0012 (vérifié le 16 déc.). Rien à coller pour le moment.
+Connexions anonymes
 activées, confirmation d'email désactivée.
 
 **Décidé** :
