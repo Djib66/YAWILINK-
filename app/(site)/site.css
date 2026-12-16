@@ -476,3 +476,13 @@
 .s-split > * { min-width: 0; }
 @media (max-width: 760px) { .s-duo { overflow: hidden; min-height: 0; padding: 24px 0; } .s-duo > :last-child { display: none; } }
 @media (max-width: 760px) { .s-etapes, .s-confiance, .s-avantages, .s-situations { scroll-padding-inline: 20px; } }
+.s-legal-sommaire { background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 18px 22px; margin: 8px 0 8px; }
+.s-legal-sommaire b { display: block; margin-bottom: 8px; }
+.s-legal-sommaire ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+.s-legal-sommaire li { font-size: 15px; line-height: 1.9; }
+.s-legal-sommaire a { color: var(--vert); text-decoration: none; font-weight: 500; }
+.s-legal-sommaire a:hover { text-decoration: underline; }
+.s-legal-liste { margin: 0 0 12px; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+.s-legal-liste li { color: #2E3340; font-size: 16px; line-height: 1.65; }
+.s-legal h2[id] { scroll-margin-top: 96px; }
+@media (max-width: 640px) { .s-legal-sommaire ol { columns: 1; } }

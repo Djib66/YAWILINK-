@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { SOCIETE } from '@/lib/societe';
+import Champ from '@/components/site/Champ';
 import { TELEPHONE_YAWILINK, lienAppel } from '@/lib/config';
 
 export const metadata = {
@@ -7,11 +8,6 @@ export const metadata = {
   description: "Qui édite le site Yawilink, où il est hébergé, et vos droits sur vos informations.",
 };
 
-// Affiche la valeur si elle est remplie dans lib/societe.js, sinon une case jaune à compléter
-function Champ({ valeur, aide }) {
-  if (valeur) return <>{valeur}</>;
-  return <span className="s-a-remplir" title="À compléter dans lib/societe.js">{aide}</span>;
-}
 
 const LIGNES_EDITEUR = [
   ['Nom de la société', 'raisonSociale', 'Nom officiel de la société'],
