@@ -1,0 +1,2500 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL Yawilink à copier</title>
+<meta name="claude:search" content="Page pour copier le script SQL de mise à jour de la base Yawilink. Un bouton Copier pour le script entier, et le même script découpé en 7 parties à copier et exécuter l'une après l'autre dans l'éditeur SQL de Supabase.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1512);--ink:light-dark(#122019,#e8efe9);--vert:#0f7a45;--mut:light-dark(#5b6b62,#9db0a4);--ligne:light-dark(#dfe7e2,#25332b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:820px;margin:auto;padding:20px 16px 60px}
+h1{font-size:30px;line-height:1.1;margin:8px 0 10px}
+ol{padding-left:20px}li{margin:4px 0}
+section{border:1px solid var(--ligne);border-radius:14px;padding:14px;margin:14px 0}
+section.tout{border:2px solid var(--vert)}
+.tete{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h2{font-size:17px;margin:0}
+button{font:600 16px system-ui;background:var(--vert);color:#fff;border:0;border-radius:10px;min-height:46px;padding:0 22px;cursor:pointer}
+button.ok{background:#1f9d55}
+button:focus-visible{outline:3px solid #f5c400;outline-offset:2px}
+textarea{width:100%;height:110px;margin-top:10px;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--ligne);border-radius:8px;padding:8px;background:transparent;color:var(--ink)}
+.note{color:var(--mut);font-size:15px}
+</style></head><body><main>
+<h1>Le SQL à coller dans Supabase</h1>
+<ol>
+<li>Appuyez sur <b>Copier</b> ci-dessous.</li>
+<li>Dans Supabase : <b>SQL Editor</b> › <b>New query</b>, appuyez longuement puis <b>Coller</b>.</li>
+<li>Cliquez <b>Run</b>. Une seule fois.</li>
+</ol>
+<section class="tout"><div class="tete"><h2>Tout le script (recommandé)</h2><button data-c="c0">Copier</button></div>
+<textarea id="c0" readonly spellcheck="false">-- ================================================================
+-- YAWILINK : mise à jour de la base en ligne (migrations 0003 à 0009)
+-- Supabase › SQL Editor › New query : tout coller, puis « Run ».
+-- À exécuter UNE SEULE FOIS. Les migrations 0001 et 0002 sont déjà en ligne.
+-- Testé sans erreur le 16/12/2026 sur PostgreSQL.
+-- ================================================================
+
+-- ################ 0003_profils_exemples.sql ################
+-- Yawilink — profils prestataires d&#x27;exemple
+-- Pour que la plateforme ne paraisse pas vide au lancement et pour les démonstrations.
+-- Ils sont marqués « Profil exemple » partout et ne peuvent pas recevoir de demandes.
+-- Pour tous les supprimer : delete from public.prestataires where demo;
+
+alter table public.prestataires
+  add column if not exists demo boolean not null default false;
+
+-- Un profil exemple n&#x27;a pas de compte utilisateur
+alter table public.prestataires alter column user_id drop not null;
+alter table public.prestataires drop constraint if exists prestataires_compte_ou_demo;
+alter table public.prestataires add constraint prestataires_compte_ou_demo check (demo or user_id is not null);
+
+-- Pas de demande vers un profil exemple
+create or replace function public.bloquer_demande_demo()
+returns trigger language plpgsql as $$
+begin
+  if exists (select 1 from public.prestataires where id = new.prestataire_id and demo) then
+    raise exception &#x27;Ce profil est un exemple : il ne reçoit pas de demandes.&#x27;;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists trg_bloquer_demande_demo on public.demandes;
+create trigger trg_bloquer_demande_demo before insert on public.demandes
+for each row execute function public.bloquer_demande_demo();
+
+-- La liste renvoie aussi l&#x27;indicateur demo
+drop function if exists public.prestataires_proches(text, double precision, double precision, smallint);
+create or replace function public.prestataires_proches(
+  p_metier text, p_lat double precision, p_lng double precision, p_commune smallint default null
+) returns table (
+  id uuid, nom text, photo_url text, note_moyenne numeric, nb_avis integer,
+  latitude double precision, longitude double precision, adresse text,
+  distance_km double precision, communes text, demo boolean
+) language sql stable as $$
+  select p.id, p.nom, p.photo_url, p.note_moyenne, p.nb_avis, p.latitude, p.longitude, p.adresse,
+    case when p.latitude is null then null
+         else round(public.distance_km(p_lat, p_lng, p.latitude, p.longitude)::numeric, 1)::double precision end,
+    (select string_agg(c.nom, &#x27;, &#x27; order by c.nom) from prestataire_communes pc join communes c on c.id = pc.commune_id where pc.prestataire_id = p.id),
+    p.demo
+  from prestataires p
+  join metiers m on m.id = p.metier_id
+  where p.statut = &#x27;valide&#x27; and m.slug = p_metier
+    and (p_commune is null or exists (select 1 from prestataire_communes pc where pc.prestataire_id = p.id and pc.commune_id = p_commune))
+  order by p.demo asc, 9 asc nulls last, p.note_moyenne desc nulls last;
+$$;
+grant execute on function public.prestataires_proches to anon, authenticated;
+
+-- ============ Les profils exemples ============
+-- Pas de note ni d&#x27;avis inventés : ils apparaissent comme « Nouveau ».
+with ins as (
+  insert into public.prestataires (nom, whatsapp, metier_id, statut, demo, latitude, longitude, adresse, valide_le)
+  select v.nom, &#x27;+224000000000&#x27;, m.id, &#x27;valide&#x27;, true, v.lat, v.lng, v.adresse, now()
+  from (values
+    (&#x27;Garage exemple Kipé&#x27;,        &#x27;mecanique&#x27;,     9.6062, -13.6418, &#x27;Kipé, près du carrefour&#x27;),
+    (&#x27;Garage exemple Madina&#x27;,      &#x27;mecanique&#x27;,     9.5530, -13.6620, &#x27;Madina, côté marché&#x27;),
+    (&#x27;Garage exemple Enta&#x27;,        &#x27;mecanique&#x27;,     9.5850, -13.6050, &#x27;Enta, près du marché&#x27;),
+    (&#x27;Électricien exemple Dixinn&#x27;, &#x27;electricite&#x27;,   9.5455, -13.6770, &#x27;Dixinn centre&#x27;),
+    (&#x27;Électricien exemple Lambanyi&#x27;,&#x27;electricite&#x27;,  9.6560, -13.6010, &#x27;Lambanyi&#x27;),
+    (&#x27;Plombier exemple Kaloum&#x27;,    &#x27;plomberie&#x27;,     9.5110, -13.7100, &#x27;Kaloum, quartier Almamya&#x27;),
+    (&#x27;Plombier exemple Cosa&#x27;,      &#x27;plomberie&#x27;,     9.6300, -13.6200, &#x27;Cosa&#x27;),
+    (&#x27;Froid &amp; Clim exemple Matoto&#x27;,&#x27;climatisation&#x27;, 9.5720, -13.6150, &#x27;Matoto, près de l&#x27;&#x27;axe&#x27;),
+    (&#x27;Froid &amp; Clim exemple Ratoma&#x27;,&#x27;climatisation&#x27;, 9.6180, -13.6480, &#x27;Ratoma centre&#x27;)
+  ) as v(nom, metier, lat, lng, adresse)
+  join public.metiers m on m.slug = v.metier
+  where not exists (select 1 from public.prestataires p where p.nom = v.nom and p.demo)
+  returning id, nom
+)
+insert into public.prestataire_communes (prestataire_id, commune_id)
+select ins.id, c.id
+from ins
+join public.communes c on c.nom = case
+  when ins.nom like &#x27;%Kipé%&#x27; or ins.nom like &#x27;%Lambanyi%&#x27; or ins.nom like &#x27;%Cosa%&#x27; or ins.nom like &#x27;%Ratoma%&#x27; then &#x27;Ratoma&#x27;
+  when ins.nom like &#x27;%Madina%&#x27; then &#x27;Matam&#x27;
+  when ins.nom like &#x27;%Matoto%&#x27; or ins.nom like &#x27;%Enta%&#x27; then &#x27;Matoto&#x27;
+  when ins.nom like &#x27;%Dixinn%&#x27; then &#x27;Dixinn&#x27;
+  else &#x27;Kaloum&#x27; end;
+
+-- ################ 0004_parcours_client.sql ################
+-- Yawilink — parcours client v2
+-- Le client choisit un métier puis, soit il appelle le centre Yawilink (24h/24),
+-- soit il envoie une demande écrite (description, photos, position GPS).
+-- Les demandes arrivent chez l&#x27;équipe Yawilink (admin), qui trouve le prestataire le plus proche.
+-- À exécuter dans Supabase › SQL Editor après 0001, 0002 et 0003.
+
+-- ============ Métiers : icône, catégorie, ordre d&#x27;affichage ============
+alter table public.metiers
+  add column if not exists icone text,
+  add column if not exists categorie text,
+  add column if not exists ordre smallint not null default 100;
+
+insert into public.metiers (slug, nom, icone, categorie, ordre) values
+  (&#x27;mecanique&#x27;, &#x27;Mécanicien&#x27;, &#x27;🔧&#x27;, &#x27;auto&#x27;, 10),
+  (&#x27;vulcanisation&#x27;, &#x27;Vulcanisateur&#x27;, &#x27;🛞&#x27;, &#x27;auto&#x27;, 20),
+  (&#x27;remorquage&#x27;, &#x27;Dépanneuse&#x27;, &#x27;🚛&#x27;, &#x27;auto&#x27;, 30),
+  (&#x27;electricite-auto&#x27;, &#x27;Électricien auto&#x27;, &#x27;🔋&#x27;, &#x27;auto&#x27;, 40),
+  (&#x27;electricite&#x27;, &#x27;Électricien&#x27;, &#x27;⚡&#x27;, &#x27;maison&#x27;, 50),
+  (&#x27;plomberie&#x27;, &#x27;Plombier&#x27;, &#x27;🚰&#x27;, &#x27;maison&#x27;, 60),
+  (&#x27;soudure&#x27;, &#x27;Soudeur&#x27;, &#x27;🔥&#x27;, &#x27;maison&#x27;, 70),
+  (&#x27;maconnerie&#x27;, &#x27;Maçon&#x27;, &#x27;🧱&#x27;, &#x27;maison&#x27;, 80),
+  (&#x27;menuiserie&#x27;, &#x27;Menuisier&#x27;, &#x27;🪚&#x27;, &#x27;maison&#x27;, 90),
+  (&#x27;peinture&#x27;, &#x27;Peintre&#x27;, &#x27;🎨&#x27;, &#x27;maison&#x27;, 100),
+  (&#x27;carrelage&#x27;, &#x27;Carreleur&#x27;, &#x27;🔲&#x27;, &#x27;maison&#x27;, 110),
+  (&#x27;vitrerie&#x27;, &#x27;Vitrier / Alu&#x27;, &#x27;🪟&#x27;, &#x27;maison&#x27;, 120),
+  (&#x27;serrurerie&#x27;, &#x27;Serrurier&#x27;, &#x27;🔑&#x27;, &#x27;maison&#x27;, 130),
+  (&#x27;climatisation&#x27;, &#x27;Frigoriste / Clim&#x27;, &#x27;❄️&#x27;, &#x27;appareils&#x27;, 140),
+  (&#x27;groupe-electrogene&#x27;, &#x27;Groupe électrogène&#x27;, &#x27;🔌&#x27;, &#x27;appareils&#x27;, 150),
+  (&#x27;electromenager&#x27;, &#x27;Électroménager / TV&#x27;, &#x27;📺&#x27;, &#x27;appareils&#x27;, 160),
+  (&#x27;telephone&#x27;, &#x27;Réparateur téléphone&#x27;, &#x27;📱&#x27;, &#x27;appareils&#x27;, 170),
+  (&#x27;informatique&#x27;, &#x27;Informatique&#x27;, &#x27;💻&#x27;, &#x27;appareils&#x27;, 180),
+  (&#x27;solaire&#x27;, &#x27;Panneaux solaires&#x27;, &#x27;☀️&#x27;, &#x27;appareils&#x27;, 190),
+  (&#x27;coiffure&#x27;, &#x27;Coiffeur&#x27;, &#x27;💈&#x27;, &#x27;personne&#x27;, 200),
+  (&#x27;tresses&#x27;, &#x27;Coiffeuse / Tresses&#x27;, &#x27;💇🏾‍♀️&#x27;, &#x27;personne&#x27;, 210),
+  (&#x27;couture&#x27;, &#x27;Tailleur / Couturière&#x27;, &#x27;🧵&#x27;, &#x27;personne&#x27;, 220),
+  (&#x27;esthetique&#x27;, &#x27;Maquillage / Ongles&#x27;, &#x27;💅🏾&#x27;, &#x27;personne&#x27;, 230),
+  (&#x27;menage&#x27;, &#x27;Ménage&#x27;, &#x27;🧹&#x27;, &#x27;services&#x27;, 240),
+  (&#x27;demenagement&#x27;, &#x27;Déménagement&#x27;, &#x27;📦&#x27;, &#x27;services&#x27;, 250),
+  (&#x27;vidange-fosse&#x27;, &#x27;Vidange de fosse&#x27;, &#x27;🚽&#x27;, &#x27;services&#x27;, 260),
+  (&#x27;livraison&#x27;, &#x27;Coursier / Livraison&#x27;, &#x27;🛵&#x27;, &#x27;services&#x27;, 270)
+
+on conflict (slug) do update set
+  nom = excluded.nom, icone = excluded.icone, categorie = excluded.categorie, ordre = excluded.ordre;
+
+-- ============ Requêtes clients (reçues par l&#x27;équipe Yawilink) ============
+create type public.statut_requete as enum (&#x27;nouvelle&#x27;, &#x27;en_traitement&#x27;, &#x27;assignee&#x27;, &#x27;terminee&#x27;, &#x27;annulee&#x27;);
+
+create table public.requetes (
+  id uuid primary key default gen_random_uuid(),
+  metier_slug text not null references public.metiers(slug),
+  description text not null check (char_length(description) between 3 and 2000),
+  client_telephone text not null,
+  client_nom text check (char_length(client_nom) &lt;= 80),
+  latitude double precision check (latitude between -90 and 90),
+  longitude double precision check (longitude between -180 and 180),
+  precision_m integer,
+  repere text check (char_length(repere) &lt;= 300),
+  photos text[] not null default &#x27;{}&#x27;,       -- chemins dans le bucket privé &quot;requetes&quot;
+  statut public.statut_requete not null default &#x27;nouvelle&#x27;,
+  prestataire_id uuid references public.prestataires(id) on delete set null,
+  note_admin text,
+  created_at timestamptz not null default now(),
+  maj_le timestamptz not null default now()
+);
+create index on public.requetes (statut, created_at desc);
+
+create or replace function public.maj_requete()
+returns trigger language plpgsql as $$
+begin new.maj_le := now(); return new; end $$;
+create trigger trg_maj_requete before update on public.requetes
+for each row execute function public.maj_requete();
+
+-- Le client (sans compte) envoie sa demande
+create or replace function public.creer_requete(
+  p_metier text,
+  p_description text,
+  p_telephone text,
+  p_nom text default null,
+  p_latitude double precision default null,
+  p_longitude double precision default null,
+  p_precision integer default null,
+  p_repere text default null,
+  p_photos text[] default &#x27;{}&#x27;
+) returns uuid language plpgsql security definer set search_path = public as $$
+declare v_id uuid; v_photo text;
+begin
+  if not exists (select 1 from metiers where slug = p_metier and actif) then
+    raise exception &#x27;Métier indisponible&#x27;;
+  end if;
+  if p_telephone !~ &#x27;^\+?[0-9]{8,15}$&#x27; then
+    raise exception &#x27;Numéro invalide&#x27;;
+  end if;
+  if p_latitude is null and coalesce(char_length(trim(p_repere)), 0) &lt; 3 then
+    raise exception &#x27;Indiquez votre position ou un repère&#x27;;
+  end if;
+  if coalesce(array_length(p_photos, 1), 0) &gt; 3 then
+    raise exception &#x27;3 photos maximum&#x27;;
+  end if;
+  foreach v_photo in array coalesce(p_photos, &#x27;{}&#x27;) loop
+    if v_photo !~ &#x27;^[0-9a-f-]{36}/[1-3]\.jpg$&#x27; then
+      raise exception &#x27;Photo invalide&#x27;;
+    end if;
+  end loop;
+  -- anti-spam : 5 demandes par numéro et par heure
+  if (select count(*) from requetes where client_telephone = p_telephone
+      and created_at &gt; now() - interval &#x27;1 hour&#x27;) &gt;= 5 then
+    raise exception &#x27;Trop de demandes, appelez-nous directement&#x27;;
+  end if;
+
+  insert into requetes (metier_slug, description, client_telephone, client_nom,
+                        latitude, longitude, precision_m, repere, photos)
+  values (p_metier, trim(p_description), p_telephone, nullif(trim(p_nom), &#x27;&#x27;),
+          p_latitude, p_longitude, p_precision, nullif(trim(p_repere), &#x27;&#x27;), coalesce(p_photos, &#x27;{}&#x27;))
+  returning id into v_id;
+  return v_id;
+end $$;
+
+grant execute on function public.creer_requete to anon, authenticated;
+
+-- Sécurité : seuls les admins lisent et traitent les requêtes
+alter table public.requetes enable row level security;
+create policy &quot;admin requetes&quot; on public.requetes for all
+  using (public.is_admin()) with check (public.is_admin());
+
+-- ============ Photos des requêtes ============
+-- Bucket privé : le client peut déposer (images, 5 Mo max), seul l&#x27;admin peut lire.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (&#x27;requetes&#x27;, &#x27;requetes&#x27;, false, 5242880, array[&#x27;image/jpeg&#x27;, &#x27;image/png&#x27;, &#x27;image/webp&#x27;])
+on conflict (id) do nothing;
+
+create policy &quot;requetes envoi&quot; on storage.objects for insert to anon, authenticated
+  with check (bucket_id = &#x27;requetes&#x27; and name ~ &#x27;^[0-9a-f-]{36}/[1-3]\.jpg$&#x27;);
+create policy &quot;requetes lecture admin&quot; on storage.objects for select
+  using (bucket_id = &#x27;requetes&#x27; and public.is_admin());
+
+-- ################ 0005_missions.sql ################
+-- Yawilink — missions des prestataires : acceptation, diagnostic, devis, facture
+-- À exécuter dans Supabase › SQL Editor après 0004_parcours_client.sql.
+--
+-- Parcours d&#x27;une demande client (table requetes) une fois envoyée à un prestataire par l&#x27;admin :
+--   a_accepter → acceptee → diagnostic_fait → devis_envoye → devis_accepte (ou devis_refuse) → facturee
+-- Le client suit tout avec un lien unique /mission/[client_token], sans compte.
+
+-- ============ Colonnes de la mission ============
+alter table public.requetes
+  add column if not exists etape text check (etape in
+    (&#x27;a_accepter&#x27;, &#x27;acceptee&#x27;, &#x27;diagnostic_fait&#x27;, &#x27;devis_envoye&#x27;, &#x27;devis_accepte&#x27;, &#x27;devis_refuse&#x27;, &#x27;facturee&#x27;)),
+  add column if not exists client_token uuid unique not null default gen_random_uuid(),
+  add column if not exists accepte_le timestamptz,
+  add column if not exists diagnostic text check (char_length(diagnostic) &lt;= 2000),
+  add column if not exists diagnostic_photos text[] not null default &#x27;{}&#x27;,
+  add column if not exists diagnostic_le timestamptz,
+  add column if not exists montant_total bigint,            -- en francs guinéens (GNF)
+  add column if not exists devis_envoye_le timestamptz,
+  add column if not exists devis_repondu_le timestamptz,
+  add column if not exists facture_numero text unique,
+  add column if not exists facture_le timestamptz;
+
+create index if not exists requetes_prestataire_idx on public.requetes (prestataire_id, created_at desc);
+
+-- Lignes du devis (et de la facture, qui reprend le devis accepté)
+create table if not exists public.devis_lignes (
+  id uuid primary key default gen_random_uuid(),
+  requete_id uuid not null references public.requetes(id) on delete cascade,
+  position smallint not null,
+  categorie text not null default &#x27;autre&#x27; check (categorie in (&#x27;main_oeuvre&#x27;, &#x27;piece&#x27;, &#x27;deplacement&#x27;, &#x27;autre&#x27;)),
+  libelle text not null check (char_length(libelle) between 1 and 200),
+  quantite numeric(10, 2) not null default 1 check (quantite &gt; 0),
+  prix_unitaire bigint not null check (prix_unitaire &gt;= 0)   -- GNF
+);
+create index if not exists devis_lignes_requete_idx on public.devis_lignes (requete_id, position);
+
+create sequence if not exists public.facture_seq;
+
+-- Quand l&#x27;admin envoie (ou retire) la mission à un prestataire, l&#x27;étape repart de zéro
+create or replace function public.mission_assignee()
+returns trigger language plpgsql as $$
+begin
+  if new.prestataire_id is distinct from old.prestataire_id then
+    new.etape := case when new.prestataire_id is null then null else &#x27;a_accepter&#x27; end;
+    new.accepte_le := null;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists trg_mission_assignee on public.requetes;
+create trigger trg_mission_assignee before update on public.requetes
+for each row execute function public.mission_assignee();
+
+-- ============ Sécurité ============
+-- Le prestataire voit les missions qui lui sont envoyées (les modifications passent par les fonctions ci-dessous)
+drop policy if exists &quot;presta voit ses missions&quot; on public.requetes;
+create policy &quot;presta voit ses missions&quot; on public.requetes for select using (
+  exists (select 1 from public.prestataires p where p.id = prestataire_id and p.user_id = auth.uid()));
+
+alter table public.devis_lignes enable row level security;
+drop policy if exists &quot;admin devis&quot; on public.devis_lignes;
+create policy &quot;admin devis&quot; on public.devis_lignes for all using (public.is_admin()) with check (public.is_admin());
+drop policy if exists &quot;presta voit ses devis&quot; on public.devis_lignes;
+create policy &quot;presta voit ses devis&quot; on public.devis_lignes for select using (
+  exists (select 1 from public.requetes r join public.prestataires p on p.id = r.prestataire_id
+          where r.id = requete_id and p.user_id = auth.uid()));
+
+-- Mission du prestataire connecté, verrouillée pour modification (sinon erreur)
+create or replace function public.ma_mission(p_id uuid)
+returns public.requetes language plpgsql security definer set search_path = public as $$
+declare r requetes;
+begin
+  select q.* into r from requetes q join prestataires p on p.id = q.prestataire_id
+  where q.id = p_id and p.user_id = auth.uid() and q.statut not in (&#x27;annulee&#x27;, &#x27;terminee&#x27;)
+  for update of q;
+  if not found then raise exception &#x27;Mission introuvable&#x27;; end if;
+  return r;
+end $$;
+revoke execute on function public.ma_mission from public, anon, authenticated;
+
+-- ============ Actions du prestataire ============
+create or replace function public.accepter_mission(p_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare r requetes;
+begin
+  r := ma_mission(p_id);
+  if r.etape &lt;&gt; &#x27;a_accepter&#x27; then raise exception &#x27;Mission déjà acceptée&#x27;; end if;
+  update requetes set etape = &#x27;acceptee&#x27;, accepte_le = now() where id = p_id;
+end $$;
+
+create or replace function public.refuser_mission(p_id uuid, p_motif text default null)
+returns void language plpgsql security definer set search_path = public as $$
+declare r requetes; v_nom text;
+begin
+  r := ma_mission(p_id);
+  if r.etape not in (&#x27;a_accepter&#x27;, &#x27;acceptee&#x27;) then raise exception &#x27;Impossible : le diagnostic est déjà fait&#x27;; end if;
+  select nom into v_nom from prestataires where id = r.prestataire_id;
+  -- la mission revient à l&#x27;équipe Yawilink (le déclencheur remet l&#x27;étape à zéro)
+  update requetes set prestataire_id = null, statut = &#x27;en_traitement&#x27;,
+    note_admin = concat_ws(E&#x27;\n&#x27;, note_admin, format(&#x27;Refusée par %s : %s&#x27;, v_nom, coalesce(nullif(trim(p_motif), &#x27;&#x27;), &#x27;sans motif&#x27;)))
+  where id = p_id;
+end $$;
+
+create or replace function public.enregistrer_diagnostic(p_id uuid, p_texte text, p_photos text[] default &#x27;{}&#x27;)
+returns void language plpgsql security definer set search_path = public as $$
+declare r requetes; v_photo text;
+begin
+  r := ma_mission(p_id);
+  if r.etape not in (&#x27;acceptee&#x27;, &#x27;diagnostic_fait&#x27;, &#x27;devis_refuse&#x27;) then raise exception &#x27;Diagnostic non modifiable à cette étape&#x27;; end if;
+  if char_length(trim(coalesce(p_texte, &#x27;&#x27;))) &lt; 3 then raise exception &#x27;Décrivez la panne constatée&#x27;; end if;
+  if coalesce(array_length(p_photos, 1), 0) &gt; 3 then raise exception &#x27;3 photos maximum&#x27;; end if;
+  foreach v_photo in array coalesce(p_photos, &#x27;{}&#x27;) loop
+    if v_photo !~ (&#x27;^&#x27; || p_id::text || &#x27;/diag-[0-9]+\.jpg$&#x27;) then raise exception &#x27;Photo invalide&#x27;; end if;
+  end loop;
+  update requetes set diagnostic = trim(p_texte), diagnostic_photos = coalesce(p_photos, &#x27;{}&#x27;), diagnostic_le = now(),
+    etape = case when etape = &#x27;acceptee&#x27; then &#x27;diagnostic_fait&#x27; else etape end
+  where id = p_id;
+end $$;
+
+-- Enregistre les lignes du devis ; si p_envoyer, le devis part au client (renvoie le jeton du lien client)
+-- p_lignes : [{ &quot;categorie&quot;: &quot;piece&quot;, &quot;libelle&quot;: &quot;Thermostat&quot;, &quot;quantite&quot;: 1, &quot;prix_unitaire&quot;: 150000 }, ...]
+create or replace function public.enregistrer_devis(p_id uuid, p_lignes jsonb, p_envoyer boolean default false)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare r requetes; v_total bigint;
+begin
+  r := ma_mission(p_id);
+  if r.etape not in (&#x27;diagnostic_fait&#x27;, &#x27;devis_envoye&#x27;, &#x27;devis_refuse&#x27;) then raise exception &#x27;Faites d&#x27;&#x27;abord le diagnostic&#x27;; end if;
+  if jsonb_typeof(p_lignes) &lt;&gt; &#x27;array&#x27; or jsonb_array_length(p_lignes) = 0 then raise exception &#x27;Ajoutez au moins une ligne&#x27;; end if;
+  if jsonb_array_length(p_lignes) &gt; 30 then raise exception &#x27;30 lignes maximum&#x27;; end if;
+
+  delete from devis_lignes where requete_id = p_id;
+  insert into devis_lignes (requete_id, position, categorie, libelle, quantite, prix_unitaire)
+  select p_id, l.ord::smallint,
+    coalesce(nullif(l.v-&gt;&gt;&#x27;categorie&#x27;, &#x27;&#x27;), &#x27;autre&#x27;),
+    trim(l.v-&gt;&gt;&#x27;libelle&#x27;),
+    coalesce((l.v-&gt;&gt;&#x27;quantite&#x27;)::numeric, 1),
+    (l.v-&gt;&gt;&#x27;prix_unitaire&#x27;)::bigint
+  from jsonb_array_elements(p_lignes) with ordinality as l(v, ord);
+
+  select round(sum(quantite * prix_unitaire))::bigint into v_total from devis_lignes where requete_id = p_id;
+  update requetes set montant_total = v_total,
+    etape = case when p_envoyer then &#x27;devis_envoye&#x27; else etape end,
+    devis_envoye_le = case when p_envoyer then now() else devis_envoye_le end,
+    devis_repondu_le = case when p_envoyer then null else devis_repondu_le end
+  where id = p_id;
+  return r.client_token;
+end $$;
+
+-- Travaux terminés : la facture est générée à partir du devis accepté
+create or replace function public.terminer_mission(p_id uuid)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare r requetes;
+begin
+  r := ma_mission(p_id);
+  if r.etape &lt;&gt; &#x27;devis_accepte&#x27; then raise exception &#x27;Le client doit d&#x27;&#x27;abord accepter le devis&#x27;; end if;
+  update requetes set etape = &#x27;facturee&#x27;, statut = &#x27;terminee&#x27;, facture_le = now(),
+    facture_numero = &#x27;YL-&#x27; || to_char(now(), &#x27;YYYY&#x27;) || &#x27;-&#x27; || lpad(nextval(&#x27;facture_seq&#x27;)::text, 5, &#x27;0&#x27;)
+  where id = p_id;
+  update prestataires set nb_terminees = nb_terminees + 1 where id = r.prestataire_id;
+  return r.client_token;
+end $$;
+
+grant execute on function public.accepter_mission, public.refuser_mission, public.enregistrer_diagnostic,
+  public.enregistrer_devis, public.terminer_mission to authenticated;
+
+-- ============ Côté client (sans compte, avec son lien) ============
+create or replace function public.lire_mission(p_token uuid)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    &#x27;metier&#x27;, m.nom, &#x27;icone&#x27;, m.icone,
+    &#x27;description&#x27;, r.description, &#x27;client_nom&#x27;, r.client_nom, &#x27;cree_le&#x27;, r.created_at,
+    &#x27;prestataire&#x27;, p.nom, &#x27;etape&#x27;, r.etape, &#x27;statut&#x27;, r.statut,
+    &#x27;diagnostic&#x27;, r.diagnostic, &#x27;diagnostic_le&#x27;, r.diagnostic_le,
+    &#x27;total&#x27;, r.montant_total, &#x27;devis_envoye_le&#x27;, r.devis_envoye_le, &#x27;devis_repondu_le&#x27;, r.devis_repondu_le,
+    &#x27;facture_numero&#x27;, r.facture_numero, &#x27;facture_le&#x27;, r.facture_le,
+    &#x27;lignes&#x27;, coalesce((select jsonb_agg(jsonb_build_object(&#x27;categorie&#x27;, l.categorie, &#x27;libelle&#x27;, l.libelle,
+               &#x27;quantite&#x27;, l.quantite, &#x27;prix_unitaire&#x27;, l.prix_unitaire) order by l.position)
+             from devis_lignes l where l.requete_id = r.id), &#x27;[]&#x27;::jsonb))
+  from requetes r
+  join metiers m on m.slug = r.metier_slug
+  left join prestataires p on p.id = r.prestataire_id
+  where r.client_token = p_token
+    and r.etape in (&#x27;devis_envoye&#x27;, &#x27;devis_accepte&#x27;, &#x27;devis_refuse&#x27;, &#x27;facturee&#x27;);
+$$;
+
+create or replace function public.repondre_devis(p_token uuid, p_accepte boolean)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  update requetes set etape = case when p_accepte then &#x27;devis_accepte&#x27; else &#x27;devis_refuse&#x27; end,
+    devis_repondu_le = now()
+  where client_token = p_token and etape = &#x27;devis_envoye&#x27;;
+  if not found then raise exception &#x27;Ce devis n&#x27;&#x27;attend plus de réponse&#x27;; end if;
+end $$;
+
+grant execute on function public.lire_mission, public.repondre_devis to anon, authenticated;
+
+-- ============ Photos du diagnostic ============
+-- Le prestataire dépose ses photos dans le dossier de la mission : &lt;id mission&gt;/diag-&lt;horodatage&gt;.jpg
+drop policy if exists &quot;diagnostic envoi&quot; on storage.objects;
+create policy &quot;diagnostic envoi&quot; on storage.objects for insert to authenticated with check (
+  bucket_id = &#x27;requetes&#x27; and name ~ &#x27;^[0-9a-f-]{36}/diag-[0-9]+\.jpg$&#x27;
+  and exists (select 1 from public.requetes r join public.prestataires p on p.id = r.prestataire_id
+              where r.id::text = (storage.foldername(name))[1] and p.user_id = auth.uid()));
+
+-- Le prestataire voit les photos du client et celles de son diagnostic
+drop policy if exists &quot;photos mission presta&quot; on storage.objects;
+create policy &quot;photos mission presta&quot; on storage.objects for select to authenticated using (
+  bucket_id = &#x27;requetes&#x27;
+  and exists (select 1 from public.requetes r join public.prestataires p on p.id = r.prestataire_id
+              where p.user_id = auth.uid()
+                and (name = any (r.photos) or r.id::text = (storage.foldername(name))[1])));
+
+-- ============ Correctif : notes et compteurs des prestataires ============
+-- Le garde-fou de 0001 remettait à zéro note_moyenne, nb_avis et nb_terminees même quand
+-- c&#x27;était une fonction de confiance (laisser_avis, terminer_demande, terminer_mission) qui les modifiait :
+-- les notes des clients n&#x27;étaient donc jamais enregistrées.
+-- Désormais il ne bloque que les modifications faites directement par un utilisateur (rôles anon / authenticated).
+create or replace function public.proteger_champs_prestataire()
+returns trigger language plpgsql as $$
+begin
+  if current_user in (&#x27;anon&#x27;, &#x27;authenticated&#x27;) and not public.is_admin() then
+    new.statut := old.statut;
+    new.motif_refus := old.motif_refus;
+    new.valide_le := old.valide_le;
+    new.note_moyenne := old.note_moyenne;
+    new.nb_avis := old.nb_avis;
+    new.nb_terminees := old.nb_terminees;
+  end if;
+  return new;
+end $$;
+
+-- ################ 0006_application.sql ################
+-- Yawilink — tout dans l&#x27;application : compte client, étapes en direct, messagerie, notifications
+-- À exécuter dans Supabase › SQL Editor après 0005_missions.sql.
+-- IMPORTANT : activer Supabase › Authentication › Sign In / Providers › « Allow anonymous sign-ins ».
+--   Le client reçoit ainsi un compte automatique (sans formulaire) dès sa première demande.
+--
+-- Étapes d&#x27;une mission :
+--   a_accepter → acceptee → en_route → arrive → diagnostic_fait → devis_envoye → devis_accepte (ou devis_refuse)
+--   → travaux → facturee
+
+-- ============ Compte client et nouvelles étapes ============
+alter table public.requetes
+  add column if not exists client_user_id uuid references auth.users(id) on delete set null,
+  add column if not exists presta_lat double precision,
+  add column if not exists presta_lng double precision,
+  add column if not exists presta_pos_le timestamptz,
+  add column if not exists depart_le timestamptz,
+  add column if not exists arrivee_le timestamptz,
+  add column if not exists travaux_le timestamptz;
+create index if not exists requetes_client_idx on public.requetes (client_user_id, created_at desc);
+
+alter table public.requetes drop constraint if exists requetes_etape_check;
+alter table public.requetes add constraint requetes_etape_check check (etape in
+  (&#x27;a_accepter&#x27;, &#x27;acceptee&#x27;, &#x27;en_route&#x27;, &#x27;arrive&#x27;, &#x27;diagnostic_fait&#x27;, &#x27;devis_envoye&#x27;,
+   &#x27;devis_accepte&#x27;, &#x27;devis_refuse&#x27;, &#x27;travaux&#x27;, &#x27;facturee&#x27;));
+
+-- Le client voit ses demandes, leurs lignes de devis et leurs photos
+drop policy if exists &quot;client voit ses demandes&quot; on public.requetes;
+create policy &quot;client voit ses demandes&quot; on public.requetes for select using (client_user_id = auth.uid());
+drop policy if exists &quot;client voit ses devis&quot; on public.devis_lignes;
+create policy &quot;client voit ses devis&quot; on public.devis_lignes for select using (
+  exists (select 1 from public.requetes r where r.id = requete_id and r.client_user_id = auth.uid()));
+drop policy if exists &quot;photos mission client&quot; on storage.objects;
+create policy &quot;photos mission client&quot; on storage.objects for select to authenticated using (
+  bucket_id = &#x27;requetes&#x27;
+  and exists (select 1 from public.requetes r where r.client_user_id = auth.uid()
+              and (name = any (r.photos) or name = any (r.diagnostic_photos))));
+
+-- Rôle de l&#x27;utilisateur connecté dans une mission : &#x27;client&#x27;, &#x27;prestataire&#x27;, &#x27;admin&#x27; ou null
+create or replace function public.role_mission(p_id uuid)
+returns text language sql stable security definer set search_path = public as $$
+  select case
+    when exists (select 1 from requetes r join prestataires p on p.id = r.prestataire_id
+                 where r.id = p_id and p.user_id = auth.uid()) then &#x27;prestataire&#x27;
+    when exists (select 1 from requetes r where r.id = p_id and r.client_user_id = auth.uid()) then &#x27;client&#x27;
+    when public.is_admin() then &#x27;admin&#x27;
+  end;
+$$;
+grant execute on function public.role_mission to authenticated;
+
+-- ============ Création de la demande (remplace la version de 0004) ============
+-- Le client doit être connecté (compte anonyme automatique). p_prestataire_id : demande directe
+-- depuis la fiche d&#x27;un prestataire ; sinon l&#x27;équipe Yawilink choisit le prestataire.
+drop function if exists public.creer_requete(text, text, text, text, double precision, double precision, integer, text, text[]);
+create or replace function public.creer_requete(
+  p_metier text,
+  p_description text,
+  p_telephone text,
+  p_nom text default null,
+  p_latitude double precision default null,
+  p_longitude double precision default null,
+  p_precision integer default null,
+  p_repere text default null,
+  p_photos text[] default &#x27;{}&#x27;,
+  p_prestataire_id uuid default null
+) returns uuid language plpgsql security definer set search_path = public as $$
+declare v_id uuid; v_photo text;
+begin
+  if auth.uid() is null then raise exception &#x27;Session expirée, rechargez la page&#x27;; end if;
+  if not exists (select 1 from metiers where slug = p_metier and actif) then raise exception &#x27;Métier indisponible&#x27;; end if;
+  if p_telephone !~ &#x27;^\+?[0-9]{8,15}$&#x27; then raise exception &#x27;Numéro invalide&#x27;; end if;
+  if p_latitude is null and coalesce(char_length(trim(p_repere)), 0) &lt; 3 then
+    raise exception &#x27;Indiquez votre position ou un repère&#x27;;
+  end if;
+  if coalesce(array_length(p_photos, 1), 0) &gt; 3 then raise exception &#x27;3 photos maximum&#x27;; end if;
+  foreach v_photo in array coalesce(p_photos, &#x27;{}&#x27;) loop
+    if v_photo !~ &#x27;^[0-9a-f-]{36}/[1-3]\.jpg$&#x27; then raise exception &#x27;Photo invalide&#x27;; end if;
+  end loop;
+  if p_prestataire_id is not null and not exists (
+    select 1 from prestataires where id = p_prestataire_id and statut = &#x27;valide&#x27; and not demo) then
+    raise exception &#x27;Prestataire indisponible&#x27;;
+  end if;
+  if (select count(*) from requetes where (client_telephone = p_telephone or client_user_id = auth.uid())
+      and created_at &gt; now() - interval &#x27;1 hour&#x27;) &gt;= 5 then
+    raise exception &#x27;Trop de demandes, appelez-nous directement&#x27;;
+  end if;
+
+  insert into requetes (metier_slug, description, client_telephone, client_nom, client_user_id,
+                        latitude, longitude, precision_m, repere, photos)
+  values (p_metier, trim(p_description), p_telephone, nullif(trim(p_nom), &#x27;&#x27;), auth.uid(),
+          p_latitude, p_longitude, p_precision, nullif(trim(p_repere), &#x27;&#x27;), coalesce(p_photos, &#x27;{}&#x27;))
+  returning id into v_id;
+
+  -- demande directe : envoyée tout de suite au prestataire choisi (le déclencheur met l&#x27;étape « à accepter »)
+  if p_prestataire_id is not null then
+    update requetes set prestataire_id = p_prestataire_id, statut = &#x27;assignee&#x27; where id = v_id;
+  end if;
+  return v_id;
+end $$;
+grant execute on function public.creer_requete to authenticated;
+
+-- ============ Nouvelles actions du prestataire ============
+create or replace function public.partir_mission(p_id uuid, p_lat double precision default null, p_lng double precision default null)
+returns void language plpgsql security definer set search_path = public as $$
+declare r requetes;
+begin
+  r := ma_mission(p_id);
+  if r.etape not in (&#x27;acceptee&#x27;, &#x27;en_route&#x27;) then raise exception &#x27;Action impossible à cette étape&#x27;; end if;
+  update requetes set etape = &#x27;en_route&#x27;, depart_le = coalesce(depart_le, now()),
+    presta_lat = p_lat, presta_lng = p_lng, presta_pos_le = case when p_lat is null then null else now() end
+  where id = p_id;
+end $$;
+
+create or replace function public.maj_position_mission(p_id uuid, p_lat double precision, p_lng double precision)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  update requetes q set presta_lat = p_lat, presta_lng = p_lng, presta_pos_le = now()
+  from prestataires p
+  where q.id = p_id and p.id = q.prestataire_id and p.user_id = auth.uid() and q.etape = &#x27;en_route&#x27;;
+end $$;
+
+create or replace function public.arriver_mission(p_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare r requetes;
+begin
+  r := ma_mission(p_id);
+  if r.etape not in (&#x27;acceptee&#x27;, &#x27;en_route&#x27;) then raise exception &#x27;Action impossible à cette étape&#x27;; end if;
+  update requetes set etape = &#x27;arrive&#x27;, arrivee_le = now(), presta_lat = null, presta_lng = null where id = p_id;
+end $$;
+
+create or replace function public.commencer_travaux(p_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare r requetes;
+begin
+  r := ma_mission(p_id);
+  if r.etape &lt;&gt; &#x27;devis_accepte&#x27; then raise exception &#x27;Le client doit d&#x27;&#x27;abord accepter le devis&#x27;; end if;
+  update requetes set etape = &#x27;travaux&#x27;, travaux_le = now() where id = p_id;
+end $$;
+
+-- Diagnostic : possible dès l&#x27;acceptation (sur place de préférence)
+create or replace function public.enregistrer_diagnostic(p_id uuid, p_texte text, p_photos text[] default &#x27;{}&#x27;)
+returns void language plpgsql security definer set search_path = public as $$
+declare r requetes; v_photo text;
+begin
+  r := ma_mission(p_id);
+  if r.etape not in (&#x27;acceptee&#x27;, &#x27;en_route&#x27;, &#x27;arrive&#x27;, &#x27;diagnostic_fait&#x27;, &#x27;devis_refuse&#x27;) then
+    raise exception &#x27;Diagnostic non modifiable à cette étape&#x27;;
+  end if;
+  if char_length(trim(coalesce(p_texte, &#x27;&#x27;))) &lt; 3 then raise exception &#x27;Décrivez la panne constatée&#x27;; end if;
+  if coalesce(array_length(p_photos, 1), 0) &gt; 3 then raise exception &#x27;3 photos maximum&#x27;; end if;
+  foreach v_photo in array coalesce(p_photos, &#x27;{}&#x27;) loop
+    if v_photo !~ (&#x27;^&#x27; || p_id::text || &#x27;/diag-[0-9]+\.jpg$&#x27;) then raise exception &#x27;Photo invalide&#x27;; end if;
+  end loop;
+  update requetes set diagnostic = trim(p_texte), diagnostic_photos = coalesce(p_photos, &#x27;{}&#x27;), diagnostic_le = now(),
+    etape = case when etape in (&#x27;acceptee&#x27;, &#x27;en_route&#x27;, &#x27;arrive&#x27;) then &#x27;diagnostic_fait&#x27; else etape end,
+    presta_lat = null, presta_lng = null
+  where id = p_id;
+end $$;
+
+-- Facture : une fois les travaux commencés (ou directement après l&#x27;accord du client)
+create or replace function public.terminer_mission(p_id uuid)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare r requetes;
+begin
+  r := ma_mission(p_id);
+  if r.etape not in (&#x27;devis_accepte&#x27;, &#x27;travaux&#x27;) then raise exception &#x27;Le client doit d&#x27;&#x27;abord accepter le devis&#x27;; end if;
+  update requetes set etape = &#x27;facturee&#x27;, statut = &#x27;terminee&#x27;, facture_le = now(),
+    travaux_le = coalesce(travaux_le, now()),
+    facture_numero = &#x27;YL-&#x27; || to_char(now(), &#x27;YYYY&#x27;) || &#x27;-&#x27; || lpad(nextval(&#x27;facture_seq&#x27;)::text, 5, &#x27;0&#x27;)
+  where id = p_id;
+  update prestataires set nb_terminees = nb_terminees + 1 where id = r.prestataire_id;
+  return r.client_token;
+end $$;
+
+grant execute on function public.partir_mission, public.maj_position_mission, public.arriver_mission,
+  public.commencer_travaux to authenticated;
+
+-- Le client répond au devis depuis son compte
+create or replace function public.repondre_devis_client(p_id uuid, p_accepte boolean)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  update requetes set etape = case when p_accepte then &#x27;devis_accepte&#x27; else &#x27;devis_refuse&#x27; end,
+    devis_repondu_le = now()
+  where id = p_id and client_user_id = auth.uid() and etape = &#x27;devis_envoye&#x27;;
+  if not found then raise exception &#x27;Ce devis n&#x27;&#x27;attend plus de réponse&#x27;; end if;
+end $$;
+grant execute on function public.repondre_devis_client to authenticated;
+
+-- Le lien /mission/[jeton] reste utilisable (devis et facture), y compris aux nouvelles étapes
+create or replace function public.lire_mission(p_token uuid)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    &#x27;metier&#x27;, m.nom, &#x27;icone&#x27;, m.icone,
+    &#x27;description&#x27;, r.description, &#x27;client_nom&#x27;, r.client_nom, &#x27;cree_le&#x27;, r.created_at,
+    &#x27;prestataire&#x27;, p.nom, &#x27;etape&#x27;, r.etape, &#x27;statut&#x27;, r.statut,
+    &#x27;diagnostic&#x27;, r.diagnostic, &#x27;diagnostic_le&#x27;, r.diagnostic_le,
+    &#x27;total&#x27;, r.montant_total, &#x27;devis_envoye_le&#x27;, r.devis_envoye_le, &#x27;devis_repondu_le&#x27;, r.devis_repondu_le,
+    &#x27;facture_numero&#x27;, r.facture_numero, &#x27;facture_le&#x27;, r.facture_le,
+    &#x27;lignes&#x27;, coalesce((select jsonb_agg(jsonb_build_object(&#x27;categorie&#x27;, l.categorie, &#x27;libelle&#x27;, l.libelle,
+               &#x27;quantite&#x27;, l.quantite, &#x27;prix_unitaire&#x27;, l.prix_unitaire) order by l.position)
+             from devis_lignes l where l.requete_id = r.id), &#x27;[]&#x27;::jsonb))
+  from requetes r
+  join metiers m on m.slug = r.metier_slug
+  left join prestataires p on p.id = r.prestataire_id
+  where r.client_token = p_token
+    and r.etape in (&#x27;devis_envoye&#x27;, &#x27;devis_accepte&#x27;, &#x27;devis_refuse&#x27;, &#x27;travaux&#x27;, &#x27;facturee&#x27;);
+$$;
+
+-- ============ Historique des étapes ============
+create table if not exists public.mission_evenements (
+  id bigserial primary key,
+  requete_id uuid not null references public.requetes(id) on delete cascade,
+  etape text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists mission_evenements_idx on public.mission_evenements (requete_id, id);
+alter table public.mission_evenements enable row level security;
+drop policy if exists &quot;participants voient l&#x27;historique&quot; on public.mission_evenements;
+create policy &quot;participants voient l&#x27;historique&quot; on public.mission_evenements for select
+  using (public.role_mission(requete_id) is not null);
+
+-- ============ Notifications (dans l&#x27;application) ============
+create table if not exists public.notifications (
+  id bigserial primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  titre text not null,
+  texte text,
+  lien text,
+  lu boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists notifications_idx on public.notifications (user_id, id desc);
+alter table public.notifications enable row level security;
+drop policy if exists &quot;mes notifications&quot; on public.notifications;
+create policy &quot;mes notifications&quot; on public.notifications for select using (user_id = auth.uid());
+drop policy if exists &quot;je marque lu&quot; on public.notifications;
+create policy &quot;je marque lu&quot; on public.notifications for update using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+create or replace function public.notifier(p_user uuid, p_titre text, p_texte text, p_lien text)
+returns void language sql security definer set search_path = public as $$
+  insert into notifications (user_id, titre, texte, lien)
+  select p_user, p_titre, p_texte, p_lien where p_user is not null;
+$$;
+revoke execute on function public.notifier from public, anon, authenticated;
+
+create or replace function public.notifier_admins(p_titre text, p_texte text, p_lien text)
+returns void language sql security definer set search_path = public as $$
+  insert into notifications (user_id, titre, texte, lien) select user_id, p_titre, p_texte, p_lien from admins;
+$$;
+revoke execute on function public.notifier_admins from public, anon, authenticated;
+
+-- Chaque changement d&#x27;étape : historique + notification au bon destinataire
+create or replace function public.suivre_mission()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  v_metier text; v_presta_user uuid; v_presta_nom text;
+  v_client text := &#x27;/mes-demandes/&#x27; || new.id;
+  v_pro text := &#x27;/pro/mission/&#x27; || new.id;
+begin
+  select nom into v_metier from metiers where slug = new.metier_slug;
+  select user_id, nom into v_presta_user, v_presta_nom from prestataires where id = new.prestataire_id;
+
+  if tg_op = &#x27;INSERT&#x27; then
+    insert into mission_evenements (requete_id, etape) values (new.id, &#x27;recue&#x27;);
+    perform notifier_admins(&#x27;Nouvelle demande · &#x27; || v_metier, left(new.description, 140), &#x27;/admin&#x27;);
+    return new;
+  end if;
+
+  if new.etape is distinct from old.etape and new.etape is not null then
+    insert into mission_evenements (requete_id, etape) values (new.id, new.etape);
+    case new.etape
+      when &#x27;a_accepter&#x27; then
+        perform notifier(v_presta_user, &#x27;Nouvelle mission · &#x27; || v_metier, left(new.description, 140), v_pro);
+      when &#x27;acceptee&#x27; then
+        perform notifier(new.client_user_id, &#x27;Prestataire trouvé&#x27;, v_presta_nom || &#x27; a accepté votre demande.&#x27;, v_client);
+      when &#x27;en_route&#x27; then
+        perform notifier(new.client_user_id, &#x27;Le prestataire est en route&#x27;, &#x27;Suivez son arrivée sur la carte.&#x27;, v_client);
+      when &#x27;arrive&#x27; then
+        perform notifier(new.client_user_id, &#x27;Le prestataire est arrivé&#x27;, v_presta_nom || &#x27; est sur place.&#x27;, v_client);
+      when &#x27;diagnostic_fait&#x27; then
+        perform notifier(new.client_user_id, &#x27;Diagnostic fait&#x27;, &#x27;Le prestataire prépare votre devis.&#x27;, v_client);
+      when &#x27;devis_envoye&#x27; then
+        perform notifier(new.client_user_id, &#x27;Votre devis est prêt&#x27;, &#x27;Montant : &#x27; || to_char(new.montant_total, &#x27;FM999G999G999G999&#x27;) || &#x27; GNF. Acceptez-le pour lancer les travaux.&#x27;, v_client);
+      when &#x27;devis_accepte&#x27; then
+        perform notifier(v_presta_user, &#x27;Devis accepté&#x27;, &#x27;Le client a accepté votre devis. Vous pouvez commencer.&#x27;, v_pro);
+      when &#x27;devis_refuse&#x27; then
+        perform notifier(v_presta_user, &#x27;Devis refusé&#x27;, &#x27;Le client a refusé le devis. Modifiez-le ou écrivez-lui.&#x27;, v_pro);
+        perform notifier_admins(&#x27;Devis refusé · &#x27; || v_metier, v_presta_nom, &#x27;/admin&#x27;);
+      when &#x27;travaux&#x27; then
+        perform notifier(new.client_user_id, &#x27;Travaux commencés&#x27;, v_presta_nom || &#x27; a commencé les travaux.&#x27;, v_client);
+      when &#x27;facturee&#x27; then
+        perform notifier(new.client_user_id, &#x27;Travaux terminés · votre facture&#x27;, &#x27;Facture &#x27; || new.facture_numero || &#x27; de &#x27; || to_char(new.montant_total, &#x27;FM999G999G999G999&#x27;) || &#x27; GNF.&#x27;, v_client);
+      else null;
+    end case;
+  end if;
+
+  -- mission refusée par le prestataire : retour à l&#x27;équipe
+  if old.prestataire_id is not null and new.prestataire_id is null and new.statut = &#x27;en_traitement&#x27; then
+    perform notifier_admins(&#x27;Mission refusée · &#x27; || v_metier, coalesce(right(new.note_admin, 140), &#x27;&#x27;), &#x27;/admin&#x27;);
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists trg_suivre_mission on public.requetes;
+create trigger trg_suivre_mission after insert or update on public.requetes
+for each row execute function public.suivre_mission();
+
+-- Dossier prestataire validé ou refusé : notification dans son espace pro
+create or replace function public.notifier_dossier()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.statut is distinct from old.statut then
+    if new.statut = &#x27;valide&#x27; then
+      perform notifier(new.user_id, &#x27;Profil validé&#x27;, &#x27;Vous êtes visible par les clients et pouvez recevoir des missions.&#x27;, &#x27;/pro&#x27;);
+    elsif new.statut = &#x27;refuse&#x27; then
+      perform notifier(new.user_id, &#x27;Dossier refusé&#x27;, coalesce(&#x27;Motif : &#x27; || new.motif_refus, &#x27;&#x27;), &#x27;/pro&#x27;);
+    elsif new.statut = &#x27;suspendu&#x27; then
+      perform notifier(new.user_id, &#x27;Profil suspendu&#x27;, &#x27;Contactez l&#x27;&#x27;équipe Yawilink.&#x27;, &#x27;/pro&#x27;);
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists trg_notifier_dossier on public.prestataires;
+create trigger trg_notifier_dossier after update on public.prestataires
+for each row execute function public.notifier_dossier();
+
+-- ============ Messagerie de la mission ============
+create table if not exists public.messages (
+  id bigserial primary key,
+  requete_id uuid not null references public.requetes(id) on delete cascade,
+  auteur_id uuid references auth.users(id) on delete set null,
+  auteur_role text not null check (auteur_role in (&#x27;client&#x27;, &#x27;prestataire&#x27;, &#x27;admin&#x27;)),
+  texte text not null check (char_length(texte) between 1 and 2000),
+  created_at timestamptz not null default now()
+);
+create index if not exists messages_idx on public.messages (requete_id, id);
+alter table public.messages enable row level security;
+drop policy if exists &quot;participants lisent&quot; on public.messages;
+create policy &quot;participants lisent&quot; on public.messages for select using (public.role_mission(requete_id) is not null);
+
+create or replace function public.envoyer_message(p_id uuid, p_texte text)
+returns bigint language plpgsql security definer set search_path = public as $$
+declare v_role text; v_id bigint; r requetes; v_presta_user uuid; v_extrait text := left(trim(p_texte), 140);
+begin
+  v_role := role_mission(p_id);
+  if v_role is null then raise exception &#x27;Conversation introuvable&#x27;; end if;
+  if char_length(trim(coalesce(p_texte, &#x27;&#x27;))) = 0 then raise exception &#x27;Message vide&#x27;; end if;
+  select * into r from requetes where id = p_id;
+  if r.statut = &#x27;annulee&#x27; then raise exception &#x27;Demande annulée&#x27;; end if;
+  if (select count(*) from messages where auteur_id = auth.uid() and created_at &gt; now() - interval &#x27;1 minute&#x27;) &gt;= 20 then
+    raise exception &#x27;Trop de messages, patientez un instant&#x27;;
+  end if;
+  insert into messages (requete_id, auteur_id, auteur_role, texte) values (p_id, auth.uid(), v_role, trim(p_texte))
+  returning id into v_id;
+
+  select user_id into v_presta_user from prestataires where id = r.prestataire_id;
+  if v_role &lt;&gt; &#x27;client&#x27; then perform notifier(r.client_user_id, &#x27;Nouveau message&#x27;, v_extrait, &#x27;/mes-demandes/&#x27; || p_id); end if;
+  if v_role &lt;&gt; &#x27;prestataire&#x27; then perform notifier(v_presta_user, &#x27;Message du client&#x27;, v_extrait, &#x27;/pro/mission/&#x27; || p_id); end if;
+  if v_role = &#x27;client&#x27; and r.prestataire_id is null then perform notifier_admins(&#x27;Message d&#x27;&#x27;un client&#x27;, v_extrait, &#x27;/admin&#x27;); end if;
+  return v_id;
+end $$;
+grant execute on function public.envoyer_message to authenticated;
+
+-- ============ Temps réel ============
+-- L&#x27;application reçoit en direct : étapes et position du prestataire, messages, notifications
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = &#x27;supabase_realtime&#x27;) then
+    begin alter publication supabase_realtime add table public.requetes; exception when duplicate_object then null; end;
+    begin alter publication supabase_realtime add table public.messages; exception when duplicate_object then null; end;
+    begin alter publication supabase_realtime add table public.notifications; exception when duplicate_object then null; end;
+    begin alter publication supabase_realtime add table public.mission_evenements; exception when duplicate_object then null; end;
+  end if;
+end $$;
+
+-- ################ 0007_etapes_confirmees.sql ################
+-- Yawilink — étapes confirmées et devis validé par Yawilink
+-- À exécuter dans Supabase › SQL Editor après 0006_application.sql.
+--
+-- 1. Le prestataire appuie « J&#x27;ai bougé » puis « Je suis arrivé ».
+-- 2. Le client confirme « Oui, il est arrivé » (ou « Pas encore » : l&#x27;équipe est prévenue).
+-- 3. Le devis du prestataire part d&#x27;abord chez Yawilink (étape devis_a_valider) :
+--    l&#x27;équipe ajoute les frais Yawilink, puis l&#x27;envoie au client.
+--
+-- Étapes : a_accepter → acceptee → en_route → arrive → diagnostic_fait → devis_a_valider → devis_envoye
+--          → devis_accepte (ou devis_refuse) → travaux → facturee
+
+alter table public.requetes
+  add column if not exists arrivee_confirmee_le timestamptz,
+  add column if not exists montant_prestataire bigint,          -- total des lignes du prestataire (GNF)
+  add column if not exists frais_yawilink bigint not null default 0, -- frais ajoutés par l&#x27;équipe (GNF)
+  add column if not exists devis_valide_le timestamptz;
+
+alter table public.requetes drop constraint if exists requetes_etape_check;
+alter table public.requetes add constraint requetes_etape_check check (etape in
+  (&#x27;a_accepter&#x27;, &#x27;acceptee&#x27;, &#x27;en_route&#x27;, &#x27;arrive&#x27;, &#x27;diagnostic_fait&#x27;, &#x27;devis_a_valider&#x27;, &#x27;devis_envoye&#x27;,
+   &#x27;devis_accepte&#x27;, &#x27;devis_refuse&#x27;, &#x27;travaux&#x27;, &#x27;facturee&#x27;));
+
+-- Devis déjà envoyés avant cette migration : le montant du prestataire est le total
+update public.requetes set montant_prestataire = montant_total
+where montant_prestataire is null and montant_total is not null;
+
+-- ============ Arrivée : le prestataire signale, le client confirme ============
+create or replace function public.arriver_mission(p_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare r requetes;
+begin
+  r := ma_mission(p_id);
+  if r.etape not in (&#x27;acceptee&#x27;, &#x27;en_route&#x27;) then raise exception &#x27;Action impossible à cette étape&#x27;; end if;
+  update requetes set etape = &#x27;arrive&#x27;, arrivee_le = now(), arrivee_confirmee_le = null,
+    presta_lat = null, presta_lng = null
+  where id = p_id;
+end $$;
+
+-- p_oui = true : « Oui, il est arrivé » ; false : « Pas encore » (l&#x27;équipe et le prestataire sont prévenus)
+-- Le client ou l&#x27;équipe Yawilink (après un appel au client) peut confirmer.
+create or replace function public.confirmer_arrivee(p_id uuid, p_oui boolean default true)
+returns void language plpgsql security definer set search_path = public as $$
+declare r requetes; v_role text; v_presta_user uuid; v_nom text;
+begin
+  v_role := role_mission(p_id);
+  if coalesce(v_role, &#x27;&#x27;) not in (&#x27;client&#x27;, &#x27;admin&#x27;) then raise exception &#x27;Action réservée au client&#x27;; end if;
+  select * into r from requetes where id = p_id;
+  if r.arrivee_le is null then raise exception &#x27;Le prestataire n&#x27;&#x27;a pas encore signalé son arrivée&#x27;; end if;
+  if r.arrivee_confirmee_le is not null then return; end if; -- déjà confirmé
+  select user_id, nom into v_presta_user, v_nom from prestataires where id = r.prestataire_id;
+
+  if p_oui then
+    update requetes set arrivee_confirmee_le = now() where id = p_id;
+    insert into mission_evenements (requete_id, etape) values (p_id, &#x27;arrivee_confirmee&#x27;);
+    perform notifier(v_presta_user, &#x27;Arrivée confirmée&#x27;,
+      case when v_role = &#x27;admin&#x27; then &#x27;Yawilink confirme votre arrivée.&#x27; else &#x27;Le client confirme que vous êtes arrivé.&#x27; end,
+      &#x27;/pro/mission/&#x27; || p_id);
+  else
+    insert into mission_evenements (requete_id, etape) values (p_id, &#x27;arrivee_contestee&#x27;);
+    perform notifier(v_presta_user, &#x27;Le client ne vous voit pas&#x27;, &#x27;Le client dit que vous n&#x27;&#x27;êtes pas encore arrivé. Appelez-le.&#x27;, &#x27;/pro/mission/&#x27; || p_id);
+    perform notifier_admins(&#x27;Arrivée contestée&#x27;, coalesce(v_nom, &#x27;Le prestataire&#x27;) || &#x27; dit être arrivé, le client dit que non.&#x27;, &#x27;/admin&#x27;);
+  end if;
+end $$;
+grant execute on function public.confirmer_arrivee to authenticated;
+
+-- ============ Devis : prestataire → Yawilink (frais) → client ============
+-- p_envoyer : le devis part chez Yawilink pour validation (et non plus directement au client)
+create or replace function public.enregistrer_devis(p_id uuid, p_lignes jsonb, p_envoyer boolean default false)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare r requetes; v_total bigint;
+begin
+  r := ma_mission(p_id);
+  if r.etape not in (&#x27;diagnostic_fait&#x27;, &#x27;devis_a_valider&#x27;, &#x27;devis_envoye&#x27;, &#x27;devis_refuse&#x27;) then
+    raise exception &#x27;Faites d&#x27;&#x27;abord le diagnostic&#x27;;
+  end if;
+  if jsonb_typeof(p_lignes) &lt;&gt; &#x27;array&#x27; or jsonb_array_length(p_lignes) = 0 then raise exception &#x27;Ajoutez au moins une ligne&#x27;; end if;
+  if jsonb_array_length(p_lignes) &gt; 30 then raise exception &#x27;30 lignes maximum&#x27;; end if;
+
+  delete from devis_lignes where requete_id = p_id;
+  insert into devis_lignes (requete_id, position, categorie, libelle, quantite, prix_unitaire)
+  select p_id, l.ord::smallint,
+    coalesce(nullif(l.v-&gt;&gt;&#x27;categorie&#x27;, &#x27;&#x27;), &#x27;autre&#x27;),
+    trim(l.v-&gt;&gt;&#x27;libelle&#x27;),
+    coalesce((l.v-&gt;&gt;&#x27;quantite&#x27;)::numeric, 1),
+    (l.v-&gt;&gt;&#x27;prix_unitaire&#x27;)::bigint
+  from jsonb_array_elements(p_lignes) with ordinality as l(v, ord);
+
+  select round(sum(quantite * prix_unitaire))::bigint into v_total from devis_lignes where requete_id = p_id;
+  update requetes set montant_prestataire = v_total,
+    montant_total = v_total + frais_yawilink,
+    -- modifié après l&#x27;envoi : il repasse par Yawilink
+    etape = case when p_envoyer or etape = &#x27;devis_envoye&#x27; then &#x27;devis_a_valider&#x27; else etape end,
+    devis_envoye_le = case when p_envoyer then now() else devis_envoye_le end,
+    devis_repondu_le = case when p_envoyer then null else devis_repondu_le end
+  where id = p_id;
+  return r.client_token;
+end $$;
+
+-- L&#x27;équipe Yawilink ajoute ses frais et envoie le devis au client
+create or replace function public.valider_devis(p_id uuid, p_frais bigint)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception &#x27;Réservé à l&#x27;&#x27;équipe Yawilink&#x27;; end if;
+  if p_frais is null or p_frais &lt; 0 then raise exception &#x27;Frais invalides&#x27;; end if;
+  update requetes set frais_yawilink = p_frais,
+    montant_total = coalesce(montant_prestataire, 0) + p_frais,
+    etape = &#x27;devis_envoye&#x27;, devis_valide_le = now(), devis_envoye_le = now(), devis_repondu_le = null
+  where id = p_id and etape = &#x27;devis_a_valider&#x27;;
+  if not found then raise exception &#x27;Ce devis n&#x27;&#x27;attend pas de validation&#x27;; end if;
+end $$;
+grant execute on function public.valider_devis to authenticated;
+
+-- L&#x27;équipe renvoie le devis au prestataire pour correction (message dans la messagerie de la mission)
+create or replace function public.renvoyer_devis(p_id uuid, p_motif text)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_presta_user uuid;
+begin
+  if not is_admin() then raise exception &#x27;Réservé à l&#x27;&#x27;équipe Yawilink&#x27;; end if;
+  update requetes set etape = &#x27;diagnostic_fait&#x27; where id = p_id and etape = &#x27;devis_a_valider&#x27;;
+  if not found then raise exception &#x27;Ce devis n&#x27;&#x27;attend pas de validation&#x27;; end if;
+  insert into messages (requete_id, auteur_id, auteur_role, texte)
+  values (p_id, auth.uid(), &#x27;admin&#x27;, &#x27;Devis à corriger : &#x27; || coalesce(nullif(trim(p_motif), &#x27;&#x27;), &#x27;voir avec l&#x27;&#x27;équipe Yawilink&#x27;));
+  select p.user_id into v_presta_user from requetes q join prestataires p on p.id = q.prestataire_id where q.id = p_id;
+  perform notifier(v_presta_user, &#x27;Devis à corriger&#x27;, left(coalesce(p_motif, &#x27;&#x27;), 140), &#x27;/pro/mission/&#x27; || p_id);
+end $$;
+grant execute on function public.renvoyer_devis to authenticated;
+
+-- Le lien /mission/[jeton] montre aussi les frais Yawilink
+create or replace function public.lire_mission(p_token uuid)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    &#x27;metier&#x27;, m.nom, &#x27;icone&#x27;, m.icone,
+    &#x27;description&#x27;, r.description, &#x27;client_nom&#x27;, r.client_nom, &#x27;cree_le&#x27;, r.created_at,
+    &#x27;prestataire&#x27;, p.nom, &#x27;etape&#x27;, r.etape, &#x27;statut&#x27;, r.statut,
+    &#x27;diagnostic&#x27;, r.diagnostic, &#x27;diagnostic_le&#x27;, r.diagnostic_le,
+    &#x27;total&#x27;, r.montant_total, &#x27;frais&#x27;, r.frais_yawilink,
+    &#x27;devis_envoye_le&#x27;, r.devis_envoye_le, &#x27;devis_repondu_le&#x27;, r.devis_repondu_le,
+    &#x27;facture_numero&#x27;, r.facture_numero, &#x27;facture_le&#x27;, r.facture_le,
+    &#x27;lignes&#x27;, coalesce((select jsonb_agg(jsonb_build_object(&#x27;categorie&#x27;, l.categorie, &#x27;libelle&#x27;, l.libelle,
+               &#x27;quantite&#x27;, l.quantite, &#x27;prix_unitaire&#x27;, l.prix_unitaire) order by l.position)
+             from devis_lignes l where l.requete_id = r.id), &#x27;[]&#x27;::jsonb))
+  from requetes r
+  join metiers m on m.slug = r.metier_slug
+  left join prestataires p on p.id = r.prestataire_id
+  where r.client_token = p_token
+    and r.etape in (&#x27;devis_envoye&#x27;, &#x27;devis_accepte&#x27;, &#x27;devis_refuse&#x27;, &#x27;travaux&#x27;, &#x27;facturee&#x27;);
+$$;
+
+-- Le client ne voit les lignes du devis qu&#x27;une fois validé par Yawilink
+drop policy if exists &quot;client voit ses devis&quot; on public.devis_lignes;
+create policy &quot;client voit ses devis&quot; on public.devis_lignes for select using (
+  exists (select 1 from public.requetes r where r.id = requete_id and r.client_user_id = auth.uid()
+          and r.etape in (&#x27;devis_envoye&#x27;, &#x27;devis_accepte&#x27;, &#x27;devis_refuse&#x27;, &#x27;travaux&#x27;, &#x27;facturee&#x27;)));
+
+-- ============ Notifications de chaque étape (remplace la version de 0006) ============
+create or replace function public.suivre_mission()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  v_metier text; v_presta_user uuid; v_presta_nom text;
+  v_client text := &#x27;/mes-demandes/&#x27; || new.id;
+  v_pro text := &#x27;/pro/mission/&#x27; || new.id;
+begin
+  select nom into v_metier from metiers where slug = new.metier_slug;
+  select user_id, nom into v_presta_user, v_presta_nom from prestataires where id = new.prestataire_id;
+
+  if tg_op = &#x27;INSERT&#x27; then
+    insert into mission_evenements (requete_id, etape) values (new.id, &#x27;recue&#x27;);
+    perform notifier_admins(&#x27;Nouvelle demande · &#x27; || v_metier, left(new.description, 140), &#x27;/admin&#x27;);
+    return new;
+  end if;
+
+  if new.etape is distinct from old.etape and new.etape is not null then
+    insert into mission_evenements (requete_id, etape) values (new.id, new.etape);
+    case new.etape
+      when &#x27;a_accepter&#x27; then
+        perform notifier(v_presta_user, &#x27;Nouvelle mission · &#x27; || v_metier, left(new.description, 140), v_pro);
+      when &#x27;acceptee&#x27; then
+        perform notifier(new.client_user_id, &#x27;Prestataire trouvé&#x27;, v_presta_nom || &#x27; a accepté votre demande.&#x27;, v_client);
+      when &#x27;en_route&#x27; then
+        perform notifier(new.client_user_id, &#x27;Le prestataire a bougé&#x27;, v_presta_nom || &#x27; est en route. Suivez-le sur la carte.&#x27;, v_client);
+      when &#x27;arrive&#x27; then
+        perform notifier(new.client_user_id, &#x27;Le prestataire dit être arrivé&#x27;, &#x27;Confirmez-vous qu&#x27;&#x27;il est bien là ?&#x27;, v_client);
+      when &#x27;diagnostic_fait&#x27; then
+        if old.etape &lt;&gt; &#x27;devis_a_valider&#x27; then
+          perform notifier(new.client_user_id, &#x27;Diagnostic fait&#x27;, &#x27;Le prestataire prépare votre devis.&#x27;, v_client);
+        end if;
+      when &#x27;devis_a_valider&#x27; then
+        perform notifier_admins(&#x27;Devis à valider · &#x27; || v_metier,
+          v_presta_nom || &#x27; : &#x27; || to_char(new.montant_prestataire, &#x27;FM999G999G999G999&#x27;) || &#x27; GNF. Ajoutez les frais Yawilink.&#x27;, &#x27;/admin&#x27;);
+      when &#x27;devis_envoye&#x27; then
+        perform notifier(new.client_user_id, &#x27;Votre devis est prêt&#x27;,
+          &#x27;Montant : &#x27; || to_char(new.montant_total, &#x27;FM999G999G999G999&#x27;) || &#x27; GNF. Acceptez-le pour lancer les travaux.&#x27;, v_client);
+        perform notifier(v_presta_user, &#x27;Devis envoyé au client&#x27;, &#x27;Yawilink a validé votre devis. En attente de la réponse du client.&#x27;, v_pro);
+      when &#x27;devis_accepte&#x27; then
+        perform notifier(v_presta_user, &#x27;Devis accepté&#x27;, &#x27;Le client a accepté votre devis. Vous pouvez commencer.&#x27;, v_pro);
+      when &#x27;devis_refuse&#x27; then
+        perform notifier(v_presta_user, &#x27;Devis refusé&#x27;, &#x27;Le client a refusé le devis. Modifiez-le ou écrivez-lui.&#x27;, v_pro);
+        perform notifier_admins(&#x27;Devis refusé · &#x27; || v_metier, v_presta_nom, &#x27;/admin&#x27;);
+      when &#x27;travaux&#x27; then
+        perform notifier(new.client_user_id, &#x27;Travaux commencés&#x27;, v_presta_nom || &#x27; a commencé les travaux.&#x27;, v_client);
+      when &#x27;facturee&#x27; then
+        perform notifier(new.client_user_id, &#x27;Travaux terminés · votre facture&#x27;,
+          &#x27;Facture &#x27; || new.facture_numero || &#x27; de &#x27; || to_char(new.montant_total, &#x27;FM999G999G999G999&#x27;) || &#x27; GNF.&#x27;, v_client);
+      else null;
+    end case;
+  end if;
+
+  if old.prestataire_id is not null and new.prestataire_id is null and new.statut = &#x27;en_traitement&#x27; then
+    perform notifier_admins(&#x27;Mission refusée · &#x27; || v_metier, coalesce(right(new.note_admin, 140), &#x27;&#x27;), &#x27;/admin&#x27;);
+  end if;
+  return new;
+end $$;
+
+-- ################ 0008_nouveaux_metiers.sql ################
+-- Yawilink — 0008 : nouveaux métiers « Cuisinier / Traiteur » et « Photographe / Vidéaste »
+-- À exécuter dans Supabase (SQL Editor), après 0007. Peut être relancé sans risque.
+
+insert into public.metiers (slug, nom, icone, categorie, ordre) values
+  (&#x27;cuisine&#x27;, &#x27;Cuisinier / Traiteur&#x27;, &#x27;🍲&#x27;, &#x27;services&#x27;, 245),
+  (&#x27;photographe&#x27;, &#x27;Photographe / Vidéaste&#x27;, &#x27;📷&#x27;, &#x27;services&#x27;, 248)
+on conflict (slug) do update
+  set nom = excluded.nom, icone = excluded.icone, categorie = excluded.categorie, ordre = excluded.ordre;
+
+-- ################ 0009_marketplace.sql ################
+-- 0009 : marketplace de services
+--   1. Profil prestataire complet : présentation, particulier ou entreprise (B2C / B2B), expérience, horaires
+--   2. Ses services, avec un prix indicatif
+--   3. Ses réalisations (photos avant / après, titre, description)
+--   4. Présence en ligne (« en ligne », « vu il y a 10 min »)
+--   5. Niveaux de vérification attribués par l&#x27;équipe Yawilink
+--   6. Avis et réclamations reliés aux missions (requetes), et plus seulement à l&#x27;ancienne table demandes
+-- S&#x27;exécute une seule fois, après 0008.
+
+-- ============ 1. Profil ============
+alter table public.prestataires
+  add column if not exists bio text check (char_length(bio) &lt;= 1200),
+  add column if not exists type_compte text not null default &#x27;particulier&#x27; check (type_compte in (&#x27;particulier&#x27;, &#x27;entreprise&#x27;)),
+  add column if not exists entreprise_nom text check (char_length(entreprise_nom) &lt;= 120),
+  add column if not exists rccm text check (char_length(rccm) &lt;= 60),
+  add column if not exists nif text check (char_length(nif) &lt;= 60),
+  add column if not exists annees_experience smallint check (annees_experience between 0 and 70),
+  add column if not exists horaires text check (char_length(horaires) &lt;= 120),
+  add column if not exists intervient_urgence boolean not null default false,
+  add column if not exists disponible boolean not null default true,      -- le prestataire peut se mettre « indisponible »
+  add column if not exists derniere_activite timestamptz,                 -- présence en ligne
+  -- Vérifications : seule l&#x27;équipe Yawilink peut les changer
+  add column if not exists verif_identite boolean not null default false,
+  add column if not exists verif_entreprise boolean not null default false,
+  add column if not exists verif_competences boolean not null default false;
+
+-- Un prestataire déjà validé a forcément eu sa pièce d&#x27;identité contrôlée
+update public.prestataires set verif_identite = true where statut = &#x27;valide&#x27; and not demo;
+
+-- Le prestataire ne peut toujours pas changer son statut, ses compteurs ni ses vérifications
+create or replace function public.proteger_champs_prestataire()
+returns trigger language plpgsql as $$
+begin
+  if current_user in (&#x27;anon&#x27;, &#x27;authenticated&#x27;) and not public.is_admin() then
+    new.statut := old.statut;
+    new.motif_refus := old.motif_refus;
+    new.valide_le := old.valide_le;
+    new.note_moyenne := old.note_moyenne;
+    new.nb_avis := old.nb_avis;
+    new.nb_terminees := old.nb_terminees;
+    new.verif_identite := old.verif_identite;
+    new.verif_entreprise := old.verif_entreprise;
+    new.verif_competences := old.verif_competences;
+    -- Changer de nom d&#x27;entreprise, de RCCM ou de NIF retire la vérification entreprise
+    if new.rccm is distinct from old.rccm or new.nif is distinct from old.nif or new.entreprise_nom is distinct from old.entreprise_nom then
+      new.verif_entreprise := false;
+    end if;
+  end if;
+  return new;
+end $$;
+
+-- ============ 2. Services ============
+create table if not exists public.services_prestataire (
+  id uuid primary key default gen_random_uuid(),
+  prestataire_id uuid not null references public.prestataires(id) on delete cascade,
+  titre text not null check (char_length(titre) between 2 and 80),
+  description text check (char_length(description) &lt;= 500),
+  prix bigint check (prix &gt;= 0),                  -- GNF ; vide = « sur devis »
+  unite text not null default &#x27;a_partir&#x27; check (unite in (&#x27;a_partir&#x27;, &#x27;forfait&#x27;, &#x27;heure&#x27;, &#x27;jour&#x27;, &#x27;m2&#x27;, &#x27;devis&#x27;)),
+  duree text check (char_length(duree) &lt;= 40),     -- ex. « 1 à 2 heures »
+  position smallint not null default 0,
+  created_at timestamptz not null default now()
+);
+create index if not exists services_prestataire_idx on public.services_prestataire (prestataire_id, position);
+alter table public.services_prestataire enable row level security;
+
+drop policy if exists &quot;lecture services&quot; on public.services_prestataire;
+create policy &quot;lecture services&quot; on public.services_prestataire for select using (
+  exists (select 1 from prestataires p where p.id = prestataire_id
+          and (p.statut = &#x27;valide&#x27; or p.user_id = auth.uid() or public.is_admin())));
+drop policy if exists &quot;gere ses services&quot; on public.services_prestataire;
+create policy &quot;gere ses services&quot; on public.services_prestataire for all using (
+  public.is_admin() or exists (select 1 from prestataires p where p.id = prestataire_id and p.user_id = auth.uid()))
+  with check (public.is_admin() or exists (select 1 from prestataires p where p.id = prestataire_id and p.user_id = auth.uid()));
+
+-- ============ 3. Réalisations ============
+-- La table photos_travaux devient le portfolio : une réalisation = une photo (après),
+-- éventuellement une photo avant, un titre et une description.
+alter table public.photos_travaux
+  add column if not exists titre text check (char_length(titre) &lt;= 80),
+  add column if not exists description text check (char_length(description) &lt;= 500),
+  add column if not exists avant_url text,
+  add column if not exists position smallint not null default 0;
+
+-- L&#x27;admin peut aussi retirer une photo inappropriée
+drop policy if exists &quot;admin gere photos&quot; on public.photos_travaux;
+create policy &quot;admin gere photos&quot; on public.photos_travaux for delete using (public.is_admin());
+
+-- ============ 4. Présence en ligne ============
+-- Appelée par l&#x27;application du prestataire toutes les 60 secondes tant qu&#x27;elle est ouverte
+create or replace function public.signaler_presence()
+returns void language sql security definer set search_path = public as $$
+  update prestataires set derniere_activite = now() where user_id = auth.uid();
+$$;
+revoke execute on function public.signaler_presence from public, anon;
+grant execute on function public.signaler_presence to authenticated;
+
+-- ============ 5. Marketplace : liste publique ============
+-- Tous les prestataires validés d&#x27;un métier (ou de tous), avec services, distance et présence
+create or replace function public.marketplace(
+  p_metier text default null, p_lat double precision default null, p_lng double precision default null,
+  p_commune smallint default null, p_recherche text default null
+) returns table (
+  id uuid, nom text, photo_url text, metier text, metier_slug text, bio text, type_compte text, entreprise_nom text,
+  note_moyenne numeric, nb_avis integer, nb_terminees integer, annees_experience smallint, adresse text, communes text,
+  distance_km double precision, en_ligne boolean, derniere_activite timestamptz, disponible boolean, intervient_urgence boolean,
+  verif_identite boolean, verif_entreprise boolean, verif_competences boolean, demo boolean,
+  prix_min bigint, nb_services integer, nb_realisations integer, apercu text[]
+) language sql stable security definer set search_path = public as $$
+  select p.id, p.nom, p.photo_url, m.nom, m.slug, p.bio, p.type_compte, p.entreprise_nom,
+    p.note_moyenne, p.nb_avis, p.nb_terminees, p.annees_experience, p.adresse,
+    (select string_agg(c.nom, &#x27;, &#x27; order by c.nom) from prestataire_communes pc join communes c on c.id = pc.commune_id where pc.prestataire_id = p.id),
+    case when p_lat is not null and p.latitude is not null then public.distance_km(p_lat, p_lng, p.latitude, p.longitude) end,
+    coalesce(p.derniere_activite &gt; now() - interval &#x27;5 minutes&#x27;, false), p.derniere_activite, p.disponible, p.intervient_urgence,
+    p.verif_identite, p.verif_entreprise, p.verif_competences, p.demo,
+    (select min(s.prix) from services_prestataire s where s.prestataire_id = p.id and s.prix &gt; 0),
+    (select count(*)::int from services_prestataire s where s.prestataire_id = p.id),
+    (select count(*)::int from photos_travaux t where t.prestataire_id = p.id),
+    (select array_agg(u) from (select t.url as u from photos_travaux t where t.prestataire_id = p.id order by t.position, t.created_at limit 3) x)
+  from prestataires p join metiers m on m.id = p.metier_id
+  where p.statut = &#x27;valide&#x27;
+    and (p_metier is null or m.slug = p_metier)
+    and (p_commune is null or exists (select 1 from prestataire_communes pc where pc.prestataire_id = p.id and pc.commune_id = p_commune))
+    and (p_recherche is null or p.nom ilike &#x27;%&#x27; || p_recherche || &#x27;%&#x27; or m.nom ilike &#x27;%&#x27; || p_recherche || &#x27;%&#x27;
+         or exists (select 1 from services_prestataire s where s.prestataire_id = p.id and s.titre ilike &#x27;%&#x27; || p_recherche || &#x27;%&#x27;))
+  order by p.demo, (p.disponible and p.derniere_activite &gt; now() - interval &#x27;5 minutes&#x27;) desc,
+    case when p_lat is not null and p.latitude is not null then public.distance_km(p_lat, p_lng, p.latitude, p.longitude) end asc nulls last,
+    p.note_moyenne desc nulls last, p.nb_terminees desc
+  limit 200;
+$$;
+grant execute on function public.marketplace to anon, authenticated;
+
+-- ============ 6. Avis et réclamations reliés aux missions ============
+alter table public.avis alter column demande_id drop not null;
+alter table public.avis add column if not exists requete_id uuid unique references public.requetes(id) on delete cascade;
+alter table public.plaintes alter column demande_id drop not null;
+alter table public.plaintes add column if not exists requete_id uuid references public.requetes(id) on delete cascade;
+
+-- Le client note le prestataire depuis sa mission terminée (une seule fois)
+create or replace function public.noter_mission(p_id uuid, p_note smallint, p_commentaire text default null)
+returns void language plpgsql security definer set search_path = public as $$
+declare r record;
+begin
+  select * into r from requetes where id = p_id and client_user_id = auth.uid();
+  if r.id is null then raise exception &#x27;Demande introuvable&#x27;; end if;
+  if r.etape is distinct from &#x27;facturee&#x27; then raise exception &#x27;Vous pourrez noter le prestataire une fois les travaux terminés.&#x27;; end if;
+  if p_note not between 1 and 5 then raise exception &#x27;Note invalide&#x27;; end if;
+  if exists (select 1 from avis where requete_id = p_id) then raise exception &#x27;Vous avez déjà donné votre avis.&#x27;; end if;
+  insert into avis (requete_id, prestataire_id, note, commentaire)
+  values (p_id, r.prestataire_id, p_note, nullif(trim(p_commentaire), &#x27;&#x27;));
+  update prestataires set
+    nb_avis = (select count(*) from avis where prestataire_id = r.prestataire_id),
+    note_moyenne = (select round(avg(note)::numeric, 1) from avis where prestataire_id = r.prestataire_id)
+  where id = r.prestataire_id;
+  perform notifier((select user_id from prestataires where id = r.prestataire_id),
+    &#x27;Nouvel avis : &#x27; || p_note || &#x27;/5&#x27;, left(coalesce(p_commentaire, &#x27;&#x27;), 120), &#x27;/pro/profil&#x27;);
+end $$;
+grant execute on function public.noter_mission to authenticated;
+
+-- Le client signale un problème sur sa mission (à tout moment)
+create or replace function public.reclamer_mission(p_id uuid, p_message text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from requetes where id = p_id and client_user_id = auth.uid()) then
+    raise exception &#x27;Demande introuvable&#x27;;
+  end if;
+  if char_length(trim(coalesce(p_message, &#x27;&#x27;))) &lt; 3 then raise exception &#x27;Décrivez le problème en quelques mots.&#x27;; end if;
+  insert into plaintes (requete_id, message) values (p_id, trim(p_message));
+  perform notifier_admins(&#x27;Réclamation d&#x27;&#x27;un client&#x27;, left(trim(p_message), 120), &#x27;/admin&#x27;);
+end $$;
+grant execute on function public.reclamer_mission to authenticated;
+
+-- Le client voit son avis et ses réclamations
+drop policy if exists &quot;client voit ses plaintes&quot; on public.plaintes;
+create policy &quot;client voit ses plaintes&quot; on public.plaintes for select using (
+  exists (select 1 from requetes r where r.id = requete_id and r.client_user_id = auth.uid()));
+
+-- Temps réel pour la présence et les nouvelles tables
+do $$ begin
+  begin alter publication supabase_realtime add table public.services_prestataire; exception when others then null; end;
+  begin alter publication supabase_realtime add table public.plaintes; exception when others then null; end;
+end $$;
+</textarea></section>
+<p class="note">Si le gros copier-coller ne passe pas (téléphone), utilisez plutôt les 7 parties : copiez la partie 1, Run, effacez l'éditeur, puis la partie 2, Run… dans l'ordre, jusqu'à 7. N'utilisez pas les deux méthodes : soit le script entier, soit les 7 parties.</p>
+<section class=""><div class="tete"><h2>Partie 1 sur 7 · profils exemples</h2><button data-c="c1">Copier</button></div>
+<textarea id="c1" readonly spellcheck="false">-- Yawilink — profils prestataires d&#x27;exemple
+-- Pour que la plateforme ne paraisse pas vide au lancement et pour les démonstrations.
+-- Ils sont marqués « Profil exemple » partout et ne peuvent pas recevoir de demandes.
+-- Pour tous les supprimer : delete from public.prestataires where demo;
+
+alter table public.prestataires
+  add column if not exists demo boolean not null default false;
+
+-- Un profil exemple n&#x27;a pas de compte utilisateur
+alter table public.prestataires alter column user_id drop not null;
+alter table public.prestataires drop constraint if exists prestataires_compte_ou_demo;
+alter table public.prestataires add constraint prestataires_compte_ou_demo check (demo or user_id is not null);
+
+-- Pas de demande vers un profil exemple
+create or replace function public.bloquer_demande_demo()
+returns trigger language plpgsql as $$
+begin
+  if exists (select 1 from public.prestataires where id = new.prestataire_id and demo) then
+    raise exception &#x27;Ce profil est un exemple : il ne reçoit pas de demandes.&#x27;;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists trg_bloquer_demande_demo on public.demandes;
+create trigger trg_bloquer_demande_demo before insert on public.demandes
+for each row execute function public.bloquer_demande_demo();
+
+-- La liste renvoie aussi l&#x27;indicateur demo
+drop function if exists public.prestataires_proches(text, double precision, double precision, smallint);
+create or replace function public.prestataires_proches(
+  p_metier text, p_lat double precision, p_lng double precision, p_commune smallint default null
+) returns table (
+  id uuid, nom text, photo_url text, note_moyenne numeric, nb_avis integer,
+  latitude double precision, longitude double precision, adresse text,
+  distance_km double precision, communes text, demo boolean
+) language sql stable as $$
+  select p.id, p.nom, p.photo_url, p.note_moyenne, p.nb_avis, p.latitude, p.longitude, p.adresse,
+    case when p.latitude is null then null
+         else round(public.distance_km(p_lat, p_lng, p.latitude, p.longitude)::numeric, 1)::double precision end,
+    (select string_agg(c.nom, &#x27;, &#x27; order by c.nom) from prestataire_communes pc join communes c on c.id = pc.commune_id where pc.prestataire_id = p.id),
+    p.demo
+  from prestataires p
+  join metiers m on m.id = p.metier_id
+  where p.statut = &#x27;valide&#x27; and m.slug = p_metier
+    and (p_commune is null or exists (select 1 from prestataire_communes pc where pc.prestataire_id = p.id and pc.commune_id = p_commune))
+  order by p.demo asc, 9 asc nulls last, p.note_moyenne desc nulls last;
+$$;
+grant execute on function public.prestataires_proches to anon, authenticated;
+
+-- ============ Les profils exemples ============
+-- Pas de note ni d&#x27;avis inventés : ils apparaissent comme « Nouveau ».
+with ins as (
+  insert into public.prestataires (nom, whatsapp, metier_id, statut, demo, latitude, longitude, adresse, valide_le)
+  select v.nom, &#x27;+224000000000&#x27;, m.id, &#x27;valide&#x27;, true, v.lat, v.lng, v.adresse, now()
+  from (values
+    (&#x27;Garage exemple Kipé&#x27;,        &#x27;mecanique&#x27;,     9.6062, -13.6418, &#x27;Kipé, près du carrefour&#x27;),
+    (&#x27;Garage exemple Madina&#x27;,      &#x27;mecanique&#x27;,     9.5530, -13.6620, &#x27;Madina, côté marché&#x27;),
+    (&#x27;Garage exemple Enta&#x27;,        &#x27;mecanique&#x27;,     9.5850, -13.6050, &#x27;Enta, près du marché&#x27;),
+    (&#x27;Électricien exemple Dixinn&#x27;, &#x27;electricite&#x27;,   9.5455, -13.6770, &#x27;Dixinn centre&#x27;),
+    (&#x27;Électricien exemple Lambanyi&#x27;,&#x27;electricite&#x27;,  9.6560, -13.6010, &#x27;Lambanyi&#x27;),
+    (&#x27;Plombier exemple Kaloum&#x27;,    &#x27;plomberie&#x27;,     9.5110, -13.7100, &#x27;Kaloum, quartier Almamya&#x27;),
+    (&#x27;Plombier exemple Cosa&#x27;,      &#x27;plomberie&#x27;,     9.6300, -13.6200, &#x27;Cosa&#x27;),
+    (&#x27;Froid &amp; Clim exemple Matoto&#x27;,&#x27;climatisation&#x27;, 9.5720, -13.6150, &#x27;Matoto, près de l&#x27;&#x27;axe&#x27;),
+    (&#x27;Froid &amp; Clim exemple Ratoma&#x27;,&#x27;climatisation&#x27;, 9.6180, -13.6480, &#x27;Ratoma centre&#x27;)
+  ) as v(nom, metier, lat, lng, adresse)
+  join public.metiers m on m.slug = v.metier
+  where not exists (select 1 from public.prestataires p where p.nom = v.nom and p.demo)
+  returning id, nom
+)
+insert into public.prestataire_communes (prestataire_id, commune_id)
+select ins.id, c.id
+from ins
+join public.communes c on c.nom = case
+  when ins.nom like &#x27;%Kipé%&#x27; or ins.nom like &#x27;%Lambanyi%&#x27; or ins.nom like &#x27;%Cosa%&#x27; or ins.nom like &#x27;%Ratoma%&#x27; then &#x27;Ratoma&#x27;
+  when ins.nom like &#x27;%Madina%&#x27; then &#x27;Matam&#x27;
+  when ins.nom like &#x27;%Matoto%&#x27; or ins.nom like &#x27;%Enta%&#x27; then &#x27;Matoto&#x27;
+  when ins.nom like &#x27;%Dixinn%&#x27; then &#x27;Dixinn&#x27;
+  else &#x27;Kaloum&#x27; end;
+</textarea></section><section class=""><div class="tete"><h2>Partie 2 sur 7 · parcours client</h2><button data-c="c2">Copier</button></div>
+<textarea id="c2" readonly spellcheck="false">-- Yawilink — parcours client v2
+-- Le client choisit un métier puis, soit il appelle le centre Yawilink (24h/24),
+-- soit il envoie une demande écrite (description, photos, position GPS).
+-- Les demandes arrivent chez l&#x27;équipe Yawilink (admin), qui trouve le prestataire le plus proche.
+-- À exécuter dans Supabase › SQL Editor après 0001, 0002 et 0003.
+
+-- ============ Métiers : icône, catégorie, ordre d&#x27;affichage ============
+alter table public.metiers
+  add column if not exists icone text,
+  add column if not exists categorie text,
+  add column if not exists ordre smallint not null default 100;
+
+insert into public.metiers (slug, nom, icone, categorie, ordre) values
+  (&#x27;mecanique&#x27;, &#x27;Mécanicien&#x27;, &#x27;🔧&#x27;, &#x27;auto&#x27;, 10),
+  (&#x27;vulcanisation&#x27;, &#x27;Vulcanisateur&#x27;, &#x27;🛞&#x27;, &#x27;auto&#x27;, 20),
+  (&#x27;remorquage&#x27;, &#x27;Dépanneuse&#x27;, &#x27;🚛&#x27;, &#x27;auto&#x27;, 30),
+  (&#x27;electricite-auto&#x27;, &#x27;Électricien auto&#x27;, &#x27;🔋&#x27;, &#x27;auto&#x27;, 40),
+  (&#x27;electricite&#x27;, &#x27;Électricien&#x27;, &#x27;⚡&#x27;, &#x27;maison&#x27;, 50),
+  (&#x27;plomberie&#x27;, &#x27;Plombier&#x27;, &#x27;🚰&#x27;, &#x27;maison&#x27;, 60),
+  (&#x27;soudure&#x27;, &#x27;Soudeur&#x27;, &#x27;🔥&#x27;, &#x27;maison&#x27;, 70),
+  (&#x27;maconnerie&#x27;, &#x27;Maçon&#x27;, &#x27;🧱&#x27;, &#x27;maison&#x27;, 80),
+  (&#x27;menuiserie&#x27;, &#x27;Menuisier&#x27;, &#x27;🪚&#x27;, &#x27;maison&#x27;, 90),
+  (&#x27;peinture&#x27;, &#x27;Peintre&#x27;, &#x27;🎨&#x27;, &#x27;maison&#x27;, 100),
+  (&#x27;carrelage&#x27;, &#x27;Carreleur&#x27;, &#x27;🔲&#x27;, &#x27;maison&#x27;, 110),
+  (&#x27;vitrerie&#x27;, &#x27;Vitrier / Alu&#x27;, &#x27;🪟&#x27;, &#x27;maison&#x27;, 120),
+  (&#x27;serrurerie&#x27;, &#x27;Serrurier&#x27;, &#x27;🔑&#x27;, &#x27;maison&#x27;, 130),
+  (&#x27;climatisation&#x27;, &#x27;Frigoriste / Clim&#x27;, &#x27;❄️&#x27;, &#x27;appareils&#x27;, 140),
+  (&#x27;groupe-electrogene&#x27;, &#x27;Groupe électrogène&#x27;, &#x27;🔌&#x27;, &#x27;appareils&#x27;, 150),
+  (&#x27;electromenager&#x27;, &#x27;Électroménager / TV&#x27;, &#x27;📺&#x27;, &#x27;appareils&#x27;, 160),
+  (&#x27;telephone&#x27;, &#x27;Réparateur téléphone&#x27;, &#x27;📱&#x27;, &#x27;appareils&#x27;, 170),
+  (&#x27;informatique&#x27;, &#x27;Informatique&#x27;, &#x27;💻&#x27;, &#x27;appareils&#x27;, 180),
+  (&#x27;solaire&#x27;, &#x27;Panneaux solaires&#x27;, &#x27;☀️&#x27;, &#x27;appareils&#x27;, 190),
+  (&#x27;coiffure&#x27;, &#x27;Coiffeur&#x27;, &#x27;💈&#x27;, &#x27;personne&#x27;, 200),
+  (&#x27;tresses&#x27;, &#x27;Coiffeuse / Tresses&#x27;, &#x27;💇🏾‍♀️&#x27;, &#x27;personne&#x27;, 210),
+  (&#x27;couture&#x27;, &#x27;Tailleur / Couturière&#x27;, &#x27;🧵&#x27;, &#x27;personne&#x27;, 220),
+  (&#x27;esthetique&#x27;, &#x27;Maquillage / Ongles&#x27;, &#x27;💅🏾&#x27;, &#x27;personne&#x27;, 230),
+  (&#x27;menage&#x27;, &#x27;Ménage&#x27;, &#x27;🧹&#x27;, &#x27;services&#x27;, 240),
+  (&#x27;demenagement&#x27;, &#x27;Déménagement&#x27;, &#x27;📦&#x27;, &#x27;services&#x27;, 250),
+  (&#x27;vidange-fosse&#x27;, &#x27;Vidange de fosse&#x27;, &#x27;🚽&#x27;, &#x27;services&#x27;, 260),
+  (&#x27;livraison&#x27;, &#x27;Coursier / Livraison&#x27;, &#x27;🛵&#x27;, &#x27;services&#x27;, 270)
+
+on conflict (slug) do update set
+  nom = excluded.nom, icone = excluded.icone, categorie = excluded.categorie, ordre = excluded.ordre;
+
+-- ============ Requêtes clients (reçues par l&#x27;équipe Yawilink) ============
+create type public.statut_requete as enum (&#x27;nouvelle&#x27;, &#x27;en_traitement&#x27;, &#x27;assignee&#x27;, &#x27;terminee&#x27;, &#x27;annulee&#x27;);
+
+create table public.requetes (
+  id uuid primary key default gen_random_uuid(),
+  metier_slug text not null references public.metiers(slug),
+  description text not null check (char_length(description) between 3 and 2000),
+  client_telephone text not null,
+  client_nom text check (char_length(client_nom) &lt;= 80),
+  latitude double precision check (latitude between -90 and 90),
+  longitude double precision check (longitude between -180 and 180),
+  precision_m integer,
+  repere text check (char_length(repere) &lt;= 300),
+  photos text[] not null default &#x27;{}&#x27;,       -- chemins dans le bucket privé &quot;requetes&quot;
+  statut public.statut_requete not null default &#x27;nouvelle&#x27;,
+  prestataire_id uuid references public.prestataires(id) on delete set null,
+  note_admin text,
+  created_at timestamptz not null default now(),
+  maj_le timestamptz not null default now()
+);
+create index on public.requetes (statut, created_at desc);
+
+create or replace function public.maj_requete()
+returns trigger language plpgsql as $$
+begin new.maj_le := now(); return new; end $$;
+create trigger trg_maj_requete before update on public.requetes
+for each row execute function public.maj_requete();
+
+-- Le client (sans compte) envoie sa demande
+create or replace function public.creer_requete(
+  p_metier text,
+  p_description text,
+  p_telephone text,
+  p_nom text default null,
+  p_latitude double precision default null,
+  p_longitude double precision default null,
+  p_precision integer default null,
+  p_repere text default null,
+  p_photos text[] default &#x27;{}&#x27;
+) returns uuid language plpgsql security definer set search_path = public as $$
+declare v_id uuid; v_photo text;
+begin
+  if not exists (select 1 from metiers where slug = p_metier and actif) then
+    raise exception &#x27;Métier indisponible&#x27;;
+  end if;
+  if p_telephone !~ &#x27;^\+?[0-9]{8,15}$&#x27; then
+    raise exception &#x27;Numéro invalide&#x27;;
+  end if;
+  if p_latitude is null and coalesce(char_length(trim(p_repere)), 0) &lt; 3 then
+    raise exception &#x27;Indiquez votre position ou un repère&#x27;;
+  end if;
+  if coalesce(array_length(p_photos, 1), 0) &gt; 3 then
+    raise exception &#x27;3 photos maximum&#x27;;
+  end if;
+  foreach v_photo in array coalesce(p_photos, &#x27;{}&#x27;) loop
+    if v_photo !~ &#x27;^[0-9a-f-]{36}/[1-3]\.jpg$&#x27; then
+      raise exception &#x27;Photo invalide&#x27;;
+    end if;
+  end loop;
+  -- anti-spam : 5 demandes par numéro et par heure
+  if (select count(*) from requetes where client_telephone = p_telephone
+      and created_at &gt; now() - interval &#x27;1 hour&#x27;) &gt;= 5 then
+    raise exception &#x27;Trop de demandes, appelez-nous directement&#x27;;
+  end if;
+
+  insert into requetes (metier_slug, description, client_telephone, client_nom,
+                        latitude, longitude, precision_m, repere, photos)
+  values (p_metier, trim(p_description), p_telephone, nullif(trim(p_nom), &#x27;&#x27;),
+          p_latitude, p_longitude, p_precision, nullif(trim(p_repere), &#x27;&#x27;), coalesce(p_photos, &#x27;{}&#x27;))
+  returning id into v_id;
+  return v_id;
+end $$;
+
+grant execute on function public.creer_requete to anon, authenticated;
+
+-- Sécurité : seuls les admins lisent et traitent les requêtes
+alter table public.requetes enable row level security;
+create policy &quot;admin requetes&quot; on public.requetes for all
+  using (public.is_admin()) with check (public.is_admin());
+
+-- ============ Photos des requêtes ============
+-- Bucket privé : le client peut déposer (images, 5 Mo max), seul l&#x27;admin peut lire.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (&#x27;requetes&#x27;, &#x27;requetes&#x27;, false, 5242880, array[&#x27;image/jpeg&#x27;, &#x27;image/png&#x27;, &#x27;image/webp&#x27;])
+on conflict (id) do nothing;
+
+create policy &quot;requetes envoi&quot; on storage.objects for insert to anon, authenticated
+  with check (bucket_id = &#x27;requetes&#x27; and name ~ &#x27;^[0-9a-f-]{36}/[1-3]\.jpg$&#x27;);
+create policy &quot;requetes lecture admin&quot; on storage.objects for select
+  using (bucket_id = &#x27;requetes&#x27; and public.is_admin());
+</textarea></section><section class=""><div class="tete"><h2>Partie 3 sur 7 · missions</h2><button data-c="c3">Copier</button></div>
+<textarea id="c3" readonly spellcheck="false">-- Yawilink — missions des prestataires : acceptation, diagnostic, devis, facture
+-- À exécuter dans Supabase › SQL Editor après 0004_parcours_client.sql.
+--
+-- Parcours d&#x27;une demande client (table requetes) une fois envoyée à un prestataire par l&#x27;admin :
+--   a_accepter → acceptee → diagnostic_fait → devis_envoye → devis_accepte (ou devis_refuse) → facturee
+-- Le client suit tout avec un lien unique /mission/[client_token], sans compte.
+
+-- ============ Colonnes de la mission ============
+alter table public.requetes
+  add column if not exists etape text check (etape in
+    (&#x27;a_accepter&#x27;, &#x27;acceptee&#x27;, &#x27;diagnostic_fait&#x27;, &#x27;devis_envoye&#x27;, &#x27;devis_accepte&#x27;, &#x27;devis_refuse&#x27;, &#x27;facturee&#x27;)),
+  add column if not exists client_token uuid unique not null default gen_random_uuid(),
+  add column if not exists accepte_le timestamptz,
+  add column if not exists diagnostic text check (char_length(diagnostic) &lt;= 2000),
+  add column if not exists diagnostic_photos text[] not null default &#x27;{}&#x27;,
+  add column if not exists diagnostic_le timestamptz,
+  add column if not exists montant_total bigint,            -- en francs guinéens (GNF)
+  add column if not exists devis_envoye_le timestamptz,
+  add column if not exists devis_repondu_le timestamptz,
+  add column if not exists facture_numero text unique,
+  add column if not exists facture_le timestamptz;
+
+create index if not exists requetes_prestataire_idx on public.requetes (prestataire_id, created_at desc);
+
+-- Lignes du devis (et de la facture, qui reprend le devis accepté)
+create table if not exists public.devis_lignes (
+  id uuid primary key default gen_random_uuid(),
+  requete_id uuid not null references public.requetes(id) on delete cascade,
+  position smallint not null,
+  categorie text not null default &#x27;autre&#x27; check (categorie in (&#x27;main_oeuvre&#x27;, &#x27;piece&#x27;, &#x27;deplacement&#x27;, &#x27;autre&#x27;)),
+  libelle text not null check (char_length(libelle) between 1 and 200),
+  quantite numeric(10, 2) not null default 1 check (quantite &gt; 0),
+  prix_unitaire bigint not null check (prix_unitaire &gt;= 0)   -- GNF
+);
+create index if not exists devis_lignes_requete_idx on public.devis_lignes (requete_id, position);
+
+create sequence if not exists public.facture_seq;
+
+-- Quand l&#x27;admin envoie (ou retire) la mission à un prestataire, l&#x27;étape repart de zéro
+create or replace function public.mission_assignee()
+returns trigger language plpgsql as $$
+begin
+  if new.prestataire_id is distinct from old.prestataire_id then
+    new.etape := case when new.prestataire_id is null then null else &#x27;a_accepter&#x27; end;
+    new.accepte_le := null;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists trg_mission_assignee on public.requetes;
+create trigger trg_mission_assignee before update on public.requetes
+for each row execute function public.mission_assignee();
+
+-- ============ Sécurité ============
+-- Le prestataire voit les missions qui lui sont envoyées (les modifications passent par les fonctions ci-dessous)
+drop policy if exists &quot;presta voit ses missions&quot; on public.requetes;
+create policy &quot;presta voit ses missions&quot; on public.requetes for select using (
+  exists (select 1 from public.prestataires p where p.id = prestataire_id and p.user_id = auth.uid()));
+
+alter table public.devis_lignes enable row level security;
+drop policy if exists &quot;admin devis&quot; on public.devis_lignes;
+create policy &quot;admin devis&quot; on public.devis_lignes for all using (public.is_admin()) with check (public.is_admin());
+drop policy if exists &quot;presta voit ses devis&quot; on public.devis_lignes;
+create policy &quot;presta voit ses devis&quot; on public.devis_lignes for select using (
+  exists (select 1 from public.requetes r join public.prestataires p on p.id = r.prestataire_id
+          where r.id = requete_id and p.user_id = auth.uid()));
+
+-- Mission du prestataire connecté, verrouillée pour modification (sinon erreur)
+create or replace function public.ma_mission(p_id uuid)
+returns public.requetes language plpgsql security definer set search_path = public as $$
+declare r requetes;
+begin
+  select q.* into r from requetes q join prestataires p on p.id = q.prestataire_id
+  where q.id = p_id and p.user_id = auth.uid() and q.statut not in (&#x27;annulee&#x27;, &#x27;terminee&#x27;)
+  for update of q;
+  if not found then raise exception &#x27;Mission introuvable&#x27;; end if;
+  return r;
+end $$;
+revoke execute on function public.ma_mission from public, anon, authenticated;
+
+-- ============ Actions du prestataire ============
+create or replace function public.accepter_mission(p_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare r requetes;
+begin
+  r := ma_mission(p_id);
+  if r.etape &lt;&gt; &#x27;a_accepter&#x27; then raise exception &#x27;Mission déjà acceptée&#x27;; end if;
+  update requetes set etape = &#x27;acceptee&#x27;, accepte_le = now() where id = p_id;
+end $$;
+
+create or replace function public.refuser_mission(p_id uuid, p_motif text default null)
+returns void language plpgsql security definer set search_path = public as $$
+declare r requetes; v_nom text;
+begin
+  r := ma_mission(p_id);
+  if r.etape not in (&#x27;a_accepter&#x27;, &#x27;acceptee&#x27;) then raise exception &#x27;Impossible : le diagnostic est déjà fait&#x27;; end if;
+  select nom into v_nom from prestataires where id = r.prestataire_id;
+  -- la mission revient à l&#x27;équipe Yawilink (le déclencheur remet l&#x27;étape à zéro)
+  update requetes set prestataire_id = null, statut = &#x27;en_traitement&#x27;,
+    note_admin = concat_ws(E&#x27;\n&#x27;, note_admin, format(&#x27;Refusée par %s : %s&#x27;, v_nom, coalesce(nullif(trim(p_motif), &#x27;&#x27;), &#x27;sans motif&#x27;)))
+  where id = p_id;
+end $$;
+
+create or replace function public.enregistrer_diagnostic(p_id uuid, p_texte text, p_photos text[] default &#x27;{}&#x27;)
+returns void language plpgsql security definer set search_path = public as $$
+declare r requetes; v_photo text;
+begin
+  r := ma_mission(p_id);
+  if r.etape not in (&#x27;acceptee&#x27;, &#x27;diagnostic_fait&#x27;, &#x27;devis_refuse&#x27;) then raise exception &#x27;Diagnostic non modifiable à cette étape&#x27;; end if;
+  if char_length(trim(coalesce(p_texte, &#x27;&#x27;))) &lt; 3 then raise exception &#x27;Décrivez la panne constatée&#x27;; end if;
+  if coalesce(array_length(p_photos, 1), 0) &gt; 3 then raise exception &#x27;3 photos maximum&#x27;; end if;
+  foreach v_photo in array coalesce(p_photos, &#x27;{}&#x27;) loop
+    if v_photo !~ (&#x27;^&#x27; || p_id::text || &#x27;/diag-[0-9]+\.jpg$&#x27;) then raise exception &#x27;Photo invalide&#x27;; end if;
+  end loop;
+  update requetes set diagnostic = trim(p_texte), diagnostic_photos = coalesce(p_photos, &#x27;{}&#x27;), diagnostic_le = now(),
+    etape = case when etape = &#x27;acceptee&#x27; then &#x27;diagnostic_fait&#x27; else etape end
+  where id = p_id;
+end $$;
+
+-- Enregistre les lignes du devis ; si p_envoyer, le devis part au client (renvoie le jeton du lien client)
+-- p_lignes : [{ &quot;categorie&quot;: &quot;piece&quot;, &quot;libelle&quot;: &quot;Thermostat&quot;, &quot;quantite&quot;: 1, &quot;prix_unitaire&quot;: 150000 }, ...]
+create or replace function public.enregistrer_devis(p_id uuid, p_lignes jsonb, p_envoyer boolean default false)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare r requetes; v_total bigint;
+begin
+  r := ma_mission(p_id);
+  if r.etape not in (&#x27;diagnostic_fait&#x27;, &#x27;devis_envoye&#x27;, &#x27;devis_refuse&#x27;) then raise exception &#x27;Faites d&#x27;&#x27;abord le diagnostic&#x27;; end if;
+  if jsonb_typeof(p_lignes) &lt;&gt; &#x27;array&#x27; or jsonb_array_length(p_lignes) = 0 then raise exception &#x27;Ajoutez au moins une ligne&#x27;; end if;
+  if jsonb_array_length(p_lignes) &gt; 30 then raise exception &#x27;30 lignes maximum&#x27;; end if;
+
+  delete from devis_lignes where requete_id = p_id;
+  insert into devis_lignes (requete_id, position, categorie, libelle, quantite, prix_unitaire)
+  select p_id, l.ord::smallint,
+    coalesce(nullif(l.v-&gt;&gt;&#x27;categorie&#x27;, &#x27;&#x27;), &#x27;autre&#x27;),
+    trim(l.v-&gt;&gt;&#x27;libelle&#x27;),
+    coalesce((l.v-&gt;&gt;&#x27;quantite&#x27;)::numeric, 1),
+    (l.v-&gt;&gt;&#x27;prix_unitaire&#x27;)::bigint
+  from jsonb_array_elements(p_lignes) with ordinality as l(v, ord);
+
+  select round(sum(quantite * prix_unitaire))::bigint into v_total from devis_lignes where requete_id = p_id;
+  update requetes set montant_total = v_total,
+    etape = case when p_envoyer then &#x27;devis_envoye&#x27; else etape end,
+    devis_envoye_le = case when p_envoyer then now() else devis_envoye_le end,
+    devis_repondu_le = case when p_envoyer then null else devis_repondu_le end
+  where id = p_id;
+  return r.client_token;
+end $$;
+
+-- Travaux terminés : la facture est générée à partir du devis accepté
+create or replace function public.terminer_mission(p_id uuid)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare r requetes;
+begin
+  r := ma_mission(p_id);
+  if r.etape &lt;&gt; &#x27;devis_accepte&#x27; then raise exception &#x27;Le client doit d&#x27;&#x27;abord accepter le devis&#x27;; end if;
+  update requetes set etape = &#x27;facturee&#x27;, statut = &#x27;terminee&#x27;, facture_le = now(),
+    facture_numero = &#x27;YL-&#x27; || to_char(now(), &#x27;YYYY&#x27;) || &#x27;-&#x27; || lpad(nextval(&#x27;facture_seq&#x27;)::text, 5, &#x27;0&#x27;)
+  where id = p_id;
+  update prestataires set nb_terminees = nb_terminees + 1 where id = r.prestataire_id;
+  return r.client_token;
+end $$;
+
+grant execute on function public.accepter_mission, public.refuser_mission, public.enregistrer_diagnostic,
+  public.enregistrer_devis, public.terminer_mission to authenticated;
+
+-- ============ Côté client (sans compte, avec son lien) ============
+create or replace function public.lire_mission(p_token uuid)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    &#x27;metier&#x27;, m.nom, &#x27;icone&#x27;, m.icone,
+    &#x27;description&#x27;, r.description, &#x27;client_nom&#x27;, r.client_nom, &#x27;cree_le&#x27;, r.created_at,
+    &#x27;prestataire&#x27;, p.nom, &#x27;etape&#x27;, r.etape, &#x27;statut&#x27;, r.statut,
+    &#x27;diagnostic&#x27;, r.diagnostic, &#x27;diagnostic_le&#x27;, r.diagnostic_le,
+    &#x27;total&#x27;, r.montant_total, &#x27;devis_envoye_le&#x27;, r.devis_envoye_le, &#x27;devis_repondu_le&#x27;, r.devis_repondu_le,
+    &#x27;facture_numero&#x27;, r.facture_numero, &#x27;facture_le&#x27;, r.facture_le,
+    &#x27;lignes&#x27;, coalesce((select jsonb_agg(jsonb_build_object(&#x27;categorie&#x27;, l.categorie, &#x27;libelle&#x27;, l.libelle,
+               &#x27;quantite&#x27;, l.quantite, &#x27;prix_unitaire&#x27;, l.prix_unitaire) order by l.position)
+             from devis_lignes l where l.requete_id = r.id), &#x27;[]&#x27;::jsonb))
+  from requetes r
+  join metiers m on m.slug = r.metier_slug
+  left join prestataires p on p.id = r.prestataire_id
+  where r.client_token = p_token
+    and r.etape in (&#x27;devis_envoye&#x27;, &#x27;devis_accepte&#x27;, &#x27;devis_refuse&#x27;, &#x27;facturee&#x27;);
+$$;
+
+create or replace function public.repondre_devis(p_token uuid, p_accepte boolean)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  update requetes set etape = case when p_accepte then &#x27;devis_accepte&#x27; else &#x27;devis_refuse&#x27; end,
+    devis_repondu_le = now()
+  where client_token = p_token and etape = &#x27;devis_envoye&#x27;;
+  if not found then raise exception &#x27;Ce devis n&#x27;&#x27;attend plus de réponse&#x27;; end if;
+end $$;
+
+grant execute on function public.lire_mission, public.repondre_devis to anon, authenticated;
+
+-- ============ Photos du diagnostic ============
+-- Le prestataire dépose ses photos dans le dossier de la mission : &lt;id mission&gt;/diag-&lt;horodatage&gt;.jpg
+drop policy if exists &quot;diagnostic envoi&quot; on storage.objects;
+create policy &quot;diagnostic envoi&quot; on storage.objects for insert to authenticated with check (
+  bucket_id = &#x27;requetes&#x27; and name ~ &#x27;^[0-9a-f-]{36}/diag-[0-9]+\.jpg$&#x27;
+  and exists (select 1 from public.requetes r join public.prestataires p on p.id = r.prestataire_id
+              where r.id::text = (storage.foldername(name))[1] and p.user_id = auth.uid()));
+
+-- Le prestataire voit les photos du client et celles de son diagnostic
+drop policy if exists &quot;photos mission presta&quot; on storage.objects;
+create policy &quot;photos mission presta&quot; on storage.objects for select to authenticated using (
+  bucket_id = &#x27;requetes&#x27;
+  and exists (select 1 from public.requetes r join public.prestataires p on p.id = r.prestataire_id
+              where p.user_id = auth.uid()
+                and (name = any (r.photos) or r.id::text = (storage.foldername(name))[1])));
+
+-- ============ Correctif : notes et compteurs des prestataires ============
+-- Le garde-fou de 0001 remettait à zéro note_moyenne, nb_avis et nb_terminees même quand
+-- c&#x27;était une fonction de confiance (laisser_avis, terminer_demande, terminer_mission) qui les modifiait :
+-- les notes des clients n&#x27;étaient donc jamais enregistrées.
+-- Désormais il ne bloque que les modifications faites directement par un utilisateur (rôles anon / authenticated).
+create or replace function public.proteger_champs_prestataire()
+returns trigger language plpgsql as $$
+begin
+  if current_user in (&#x27;anon&#x27;, &#x27;authenticated&#x27;) and not public.is_admin() then
+    new.statut := old.statut;
+    new.motif_refus := old.motif_refus;
+    new.valide_le := old.valide_le;
+    new.note_moyenne := old.note_moyenne;
+    new.nb_avis := old.nb_avis;
+    new.nb_terminees := old.nb_terminees;
+  end if;
+  return new;
+end $$;
+</textarea></section><section class=""><div class="tete"><h2>Partie 4 sur 7 · application</h2><button data-c="c4">Copier</button></div>
+<textarea id="c4" readonly spellcheck="false">-- Yawilink — tout dans l&#x27;application : compte client, étapes en direct, messagerie, notifications
+-- À exécuter dans Supabase › SQL Editor après 0005_missions.sql.
+-- IMPORTANT : activer Supabase › Authentication › Sign In / Providers › « Allow anonymous sign-ins ».
+--   Le client reçoit ainsi un compte automatique (sans formulaire) dès sa première demande.
+--
+-- Étapes d&#x27;une mission :
+--   a_accepter → acceptee → en_route → arrive → diagnostic_fait → devis_envoye → devis_accepte (ou devis_refuse)
+--   → travaux → facturee
+
+-- ============ Compte client et nouvelles étapes ============
+alter table public.requetes
+  add column if not exists client_user_id uuid references auth.users(id) on delete set null,
+  add column if not exists presta_lat double precision,
+  add column if not exists presta_lng double precision,
+  add column if not exists presta_pos_le timestamptz,
+  add column if not exists depart_le timestamptz,
+  add column if not exists arrivee_le timestamptz,
+  add column if not exists travaux_le timestamptz;
+create index if not exists requetes_client_idx on public.requetes (client_user_id, created_at desc);
+
+alter table public.requetes drop constraint if exists requetes_etape_check;
+alter table public.requetes add constraint requetes_etape_check check (etape in
+  (&#x27;a_accepter&#x27;, &#x27;acceptee&#x27;, &#x27;en_route&#x27;, &#x27;arrive&#x27;, &#x27;diagnostic_fait&#x27;, &#x27;devis_envoye&#x27;,
+   &#x27;devis_accepte&#x27;, &#x27;devis_refuse&#x27;, &#x27;travaux&#x27;, &#x27;facturee&#x27;));
+
+-- Le client voit ses demandes, leurs lignes de devis et leurs photos
+drop policy if exists &quot;client voit ses demandes&quot; on public.requetes;
+create policy &quot;client voit ses demandes&quot; on public.requetes for select using (client_user_id = auth.uid());
+drop policy if exists &quot;client voit ses devis&quot; on public.devis_lignes;
+create policy &quot;client voit ses devis&quot; on public.devis_lignes for select using (
+  exists (select 1 from public.requetes r where r.id = requete_id and r.client_user_id = auth.uid()));
+drop policy if exists &quot;photos mission client&quot; on storage.objects;
+create policy &quot;photos mission client&quot; on storage.objects for select to authenticated using (
+  bucket_id = &#x27;requetes&#x27;
+  and exists (select 1 from public.requetes r where r.client_user_id = auth.uid()
+              and (name = any (r.photos) or name = any (r.diagnostic_photos))));
+
+-- Rôle de l&#x27;utilisateur connecté dans une mission : &#x27;client&#x27;, &#x27;prestataire&#x27;, &#x27;admin&#x27; ou null
+create or replace function public.role_mission(p_id uuid)
+returns text language sql stable security definer set search_path = public as $$
+  select case
+    when exists (select 1 from requetes r join prestataires p on p.id = r.prestataire_id
+                 where r.id = p_id and p.user_id = auth.uid()) then &#x27;prestataire&#x27;
+    when exists (select 1 from requetes r where r.id = p_id and r.client_user_id = auth.uid()) then &#x27;client&#x27;
+    when public.is_admin() then &#x27;admin&#x27;
+  end;
+$$;
+grant execute on function public.role_mission to authenticated;
+
+-- ============ Création de la demande (remplace la version de 0004) ============
+-- Le client doit être connecté (compte anonyme automatique). p_prestataire_id : demande directe
+-- depuis la fiche d&#x27;un prestataire ; sinon l&#x27;équipe Yawilink choisit le prestataire.
+drop function if exists public.creer_requete(text, text, text, text, double precision, double precision, integer, text, text[]);
+create or replace function public.creer_requete(
+  p_metier text,
+  p_description text,
+  p_telephone text,
+  p_nom text default null,
+  p_latitude double precision default null,
+  p_longitude double precision default null,
+  p_precision integer default null,
+  p_repere text default null,
+  p_photos text[] default &#x27;{}&#x27;,
+  p_prestataire_id uuid default null
+) returns uuid language plpgsql security definer set search_path = public as $$
+declare v_id uuid; v_photo text;
+begin
+  if auth.uid() is null then raise exception &#x27;Session expirée, rechargez la page&#x27;; end if;
+  if not exists (select 1 from metiers where slug = p_metier and actif) then raise exception &#x27;Métier indisponible&#x27;; end if;
+  if p_telephone !~ &#x27;^\+?[0-9]{8,15}$&#x27; then raise exception &#x27;Numéro invalide&#x27;; end if;
+  if p_latitude is null and coalesce(char_length(trim(p_repere)), 0) &lt; 3 then
+    raise exception &#x27;Indiquez votre position ou un repère&#x27;;
+  end if;
+  if coalesce(array_length(p_photos, 1), 0) &gt; 3 then raise exception &#x27;3 photos maximum&#x27;; end if;
+  foreach v_photo in array coalesce(p_photos, &#x27;{}&#x27;) loop
+    if v_photo !~ &#x27;^[0-9a-f-]{36}/[1-3]\.jpg$&#x27; then raise exception &#x27;Photo invalide&#x27;; end if;
+  end loop;
+  if p_prestataire_id is not null and not exists (
+    select 1 from prestataires where id = p_prestataire_id and statut = &#x27;valide&#x27; and not demo) then
+    raise exception &#x27;Prestataire indisponible&#x27;;
+  end if;
+  if (select count(*) from requetes where (client_telephone = p_telephone or client_user_id = auth.uid())
+      and created_at &gt; now() - interval &#x27;1 hour&#x27;) &gt;= 5 then
+    raise exception &#x27;Trop de demandes, appelez-nous directement&#x27;;
+  end if;
+
+  insert into requetes (metier_slug, description, client_telephone, client_nom, client_user_id,
+                        latitude, longitude, precision_m, repere, photos)
+  values (p_metier, trim(p_description), p_telephone, nullif(trim(p_nom), &#x27;&#x27;), auth.uid(),
+          p_latitude, p_longitude, p_precision, nullif(trim(p_repere), &#x27;&#x27;), coalesce(p_photos, &#x27;{}&#x27;))
+  returning id into v_id;
+
+  -- demande directe : envoyée tout de suite au prestataire choisi (le déclencheur met l&#x27;étape « à accepter »)
+  if p_prestataire_id is not null then
+    update requetes set prestataire_id = p_prestataire_id, statut = &#x27;assignee&#x27; where id = v_id;
+  end if;
+  return v_id;
+end $$;
+grant execute on function public.creer_requete to authenticated;
+
+-- ============ Nouvelles actions du prestataire ============
+create or replace function public.partir_mission(p_id uuid, p_lat double precision default null, p_lng double precision default null)
+returns void language plpgsql security definer set search_path = public as $$
+declare r requetes;
+begin
+  r := ma_mission(p_id);
+  if r.etape not in (&#x27;acceptee&#x27;, &#x27;en_route&#x27;) then raise exception &#x27;Action impossible à cette étape&#x27;; end if;
+  update requetes set etape = &#x27;en_route&#x27;, depart_le = coalesce(depart_le, now()),
+    presta_lat = p_lat, presta_lng = p_lng, presta_pos_le = case when p_lat is null then null else now() end
+  where id = p_id;
+end $$;
+
+create or replace function public.maj_position_mission(p_id uuid, p_lat double precision, p_lng double precision)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  update requetes q set presta_lat = p_lat, presta_lng = p_lng, presta_pos_le = now()
+  from prestataires p
+  where q.id = p_id and p.id = q.prestataire_id and p.user_id = auth.uid() and q.etape = &#x27;en_route&#x27;;
+end $$;
+
+create or replace function public.arriver_mission(p_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare r requetes;
+begin
+  r := ma_mission(p_id);
+  if r.etape not in (&#x27;acceptee&#x27;, &#x27;en_route&#x27;) then raise exception &#x27;Action impossible à cette étape&#x27;; end if;
+  update requetes set etape = &#x27;arrive&#x27;, arrivee_le = now(), presta_lat = null, presta_lng = null where id = p_id;
+end $$;
+
+create or replace function public.commencer_travaux(p_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare r requetes;
+begin
+  r := ma_mission(p_id);
+  if r.etape &lt;&gt; &#x27;devis_accepte&#x27; then raise exception &#x27;Le client doit d&#x27;&#x27;abord accepter le devis&#x27;; end if;
+  update requetes set etape = &#x27;travaux&#x27;, travaux_le = now() where id = p_id;
+end $$;
+
+-- Diagnostic : possible dès l&#x27;acceptation (sur place de préférence)
+create or replace function public.enregistrer_diagnostic(p_id uuid, p_texte text, p_photos text[] default &#x27;{}&#x27;)
+returns void language plpgsql security definer set search_path = public as $$
+declare r requetes; v_photo text;
+begin
+  r := ma_mission(p_id);
+  if r.etape not in (&#x27;acceptee&#x27;, &#x27;en_route&#x27;, &#x27;arrive&#x27;, &#x27;diagnostic_fait&#x27;, &#x27;devis_refuse&#x27;) then
+    raise exception &#x27;Diagnostic non modifiable à cette étape&#x27;;
+  end if;
+  if char_length(trim(coalesce(p_texte, &#x27;&#x27;))) &lt; 3 then raise exception &#x27;Décrivez la panne constatée&#x27;; end if;
+  if coalesce(array_length(p_photos, 1), 0) &gt; 3 then raise exception &#x27;3 photos maximum&#x27;; end if;
+  foreach v_photo in array coalesce(p_photos, &#x27;{}&#x27;) loop
+    if v_photo !~ (&#x27;^&#x27; || p_id::text || &#x27;/diag-[0-9]+\.jpg$&#x27;) then raise exception &#x27;Photo invalide&#x27;; end if;
+  end loop;
+  update requetes set diagnostic = trim(p_texte), diagnostic_photos = coalesce(p_photos, &#x27;{}&#x27;), diagnostic_le = now(),
+    etape = case when etape in (&#x27;acceptee&#x27;, &#x27;en_route&#x27;, &#x27;arrive&#x27;) then &#x27;diagnostic_fait&#x27; else etape end,
+    presta_lat = null, presta_lng = null
+  where id = p_id;
+end $$;
+
+-- Facture : une fois les travaux commencés (ou directement après l&#x27;accord du client)
+create or replace function public.terminer_mission(p_id uuid)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare r requetes;
+begin
+  r := ma_mission(p_id);
+  if r.etape not in (&#x27;devis_accepte&#x27;, &#x27;travaux&#x27;) then raise exception &#x27;Le client doit d&#x27;&#x27;abord accepter le devis&#x27;; end if;
+  update requetes set etape = &#x27;facturee&#x27;, statut = &#x27;terminee&#x27;, facture_le = now(),
+    travaux_le = coalesce(travaux_le, now()),
+    facture_numero = &#x27;YL-&#x27; || to_char(now(), &#x27;YYYY&#x27;) || &#x27;-&#x27; || lpad(nextval(&#x27;facture_seq&#x27;)::text, 5, &#x27;0&#x27;)
+  where id = p_id;
+  update prestataires set nb_terminees = nb_terminees + 1 where id = r.prestataire_id;
+  return r.client_token;
+end $$;
+
+grant execute on function public.partir_mission, public.maj_position_mission, public.arriver_mission,
+  public.commencer_travaux to authenticated;
+
+-- Le client répond au devis depuis son compte
+create or replace function public.repondre_devis_client(p_id uuid, p_accepte boolean)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  update requetes set etape = case when p_accepte then &#x27;devis_accepte&#x27; else &#x27;devis_refuse&#x27; end,
+    devis_repondu_le = now()
+  where id = p_id and client_user_id = auth.uid() and etape = &#x27;devis_envoye&#x27;;
+  if not found then raise exception &#x27;Ce devis n&#x27;&#x27;attend plus de réponse&#x27;; end if;
+end $$;
+grant execute on function public.repondre_devis_client to authenticated;
+
+-- Le lien /mission/[jeton] reste utilisable (devis et facture), y compris aux nouvelles étapes
+create or replace function public.lire_mission(p_token uuid)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    &#x27;metier&#x27;, m.nom, &#x27;icone&#x27;, m.icone,
+    &#x27;description&#x27;, r.description, &#x27;client_nom&#x27;, r.client_nom, &#x27;cree_le&#x27;, r.created_at,
+    &#x27;prestataire&#x27;, p.nom, &#x27;etape&#x27;, r.etape, &#x27;statut&#x27;, r.statut,
+    &#x27;diagnostic&#x27;, r.diagnostic, &#x27;diagnostic_le&#x27;, r.diagnostic_le,
+    &#x27;total&#x27;, r.montant_total, &#x27;devis_envoye_le&#x27;, r.devis_envoye_le, &#x27;devis_repondu_le&#x27;, r.devis_repondu_le,
+    &#x27;facture_numero&#x27;, r.facture_numero, &#x27;facture_le&#x27;, r.facture_le,
+    &#x27;lignes&#x27;, coalesce((select jsonb_agg(jsonb_build_object(&#x27;categorie&#x27;, l.categorie, &#x27;libelle&#x27;, l.libelle,
+               &#x27;quantite&#x27;, l.quantite, &#x27;prix_unitaire&#x27;, l.prix_unitaire) order by l.position)
+             from devis_lignes l where l.requete_id = r.id), &#x27;[]&#x27;::jsonb))
+  from requetes r
+  join metiers m on m.slug = r.metier_slug
+  left join prestataires p on p.id = r.prestataire_id
+  where r.client_token = p_token
+    and r.etape in (&#x27;devis_envoye&#x27;, &#x27;devis_accepte&#x27;, &#x27;devis_refuse&#x27;, &#x27;travaux&#x27;, &#x27;facturee&#x27;);
+$$;
+
+-- ============ Historique des étapes ============
+create table if not exists public.mission_evenements (
+  id bigserial primary key,
+  requete_id uuid not null references public.requetes(id) on delete cascade,
+  etape text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists mission_evenements_idx on public.mission_evenements (requete_id, id);
+alter table public.mission_evenements enable row level security;
+drop policy if exists &quot;participants voient l&#x27;historique&quot; on public.mission_evenements;
+create policy &quot;participants voient l&#x27;historique&quot; on public.mission_evenements for select
+  using (public.role_mission(requete_id) is not null);
+
+-- ============ Notifications (dans l&#x27;application) ============
+create table if not exists public.notifications (
+  id bigserial primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  titre text not null,
+  texte text,
+  lien text,
+  lu boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists notifications_idx on public.notifications (user_id, id desc);
+alter table public.notifications enable row level security;
+drop policy if exists &quot;mes notifications&quot; on public.notifications;
+create policy &quot;mes notifications&quot; on public.notifications for select using (user_id = auth.uid());
+drop policy if exists &quot;je marque lu&quot; on public.notifications;
+create policy &quot;je marque lu&quot; on public.notifications for update using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+create or replace function public.notifier(p_user uuid, p_titre text, p_texte text, p_lien text)
+returns void language sql security definer set search_path = public as $$
+  insert into notifications (user_id, titre, texte, lien)
+  select p_user, p_titre, p_texte, p_lien where p_user is not null;
+$$;
+revoke execute on function public.notifier from public, anon, authenticated;
+
+create or replace function public.notifier_admins(p_titre text, p_texte text, p_lien text)
+returns void language sql security definer set search_path = public as $$
+  insert into notifications (user_id, titre, texte, lien) select user_id, p_titre, p_texte, p_lien from admins;
+$$;
+revoke execute on function public.notifier_admins from public, anon, authenticated;
+
+-- Chaque changement d&#x27;étape : historique + notification au bon destinataire
+create or replace function public.suivre_mission()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  v_metier text; v_presta_user uuid; v_presta_nom text;
+  v_client text := &#x27;/mes-demandes/&#x27; || new.id;
+  v_pro text := &#x27;/pro/mission/&#x27; || new.id;
+begin
+  select nom into v_metier from metiers where slug = new.metier_slug;
+  select user_id, nom into v_presta_user, v_presta_nom from prestataires where id = new.prestataire_id;
+
+  if tg_op = &#x27;INSERT&#x27; then
+    insert into mission_evenements (requete_id, etape) values (new.id, &#x27;recue&#x27;);
+    perform notifier_admins(&#x27;Nouvelle demande · &#x27; || v_metier, left(new.description, 140), &#x27;/admin&#x27;);
+    return new;
+  end if;
+
+  if new.etape is distinct from old.etape and new.etape is not null then
+    insert into mission_evenements (requete_id, etape) values (new.id, new.etape);
+    case new.etape
+      when &#x27;a_accepter&#x27; then
+        perform notifier(v_presta_user, &#x27;Nouvelle mission · &#x27; || v_metier, left(new.description, 140), v_pro);
+      when &#x27;acceptee&#x27; then
+        perform notifier(new.client_user_id, &#x27;Prestataire trouvé&#x27;, v_presta_nom || &#x27; a accepté votre demande.&#x27;, v_client);
+      when &#x27;en_route&#x27; then
+        perform notifier(new.client_user_id, &#x27;Le prestataire est en route&#x27;, &#x27;Suivez son arrivée sur la carte.&#x27;, v_client);
+      when &#x27;arrive&#x27; then
+        perform notifier(new.client_user_id, &#x27;Le prestataire est arrivé&#x27;, v_presta_nom || &#x27; est sur place.&#x27;, v_client);
+      when &#x27;diagnostic_fait&#x27; then
+        perform notifier(new.client_user_id, &#x27;Diagnostic fait&#x27;, &#x27;Le prestataire prépare votre devis.&#x27;, v_client);
+      when &#x27;devis_envoye&#x27; then
+        perform notifier(new.client_user_id, &#x27;Votre devis est prêt&#x27;, &#x27;Montant : &#x27; || to_char(new.montant_total, &#x27;FM999G999G999G999&#x27;) || &#x27; GNF. Acceptez-le pour lancer les travaux.&#x27;, v_client);
+      when &#x27;devis_accepte&#x27; then
+        perform notifier(v_presta_user, &#x27;Devis accepté&#x27;, &#x27;Le client a accepté votre devis. Vous pouvez commencer.&#x27;, v_pro);
+      when &#x27;devis_refuse&#x27; then
+        perform notifier(v_presta_user, &#x27;Devis refusé&#x27;, &#x27;Le client a refusé le devis. Modifiez-le ou écrivez-lui.&#x27;, v_pro);
+        perform notifier_admins(&#x27;Devis refusé · &#x27; || v_metier, v_presta_nom, &#x27;/admin&#x27;);
+      when &#x27;travaux&#x27; then
+        perform notifier(new.client_user_id, &#x27;Travaux commencés&#x27;, v_presta_nom || &#x27; a commencé les travaux.&#x27;, v_client);
+      when &#x27;facturee&#x27; then
+        perform notifier(new.client_user_id, &#x27;Travaux terminés · votre facture&#x27;, &#x27;Facture &#x27; || new.facture_numero || &#x27; de &#x27; || to_char(new.montant_total, &#x27;FM999G999G999G999&#x27;) || &#x27; GNF.&#x27;, v_client);
+      else null;
+    end case;
+  end if;
+
+  -- mission refusée par le prestataire : retour à l&#x27;équipe
+  if old.prestataire_id is not null and new.prestataire_id is null and new.statut = &#x27;en_traitement&#x27; then
+    perform notifier_admins(&#x27;Mission refusée · &#x27; || v_metier, coalesce(right(new.note_admin, 140), &#x27;&#x27;), &#x27;/admin&#x27;);
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists trg_suivre_mission on public.requetes;
+create trigger trg_suivre_mission after insert or update on public.requetes
+for each row execute function public.suivre_mission();
+
+-- Dossier prestataire validé ou refusé : notification dans son espace pro
+create or replace function public.notifier_dossier()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.statut is distinct from old.statut then
+    if new.statut = &#x27;valide&#x27; then
+      perform notifier(new.user_id, &#x27;Profil validé&#x27;, &#x27;Vous êtes visible par les clients et pouvez recevoir des missions.&#x27;, &#x27;/pro&#x27;);
+    elsif new.statut = &#x27;refuse&#x27; then
+      perform notifier(new.user_id, &#x27;Dossier refusé&#x27;, coalesce(&#x27;Motif : &#x27; || new.motif_refus, &#x27;&#x27;), &#x27;/pro&#x27;);
+    elsif new.statut = &#x27;suspendu&#x27; then
+      perform notifier(new.user_id, &#x27;Profil suspendu&#x27;, &#x27;Contactez l&#x27;&#x27;équipe Yawilink.&#x27;, &#x27;/pro&#x27;);
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists trg_notifier_dossier on public.prestataires;
+create trigger trg_notifier_dossier after update on public.prestataires
+for each row execute function public.notifier_dossier();
+
+-- ============ Messagerie de la mission ============
+create table if not exists public.messages (
+  id bigserial primary key,
+  requete_id uuid not null references public.requetes(id) on delete cascade,
+  auteur_id uuid references auth.users(id) on delete set null,
+  auteur_role text not null check (auteur_role in (&#x27;client&#x27;, &#x27;prestataire&#x27;, &#x27;admin&#x27;)),
+  texte text not null check (char_length(texte) between 1 and 2000),
+  created_at timestamptz not null default now()
+);
+create index if not exists messages_idx on public.messages (requete_id, id);
+alter table public.messages enable row level security;
+drop policy if exists &quot;participants lisent&quot; on public.messages;
+create policy &quot;participants lisent&quot; on public.messages for select using (public.role_mission(requete_id) is not null);
+
+create or replace function public.envoyer_message(p_id uuid, p_texte text)
+returns bigint language plpgsql security definer set search_path = public as $$
+declare v_role text; v_id bigint; r requetes; v_presta_user uuid; v_extrait text := left(trim(p_texte), 140);
+begin
+  v_role := role_mission(p_id);
+  if v_role is null then raise exception &#x27;Conversation introuvable&#x27;; end if;
+  if char_length(trim(coalesce(p_texte, &#x27;&#x27;))) = 0 then raise exception &#x27;Message vide&#x27;; end if;
+  select * into r from requetes where id = p_id;
+  if r.statut = &#x27;annulee&#x27; then raise exception &#x27;Demande annulée&#x27;; end if;
+  if (select count(*) from messages where auteur_id = auth.uid() and created_at &gt; now() - interval &#x27;1 minute&#x27;) &gt;= 20 then
+    raise exception &#x27;Trop de messages, patientez un instant&#x27;;
+  end if;
+  insert into messages (requete_id, auteur_id, auteur_role, texte) values (p_id, auth.uid(), v_role, trim(p_texte))
+  returning id into v_id;
+
+  select user_id into v_presta_user from prestataires where id = r.prestataire_id;
+  if v_role &lt;&gt; &#x27;client&#x27; then perform notifier(r.client_user_id, &#x27;Nouveau message&#x27;, v_extrait, &#x27;/mes-demandes/&#x27; || p_id); end if;
+  if v_role &lt;&gt; &#x27;prestataire&#x27; then perform notifier(v_presta_user, &#x27;Message du client&#x27;, v_extrait, &#x27;/pro/mission/&#x27; || p_id); end if;
+  if v_role = &#x27;client&#x27; and r.prestataire_id is null then perform notifier_admins(&#x27;Message d&#x27;&#x27;un client&#x27;, v_extrait, &#x27;/admin&#x27;); end if;
+  return v_id;
+end $$;
+grant execute on function public.envoyer_message to authenticated;
+
+-- ============ Temps réel ============
+-- L&#x27;application reçoit en direct : étapes et position du prestataire, messages, notifications
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = &#x27;supabase_realtime&#x27;) then
+    begin alter publication supabase_realtime add table public.requetes; exception when duplicate_object then null; end;
+    begin alter publication supabase_realtime add table public.messages; exception when duplicate_object then null; end;
+    begin alter publication supabase_realtime add table public.notifications; exception when duplicate_object then null; end;
+    begin alter publication supabase_realtime add table public.mission_evenements; exception when duplicate_object then null; end;
+  end if;
+end $$;
+</textarea></section><section class=""><div class="tete"><h2>Partie 5 sur 7 · etapes confirmees</h2><button data-c="c5">Copier</button></div>
+<textarea id="c5" readonly spellcheck="false">-- Yawilink — étapes confirmées et devis validé par Yawilink
+-- À exécuter dans Supabase › SQL Editor après 0006_application.sql.
+--
+-- 1. Le prestataire appuie « J&#x27;ai bougé » puis « Je suis arrivé ».
+-- 2. Le client confirme « Oui, il est arrivé » (ou « Pas encore » : l&#x27;équipe est prévenue).
+-- 3. Le devis du prestataire part d&#x27;abord chez Yawilink (étape devis_a_valider) :
+--    l&#x27;équipe ajoute les frais Yawilink, puis l&#x27;envoie au client.
+--
+-- Étapes : a_accepter → acceptee → en_route → arrive → diagnostic_fait → devis_a_valider → devis_envoye
+--          → devis_accepte (ou devis_refuse) → travaux → facturee
+
+alter table public.requetes
+  add column if not exists arrivee_confirmee_le timestamptz,
+  add column if not exists montant_prestataire bigint,          -- total des lignes du prestataire (GNF)
+  add column if not exists frais_yawilink bigint not null default 0, -- frais ajoutés par l&#x27;équipe (GNF)
+  add column if not exists devis_valide_le timestamptz;
+
+alter table public.requetes drop constraint if exists requetes_etape_check;
+alter table public.requetes add constraint requetes_etape_check check (etape in
+  (&#x27;a_accepter&#x27;, &#x27;acceptee&#x27;, &#x27;en_route&#x27;, &#x27;arrive&#x27;, &#x27;diagnostic_fait&#x27;, &#x27;devis_a_valider&#x27;, &#x27;devis_envoye&#x27;,
+   &#x27;devis_accepte&#x27;, &#x27;devis_refuse&#x27;, &#x27;travaux&#x27;, &#x27;facturee&#x27;));
+
+-- Devis déjà envoyés avant cette migration : le montant du prestataire est le total
+update public.requetes set montant_prestataire = montant_total
+where montant_prestataire is null and montant_total is not null;
+
+-- ============ Arrivée : le prestataire signale, le client confirme ============
+create or replace function public.arriver_mission(p_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare r requetes;
+begin
+  r := ma_mission(p_id);
+  if r.etape not in (&#x27;acceptee&#x27;, &#x27;en_route&#x27;) then raise exception &#x27;Action impossible à cette étape&#x27;; end if;
+  update requetes set etape = &#x27;arrive&#x27;, arrivee_le = now(), arrivee_confirmee_le = null,
+    presta_lat = null, presta_lng = null
+  where id = p_id;
+end $$;
+
+-- p_oui = true : « Oui, il est arrivé » ; false : « Pas encore » (l&#x27;équipe et le prestataire sont prévenus)
+-- Le client ou l&#x27;équipe Yawilink (après un appel au client) peut confirmer.
+create or replace function public.confirmer_arrivee(p_id uuid, p_oui boolean default true)
+returns void language plpgsql security definer set search_path = public as $$
+declare r requetes; v_role text; v_presta_user uuid; v_nom text;
+begin
+  v_role := role_mission(p_id);
+  if coalesce(v_role, &#x27;&#x27;) not in (&#x27;client&#x27;, &#x27;admin&#x27;) then raise exception &#x27;Action réservée au client&#x27;; end if;
+  select * into r from requetes where id = p_id;
+  if r.arrivee_le is null then raise exception &#x27;Le prestataire n&#x27;&#x27;a pas encore signalé son arrivée&#x27;; end if;
+  if r.arrivee_confirmee_le is not null then return; end if; -- déjà confirmé
+  select user_id, nom into v_presta_user, v_nom from prestataires where id = r.prestataire_id;
+
+  if p_oui then
+    update requetes set arrivee_confirmee_le = now() where id = p_id;
+    insert into mission_evenements (requete_id, etape) values (p_id, &#x27;arrivee_confirmee&#x27;);
+    perform notifier(v_presta_user, &#x27;Arrivée confirmée&#x27;,
+      case when v_role = &#x27;admin&#x27; then &#x27;Yawilink confirme votre arrivée.&#x27; else &#x27;Le client confirme que vous êtes arrivé.&#x27; end,
+      &#x27;/pro/mission/&#x27; || p_id);
+  else
+    insert into mission_evenements (requete_id, etape) values (p_id, &#x27;arrivee_contestee&#x27;);
+    perform notifier(v_presta_user, &#x27;Le client ne vous voit pas&#x27;, &#x27;Le client dit que vous n&#x27;&#x27;êtes pas encore arrivé. Appelez-le.&#x27;, &#x27;/pro/mission/&#x27; || p_id);
+    perform notifier_admins(&#x27;Arrivée contestée&#x27;, coalesce(v_nom, &#x27;Le prestataire&#x27;) || &#x27; dit être arrivé, le client dit que non.&#x27;, &#x27;/admin&#x27;);
+  end if;
+end $$;
+grant execute on function public.confirmer_arrivee to authenticated;
+
+-- ============ Devis : prestataire → Yawilink (frais) → client ============
+-- p_envoyer : le devis part chez Yawilink pour validation (et non plus directement au client)
+create or replace function public.enregistrer_devis(p_id uuid, p_lignes jsonb, p_envoyer boolean default false)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare r requetes; v_total bigint;
+begin
+  r := ma_mission(p_id);
+  if r.etape not in (&#x27;diagnostic_fait&#x27;, &#x27;devis_a_valider&#x27;, &#x27;devis_envoye&#x27;, &#x27;devis_refuse&#x27;) then
+    raise exception &#x27;Faites d&#x27;&#x27;abord le diagnostic&#x27;;
+  end if;
+  if jsonb_typeof(p_lignes) &lt;&gt; &#x27;array&#x27; or jsonb_array_length(p_lignes) = 0 then raise exception &#x27;Ajoutez au moins une ligne&#x27;; end if;
+  if jsonb_array_length(p_lignes) &gt; 30 then raise exception &#x27;30 lignes maximum&#x27;; end if;
+
+  delete from devis_lignes where requete_id = p_id;
+  insert into devis_lignes (requete_id, position, categorie, libelle, quantite, prix_unitaire)
+  select p_id, l.ord::smallint,
+    coalesce(nullif(l.v-&gt;&gt;&#x27;categorie&#x27;, &#x27;&#x27;), &#x27;autre&#x27;),
+    trim(l.v-&gt;&gt;&#x27;libelle&#x27;),
+    coalesce((l.v-&gt;&gt;&#x27;quantite&#x27;)::numeric, 1),
+    (l.v-&gt;&gt;&#x27;prix_unitaire&#x27;)::bigint
+  from jsonb_array_elements(p_lignes) with ordinality as l(v, ord);
+
+  select round(sum(quantite * prix_unitaire))::bigint into v_total from devis_lignes where requete_id = p_id;
+  update requetes set montant_prestataire = v_total,
+    montant_total = v_total + frais_yawilink,
+    -- modifié après l&#x27;envoi : il repasse par Yawilink
+    etape = case when p_envoyer or etape = &#x27;devis_envoye&#x27; then &#x27;devis_a_valider&#x27; else etape end,
+    devis_envoye_le = case when p_envoyer then now() else devis_envoye_le end,
+    devis_repondu_le = case when p_envoyer then null else devis_repondu_le end
+  where id = p_id;
+  return r.client_token;
+end $$;
+
+-- L&#x27;équipe Yawilink ajoute ses frais et envoie le devis au client
+create or replace function public.valider_devis(p_id uuid, p_frais bigint)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception &#x27;Réservé à l&#x27;&#x27;équipe Yawilink&#x27;; end if;
+  if p_frais is null or p_frais &lt; 0 then raise exception &#x27;Frais invalides&#x27;; end if;
+  update requetes set frais_yawilink = p_frais,
+    montant_total = coalesce(montant_prestataire, 0) + p_frais,
+    etape = &#x27;devis_envoye&#x27;, devis_valide_le = now(), devis_envoye_le = now(), devis_repondu_le = null
+  where id = p_id and etape = &#x27;devis_a_valider&#x27;;
+  if not found then raise exception &#x27;Ce devis n&#x27;&#x27;attend pas de validation&#x27;; end if;
+end $$;
+grant execute on function public.valider_devis to authenticated;
+
+-- L&#x27;équipe renvoie le devis au prestataire pour correction (message dans la messagerie de la mission)
+create or replace function public.renvoyer_devis(p_id uuid, p_motif text)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_presta_user uuid;
+begin
+  if not is_admin() then raise exception &#x27;Réservé à l&#x27;&#x27;équipe Yawilink&#x27;; end if;
+  update requetes set etape = &#x27;diagnostic_fait&#x27; where id = p_id and etape = &#x27;devis_a_valider&#x27;;
+  if not found then raise exception &#x27;Ce devis n&#x27;&#x27;attend pas de validation&#x27;; end if;
+  insert into messages (requete_id, auteur_id, auteur_role, texte)
+  values (p_id, auth.uid(), &#x27;admin&#x27;, &#x27;Devis à corriger : &#x27; || coalesce(nullif(trim(p_motif), &#x27;&#x27;), &#x27;voir avec l&#x27;&#x27;équipe Yawilink&#x27;));
+  select p.user_id into v_presta_user from requetes q join prestataires p on p.id = q.prestataire_id where q.id = p_id;
+  perform notifier(v_presta_user, &#x27;Devis à corriger&#x27;, left(coalesce(p_motif, &#x27;&#x27;), 140), &#x27;/pro/mission/&#x27; || p_id);
+end $$;
+grant execute on function public.renvoyer_devis to authenticated;
+
+-- Le lien /mission/[jeton] montre aussi les frais Yawilink
+create or replace function public.lire_mission(p_token uuid)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    &#x27;metier&#x27;, m.nom, &#x27;icone&#x27;, m.icone,
+    &#x27;description&#x27;, r.description, &#x27;client_nom&#x27;, r.client_nom, &#x27;cree_le&#x27;, r.created_at,
+    &#x27;prestataire&#x27;, p.nom, &#x27;etape&#x27;, r.etape, &#x27;statut&#x27;, r.statut,
+    &#x27;diagnostic&#x27;, r.diagnostic, &#x27;diagnostic_le&#x27;, r.diagnostic_le,
+    &#x27;total&#x27;, r.montant_total, &#x27;frais&#x27;, r.frais_yawilink,
+    &#x27;devis_envoye_le&#x27;, r.devis_envoye_le, &#x27;devis_repondu_le&#x27;, r.devis_repondu_le,
+    &#x27;facture_numero&#x27;, r.facture_numero, &#x27;facture_le&#x27;, r.facture_le,
+    &#x27;lignes&#x27;, coalesce((select jsonb_agg(jsonb_build_object(&#x27;categorie&#x27;, l.categorie, &#x27;libelle&#x27;, l.libelle,
+               &#x27;quantite&#x27;, l.quantite, &#x27;prix_unitaire&#x27;, l.prix_unitaire) order by l.position)
+             from devis_lignes l where l.requete_id = r.id), &#x27;[]&#x27;::jsonb))
+  from requetes r
+  join metiers m on m.slug = r.metier_slug
+  left join prestataires p on p.id = r.prestataire_id
+  where r.client_token = p_token
+    and r.etape in (&#x27;devis_envoye&#x27;, &#x27;devis_accepte&#x27;, &#x27;devis_refuse&#x27;, &#x27;travaux&#x27;, &#x27;facturee&#x27;);
+$$;
+
+-- Le client ne voit les lignes du devis qu&#x27;une fois validé par Yawilink
+drop policy if exists &quot;client voit ses devis&quot; on public.devis_lignes;
+create policy &quot;client voit ses devis&quot; on public.devis_lignes for select using (
+  exists (select 1 from public.requetes r where r.id = requete_id and r.client_user_id = auth.uid()
+          and r.etape in (&#x27;devis_envoye&#x27;, &#x27;devis_accepte&#x27;, &#x27;devis_refuse&#x27;, &#x27;travaux&#x27;, &#x27;facturee&#x27;)));
+
+-- ============ Notifications de chaque étape (remplace la version de 0006) ============
+create or replace function public.suivre_mission()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  v_metier text; v_presta_user uuid; v_presta_nom text;
+  v_client text := &#x27;/mes-demandes/&#x27; || new.id;
+  v_pro text := &#x27;/pro/mission/&#x27; || new.id;
+begin
+  select nom into v_metier from metiers where slug = new.metier_slug;
+  select user_id, nom into v_presta_user, v_presta_nom from prestataires where id = new.prestataire_id;
+
+  if tg_op = &#x27;INSERT&#x27; then
+    insert into mission_evenements (requete_id, etape) values (new.id, &#x27;recue&#x27;);
+    perform notifier_admins(&#x27;Nouvelle demande · &#x27; || v_metier, left(new.description, 140), &#x27;/admin&#x27;);
+    return new;
+  end if;
+
+  if new.etape is distinct from old.etape and new.etape is not null then
+    insert into mission_evenements (requete_id, etape) values (new.id, new.etape);
+    case new.etape
+      when &#x27;a_accepter&#x27; then
+        perform notifier(v_presta_user, &#x27;Nouvelle mission · &#x27; || v_metier, left(new.description, 140), v_pro);
+      when &#x27;acceptee&#x27; then
+        perform notifier(new.client_user_id, &#x27;Prestataire trouvé&#x27;, v_presta_nom || &#x27; a accepté votre demande.&#x27;, v_client);
+      when &#x27;en_route&#x27; then
+        perform notifier(new.client_user_id, &#x27;Le prestataire a bougé&#x27;, v_presta_nom || &#x27; est en route. Suivez-le sur la carte.&#x27;, v_client);
+      when &#x27;arrive&#x27; then
+        perform notifier(new.client_user_id, &#x27;Le prestataire dit être arrivé&#x27;, &#x27;Confirmez-vous qu&#x27;&#x27;il est bien là ?&#x27;, v_client);
+      when &#x27;diagnostic_fait&#x27; then
+        if old.etape &lt;&gt; &#x27;devis_a_valider&#x27; then
+          perform notifier(new.client_user_id, &#x27;Diagnostic fait&#x27;, &#x27;Le prestataire prépare votre devis.&#x27;, v_client);
+        end if;
+      when &#x27;devis_a_valider&#x27; then
+        perform notifier_admins(&#x27;Devis à valider · &#x27; || v_metier,
+          v_presta_nom || &#x27; : &#x27; || to_char(new.montant_prestataire, &#x27;FM999G999G999G999&#x27;) || &#x27; GNF. Ajoutez les frais Yawilink.&#x27;, &#x27;/admin&#x27;);
+      when &#x27;devis_envoye&#x27; then
+        perform notifier(new.client_user_id, &#x27;Votre devis est prêt&#x27;,
+          &#x27;Montant : &#x27; || to_char(new.montant_total, &#x27;FM999G999G999G999&#x27;) || &#x27; GNF. Acceptez-le pour lancer les travaux.&#x27;, v_client);
+        perform notifier(v_presta_user, &#x27;Devis envoyé au client&#x27;, &#x27;Yawilink a validé votre devis. En attente de la réponse du client.&#x27;, v_pro);
+      when &#x27;devis_accepte&#x27; then
+        perform notifier(v_presta_user, &#x27;Devis accepté&#x27;, &#x27;Le client a accepté votre devis. Vous pouvez commencer.&#x27;, v_pro);
+      when &#x27;devis_refuse&#x27; then
+        perform notifier(v_presta_user, &#x27;Devis refusé&#x27;, &#x27;Le client a refusé le devis. Modifiez-le ou écrivez-lui.&#x27;, v_pro);
+        perform notifier_admins(&#x27;Devis refusé · &#x27; || v_metier, v_presta_nom, &#x27;/admin&#x27;);
+      when &#x27;travaux&#x27; then
+        perform notifier(new.client_user_id, &#x27;Travaux commencés&#x27;, v_presta_nom || &#x27; a commencé les travaux.&#x27;, v_client);
+      when &#x27;facturee&#x27; then
+        perform notifier(new.client_user_id, &#x27;Travaux terminés · votre facture&#x27;,
+          &#x27;Facture &#x27; || new.facture_numero || &#x27; de &#x27; || to_char(new.montant_total, &#x27;FM999G999G999G999&#x27;) || &#x27; GNF.&#x27;, v_client);
+      else null;
+    end case;
+  end if;
+
+  if old.prestataire_id is not null and new.prestataire_id is null and new.statut = &#x27;en_traitement&#x27; then
+    perform notifier_admins(&#x27;Mission refusée · &#x27; || v_metier, coalesce(right(new.note_admin, 140), &#x27;&#x27;), &#x27;/admin&#x27;);
+  end if;
+  return new;
+end $$;
+</textarea></section><section class=""><div class="tete"><h2>Partie 6 sur 7 · nouveaux metiers</h2><button data-c="c6">Copier</button></div>
+<textarea id="c6" readonly spellcheck="false">-- Yawilink — 0008 : nouveaux métiers « Cuisinier / Traiteur » et « Photographe / Vidéaste »
+-- À exécuter dans Supabase (SQL Editor), après 0007. Peut être relancé sans risque.
+
+insert into public.metiers (slug, nom, icone, categorie, ordre) values
+  (&#x27;cuisine&#x27;, &#x27;Cuisinier / Traiteur&#x27;, &#x27;🍲&#x27;, &#x27;services&#x27;, 245),
+  (&#x27;photographe&#x27;, &#x27;Photographe / Vidéaste&#x27;, &#x27;📷&#x27;, &#x27;services&#x27;, 248)
+on conflict (slug) do update
+  set nom = excluded.nom, icone = excluded.icone, categorie = excluded.categorie, ordre = excluded.ordre;
+</textarea></section><section class=""><div class="tete"><h2>Partie 7 sur 7 · marketplace</h2><button data-c="c7">Copier</button></div>
+<textarea id="c7" readonly spellcheck="false">-- 0009 : marketplace de services
+--   1. Profil prestataire complet : présentation, particulier ou entreprise (B2C / B2B), expérience, horaires
+--   2. Ses services, avec un prix indicatif
+--   3. Ses réalisations (photos avant / après, titre, description)
+--   4. Présence en ligne (« en ligne », « vu il y a 10 min »)
+--   5. Niveaux de vérification attribués par l&#x27;équipe Yawilink
+--   6. Avis et réclamations reliés aux missions (requetes), et plus seulement à l&#x27;ancienne table demandes
+-- S&#x27;exécute une seule fois, après 0008.
+
+-- ============ 1. Profil ============
+alter table public.prestataires
+  add column if not exists bio text check (char_length(bio) &lt;= 1200),
+  add column if not exists type_compte text not null default &#x27;particulier&#x27; check (type_compte in (&#x27;particulier&#x27;, &#x27;entreprise&#x27;)),
+  add column if not exists entreprise_nom text check (char_length(entreprise_nom) &lt;= 120),
+  add column if not exists rccm text check (char_length(rccm) &lt;= 60),
+  add column if not exists nif text check (char_length(nif) &lt;= 60),
+  add column if not exists annees_experience smallint check (annees_experience between 0 and 70),
+  add column if not exists horaires text check (char_length(horaires) &lt;= 120),
+  add column if not exists intervient_urgence boolean not null default false,
+  add column if not exists disponible boolean not null default true,      -- le prestataire peut se mettre « indisponible »
+  add column if not exists derniere_activite timestamptz,                 -- présence en ligne
+  -- Vérifications : seule l&#x27;équipe Yawilink peut les changer
+  add column if not exists verif_identite boolean not null default false,
+  add column if not exists verif_entreprise boolean not null default false,
+  add column if not exists verif_competences boolean not null default false;
+
+-- Un prestataire déjà validé a forcément eu sa pièce d&#x27;identité contrôlée
+update public.prestataires set verif_identite = true where statut = &#x27;valide&#x27; and not demo;
+
+-- Le prestataire ne peut toujours pas changer son statut, ses compteurs ni ses vérifications
+create or replace function public.proteger_champs_prestataire()
+returns trigger language plpgsql as $$
+begin
+  if current_user in (&#x27;anon&#x27;, &#x27;authenticated&#x27;) and not public.is_admin() then
+    new.statut := old.statut;
+    new.motif_refus := old.motif_refus;
+    new.valide_le := old.valide_le;
+    new.note_moyenne := old.note_moyenne;
+    new.nb_avis := old.nb_avis;
+    new.nb_terminees := old.nb_terminees;
+    new.verif_identite := old.verif_identite;
+    new.verif_entreprise := old.verif_entreprise;
+    new.verif_competences := old.verif_competences;
+    -- Changer de nom d&#x27;entreprise, de RCCM ou de NIF retire la vérification entreprise
+    if new.rccm is distinct from old.rccm or new.nif is distinct from old.nif or new.entreprise_nom is distinct from old.entreprise_nom then
+      new.verif_entreprise := false;
+    end if;
+  end if;
+  return new;
+end $$;
+
+-- ============ 2. Services ============
+create table if not exists public.services_prestataire (
+  id uuid primary key default gen_random_uuid(),
+  prestataire_id uuid not null references public.prestataires(id) on delete cascade,
+  titre text not null check (char_length(titre) between 2 and 80),
+  description text check (char_length(description) &lt;= 500),
+  prix bigint check (prix &gt;= 0),                  -- GNF ; vide = « sur devis »
+  unite text not null default &#x27;a_partir&#x27; check (unite in (&#x27;a_partir&#x27;, &#x27;forfait&#x27;, &#x27;heure&#x27;, &#x27;jour&#x27;, &#x27;m2&#x27;, &#x27;devis&#x27;)),
+  duree text check (char_length(duree) &lt;= 40),     -- ex. « 1 à 2 heures »
+  position smallint not null default 0,
+  created_at timestamptz not null default now()
+);
+create index if not exists services_prestataire_idx on public.services_prestataire (prestataire_id, position);
+alter table public.services_prestataire enable row level security;
+
+drop policy if exists &quot;lecture services&quot; on public.services_prestataire;
+create policy &quot;lecture services&quot; on public.services_prestataire for select using (
+  exists (select 1 from prestataires p where p.id = prestataire_id
+          and (p.statut = &#x27;valide&#x27; or p.user_id = auth.uid() or public.is_admin())));
+drop policy if exists &quot;gere ses services&quot; on public.services_prestataire;
+create policy &quot;gere ses services&quot; on public.services_prestataire for all using (
+  public.is_admin() or exists (select 1 from prestataires p where p.id = prestataire_id and p.user_id = auth.uid()))
+  with check (public.is_admin() or exists (select 1 from prestataires p where p.id = prestataire_id and p.user_id = auth.uid()));
+
+-- ============ 3. Réalisations ============
+-- La table photos_travaux devient le portfolio : une réalisation = une photo (après),
+-- éventuellement une photo avant, un titre et une description.
+alter table public.photos_travaux
+  add column if not exists titre text check (char_length(titre) &lt;= 80),
+  add column if not exists description text check (char_length(description) &lt;= 500),
+  add column if not exists avant_url text,
+  add column if not exists position smallint not null default 0;
+
+-- L&#x27;admin peut aussi retirer une photo inappropriée
+drop policy if exists &quot;admin gere photos&quot; on public.photos_travaux;
+create policy &quot;admin gere photos&quot; on public.photos_travaux for delete using (public.is_admin());
+
+-- ============ 4. Présence en ligne ============
+-- Appelée par l&#x27;application du prestataire toutes les 60 secondes tant qu&#x27;elle est ouverte
+create or replace function public.signaler_presence()
+returns void language sql security definer set search_path = public as $$
+  update prestataires set derniere_activite = now() where user_id = auth.uid();
+$$;
+revoke execute on function public.signaler_presence from public, anon;
+grant execute on function public.signaler_presence to authenticated;
+
+-- ============ 5. Marketplace : liste publique ============
+-- Tous les prestataires validés d&#x27;un métier (ou de tous), avec services, distance et présence
+create or replace function public.marketplace(
+  p_metier text default null, p_lat double precision default null, p_lng double precision default null,
+  p_commune smallint default null, p_recherche text default null
+) returns table (
+  id uuid, nom text, photo_url text, metier text, metier_slug text, bio text, type_compte text, entreprise_nom text,
+  note_moyenne numeric, nb_avis integer, nb_terminees integer, annees_experience smallint, adresse text, communes text,
+  distance_km double precision, en_ligne boolean, derniere_activite timestamptz, disponible boolean, intervient_urgence boolean,
+  verif_identite boolean, verif_entreprise boolean, verif_competences boolean, demo boolean,
+  prix_min bigint, nb_services integer, nb_realisations integer, apercu text[]
+) language sql stable security definer set search_path = public as $$
+  select p.id, p.nom, p.photo_url, m.nom, m.slug, p.bio, p.type_compte, p.entreprise_nom,
+    p.note_moyenne, p.nb_avis, p.nb_terminees, p.annees_experience, p.adresse,
+    (select string_agg(c.nom, &#x27;, &#x27; order by c.nom) from prestataire_communes pc join communes c on c.id = pc.commune_id where pc.prestataire_id = p.id),
+    case when p_lat is not null and p.latitude is not null then public.distance_km(p_lat, p_lng, p.latitude, p.longitude) end,
+    coalesce(p.derniere_activite &gt; now() - interval &#x27;5 minutes&#x27;, false), p.derniere_activite, p.disponible, p.intervient_urgence,
+    p.verif_identite, p.verif_entreprise, p.verif_competences, p.demo,
+    (select min(s.prix) from services_prestataire s where s.prestataire_id = p.id and s.prix &gt; 0),
+    (select count(*)::int from services_prestataire s where s.prestataire_id = p.id),
+    (select count(*)::int from photos_travaux t where t.prestataire_id = p.id),
+    (select array_agg(u) from (select t.url as u from photos_travaux t where t.prestataire_id = p.id order by t.position, t.created_at limit 3) x)
+  from prestataires p join metiers m on m.id = p.metier_id
+  where p.statut = &#x27;valide&#x27;
+    and (p_metier is null or m.slug = p_metier)
+    and (p_commune is null or exists (select 1 from prestataire_communes pc where pc.prestataire_id = p.id and pc.commune_id = p_commune))
+    and (p_recherche is null or p.nom ilike &#x27;%&#x27; || p_recherche || &#x27;%&#x27; or m.nom ilike &#x27;%&#x27; || p_recherche || &#x27;%&#x27;
+         or exists (select 1 from services_prestataire s where s.prestataire_id = p.id and s.titre ilike &#x27;%&#x27; || p_recherche || &#x27;%&#x27;))
+  order by p.demo, (p.disponible and p.derniere_activite &gt; now() - interval &#x27;5 minutes&#x27;) desc,
+    case when p_lat is not null and p.latitude is not null then public.distance_km(p_lat, p_lng, p.latitude, p.longitude) end asc nulls last,
+    p.note_moyenne desc nulls last, p.nb_terminees desc
+  limit 200;
+$$;
+grant execute on function public.marketplace to anon, authenticated;
+
+-- ============ 6. Avis et réclamations reliés aux missions ============
+alter table public.avis alter column demande_id drop not null;
+alter table public.avis add column if not exists requete_id uuid unique references public.requetes(id) on delete cascade;
+alter table public.plaintes alter column demande_id drop not null;
+alter table public.plaintes add column if not exists requete_id uuid references public.requetes(id) on delete cascade;
+
+-- Le client note le prestataire depuis sa mission terminée (une seule fois)
+create or replace function public.noter_mission(p_id uuid, p_note smallint, p_commentaire text default null)
+returns void language plpgsql security definer set search_path = public as $$
+declare r record;
+begin
+  select * into r from requetes where id = p_id and client_user_id = auth.uid();
+  if r.id is null then raise exception &#x27;Demande introuvable&#x27;; end if;
+  if r.etape is distinct from &#x27;facturee&#x27; then raise exception &#x27;Vous pourrez noter le prestataire une fois les travaux terminés.&#x27;; end if;
+  if p_note not between 1 and 5 then raise exception &#x27;Note invalide&#x27;; end if;
+  if exists (select 1 from avis where requete_id = p_id) then raise exception &#x27;Vous avez déjà donné votre avis.&#x27;; end if;
+  insert into avis (requete_id, prestataire_id, note, commentaire)
+  values (p_id, r.prestataire_id, p_note, nullif(trim(p_commentaire), &#x27;&#x27;));
+  update prestataires set
+    nb_avis = (select count(*) from avis where prestataire_id = r.prestataire_id),
+    note_moyenne = (select round(avg(note)::numeric, 1) from avis where prestataire_id = r.prestataire_id)
+  where id = r.prestataire_id;
+  perform notifier((select user_id from prestataires where id = r.prestataire_id),
+    &#x27;Nouvel avis : &#x27; || p_note || &#x27;/5&#x27;, left(coalesce(p_commentaire, &#x27;&#x27;), 120), &#x27;/pro/profil&#x27;);
+end $$;
+grant execute on function public.noter_mission to authenticated;
+
+-- Le client signale un problème sur sa mission (à tout moment)
+create or replace function public.reclamer_mission(p_id uuid, p_message text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from requetes where id = p_id and client_user_id = auth.uid()) then
+    raise exception &#x27;Demande introuvable&#x27;;
+  end if;
+  if char_length(trim(coalesce(p_message, &#x27;&#x27;))) &lt; 3 then raise exception &#x27;Décrivez le problème en quelques mots.&#x27;; end if;
+  insert into plaintes (requete_id, message) values (p_id, trim(p_message));
+  perform notifier_admins(&#x27;Réclamation d&#x27;&#x27;un client&#x27;, left(trim(p_message), 120), &#x27;/admin&#x27;);
+end $$;
+grant execute on function public.reclamer_mission to authenticated;
+
+-- Le client voit son avis et ses réclamations
+drop policy if exists &quot;client voit ses plaintes&quot; on public.plaintes;
+create policy &quot;client voit ses plaintes&quot; on public.plaintes for select using (
+  exists (select 1 from requetes r where r.id = requete_id and r.client_user_id = auth.uid()));
+
+-- Temps réel pour la présence et les nouvelles tables
+do $$ begin
+  begin alter publication supabase_realtime add table public.services_prestataire; exception when others then null; end;
+  begin alter publication supabase_realtime add table public.plaintes; exception when others then null; end;
+end $$;
+</textarea></section>
+</main><script>{
+for(const b of document.querySelectorAll('button[data-c]'))b.addEventListener('click',async()=>{
+ const t=document.getElementById(b.dataset.c);let ok=false;
+ try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){t.focus();t.select();t.setSelectionRange(0,t.value.length);try{ok=document.execCommand('copy')}catch(e2){}}
+ b.textContent=ok?'Copié ✓':'Sélectionné : faites Copier';b.classList.toggle('ok',ok);
+ setTimeout(()=>{b.textContent='Copier';b.classList.remove('ok')},3000);
+});
+}</script></body></html>
