@@ -1,14 +1,15 @@
 import './globals.css';
 import { IBM_Plex_Sans } from 'next/font/google';
 import InstallerApp from '@/components/InstallerApp';
+import BandeauCookies from '@/components/BandeauCookies';
 import { SCRIPT_AFFICHAGE } from '@/lib/scriptAffichage';
 
 // Police de la plateforme (la même famille que djofi.com), servie par le site lui-même
 const plex = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--police', display: 'swap' });
 
 export const metadata = {
-  title: 'Yawilink — La solution à votre problème, tout près de vous | Conakry',
-  description: "Mécanicien, plombier, électricien, soudeur, coiffeur… Appelez Yawilink ou envoyez une photo : on vous envoie l'artisan vérifié le plus proche.",
+  title: 'Yawilink · Trouvez le professionnel qu\'il vous faut, en Guinée',
+  description: "Réparation, transport, formation, beauté, livraison et bien d'autres services. Comparez les profils, les tarifs et les avis, puis contactez le prestataire de votre choix.",
   manifest: '/manifest.json',
   applicationName: 'Yawilink',
   appleWebApp: { capable: true, title: 'Yawilink', statusBarStyle: 'default' },
@@ -18,8 +19,8 @@ export const metadata = {
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
   },
   openGraph: {
-    title: 'Yawilink — La solution à votre problème, tout près de vous',
-    description: "Voiture en panne, fuite d'eau, plus de courant, clim, soudure… Appelez-nous : l'artisan vérifié le plus proche arrive.",
+    title: 'Yawilink · Trouvez le professionnel qu\'il vous faut',
+    description: "Comparez les profils, les tarifs et les avis, puis contactez directement le prestataire de votre choix.",
     locale: 'fr_GN',
     type: 'website',
   },
@@ -31,7 +32,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="fr" className={plex.variable} data-theme="clair" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: SCRIPT_AFFICHAGE }} /></head>
-      <body>{children}<InstallerApp /></body>
+      <body>{children}<InstallerApp /><BandeauCookies /></body>
     </html>
   );
 }

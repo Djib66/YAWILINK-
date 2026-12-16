@@ -196,7 +196,7 @@ export default function Profil() {
       </section>
 
       {/* Demande directe */}
-      <section className="carte" ref={formulaire} style={{ gap: 14, scrollMarginTop: 80 }}>
+      <section className="carte" id="contacter" ref={formulaire} style={{ gap: 14, scrollMarginTop: 80 }}>
         <h2><T>Demander une intervention</T></h2>
         <div className="champ">
           <label htmlFor="besoin"><T>Votre besoin</T></label>

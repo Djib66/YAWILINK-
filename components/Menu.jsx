@@ -8,7 +8,7 @@ import { ouvrirAppel } from '@/components/Appel';
 import { BadgeCertifie } from '@/components/Badges';
 import { T } from '@/lib/affichage';
 import {
-  Menu as MenuIco, BriefcaseBusiness, CircleHelp, CircleUserRound, ClipboardList, Gauge, LogIn, LogOut, Search, Sparkles, Store, UserPlus, X,
+  Menu as MenuIco, BriefcaseBusiness, CircleHelp, CircleUserRound, ClipboardList, Gauge, LogIn, LogOut, Search, ShieldCheck, Sparkles, Store, UserPlus, X,
 } from 'lucide-react';
 
 // Menu ☰ : son contenu dépend du compte.
@@ -114,6 +114,7 @@ export default function Menu({ espace }) {
                 </div>
                 {compte ? (
                   <div className="menu-groupe">
+                    <Lien href="/confidentialite-donnees" icone={<ShieldCheck size={18} />}><T>Confidentialité et données</T></Lien>
                     <button className="menu-lien" onClick={deconnexion}><span aria-hidden><LogOut size={18} /></span><T>Se déconnecter</T></button>
                   </div>
                 ) : (

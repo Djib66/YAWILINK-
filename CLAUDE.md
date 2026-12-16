@@ -27,7 +27,9 @@
 
 **En ligne** : Netlify, par zip (`scripts/zip-netlify.sh` fabrique
 `yawilink-netlify.zip`, version statique du site). Base Supabase à jour
-jusqu'à la migration 0009 (la 0010 « comptes » est à coller). Connexions anonymes activées, confirmation d'email
+jusqu'à la migration 0009. À coller : `supabase/A-COLLER-0010-0011.sql`
+(0010 comptes + 0011 code de service, suivi, confidentialité), puis la ligne
+admin donnée dans la conversation. Connexions anonymes activées, confirmation d'email
 désactivée.
 
 **Décidé** :
@@ -80,6 +82,20 @@ désactivée.
 - **Voyages entre villes / courses en ville (type Uber)** : idée retenue,
   maquette `docs/accueil-v4`. Choix à faire : départs entre villes ou courses
   en ville en premier.
+- **Code de service et suivi en direct** (16 déc., migration 0011) : à
+  l'acceptation, code à 4 chiffres créé par l'application, visible par le
+  client seul ; le prestataire le saisit sur place, le service commence
+  (5 erreurs = blocage 10 min + alerte admin). Suivi type Google Maps des
+  deux côtés : positions, direction, distance, temps estimé, « à l'arrêt ».
+  Administration > En direct : tableau « Qui est en service » + carte.
+- **Carte** : OpenStreetMap gratuit, pastilles (initiales, métier, en
+  ligne), regroupement, « ma position », plein écran, fiche en bas.
+- **Confidentialité** : page « Confidentialité et données » (menu) :
+  réglages, télécharger mes données, supprimer mon compte. Textes légaux
+  réécrits en FR/EN (`lib/legal.js`) : conditions, confidentialité, cookies,
+  charte, mentions, page « Informations légales », bandeau cookies une fois.
+  Cases jaunes = infos société à fournir (`lib/societe.js`). Relecture par
+  un juriste guinéen avant lancement.
 - **Prochaines étapes validées en image (maquettes V3)** : accueil avec les
   profils les plus actifs et des filtres, messagerie client ⇄ prestataire
   (en ligne, lu), notifications même application fermée.

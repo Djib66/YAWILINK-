@@ -7,7 +7,7 @@ import { supabase, initiales } from '@/lib/supabase';
 import { formaterDistance, positionGardee } from '@/lib/position';
 import { CATEGORIES, METIERS } from '@/lib/metiers';
 import { presence, prixDepuis } from '@/lib/marketplace';
-import Carte, { Legende } from '@/components/Carte';
+import Carte from '@/components/Carte';
 import Retour from '@/components/Retour';
 import IconeMetier from '@/components/IconeMetier';
 import { BadgesVerification, Presence, BadgeCertifie } from '@/components/Badges';
@@ -32,6 +32,7 @@ function Marketplace() {
   }, [params]);
   const [enLigneSeul, setEnLigneSeul] = useState(false);
   const [vue, setVue] = useState('liste');
+  const [choisi, setChoisi] = useState(null); // profil touché sur la carte
   const [erreur, setErreur] = useState('');
 
   useEffect(() => {
@@ -72,8 +73,12 @@ function Marketplace() {
 
   const nomMetier = METIERS.find((m) => m.slug === metier)?.nom;
   const metiersVisibles = categorie ? METIERS.filter((m) => m.categorie === categorie) : METIERS;
-  const points = affiches.filter((p) => p.latitude != null).map((p) => ({ lat: p.latitude, lng: p.longitude, type: 'presta', titre: p.nom, lien: `/p/${p.id}` }));
-  if (moi) points.push({ ...moi, type: 'moi', titre: t('Vous êtes ici') });
+  const points = affiches.filter((p) => p.latitude != null).map((p) => ({
+    id: p.id, lat: p.latitude, lng: p.longitude, type: 'presta', titre: p.nom, lien: `/p/${p.id}`,
+    etiquette: t(p.metier || ''), photo: p.photo_url, enLigne: !p.demo && p.en_ligne && p.disponible !== false, choisi: choisi?.id === p.id,
+  }));
+  const fiche = choisi && affiches.find((p) => p.id === choisi.id);
+  if (moi) points.push({ ...moi, id: 'moi', type: 'moi', titre: t('Vous êtes ici') });
 
   return (
     <>
@@ -119,9 +124,24 @@ function Marketplace() {
 
       {vue === 'carte' && affiches.length > 0 && (
         <div className="pile">
-          <Carte points={points} hauteur={460} />
-          <Legende elements={moi ? [['presta', 'Prestataires'], ['moi', 'Vous']] : [['presta', 'Prestataires']]} />
-          <p className="petit"><T>Touchez un point pour ouvrir le profil.</T></p>
+          <Carte points={points} hauteur={500} outils regrouper onChoisir={(pt) => setChoisi(pt)} enfants={fiche && (
+            <div className="carte-fiche">
+              <div className="haut">
+                {fiche.photo_url ? <img src={fiche.photo_url} alt="" /> : <span className="ini">{initiales(fiche.nom)}</span>}
+                <div className="pile" style={{ gap: 2, minWidth: 0 }}>
+                  <b>{fiche.nom}{fiche.certifie && <BadgeCertifie taille={15} />}</b>
+                  <span className="petit"><T>{fiche.metier}</T>{moi && fiche.distance_km != null ? ` · ${formaterDistance(fiche.distance_km)}` : ''}{fiche.en_ligne && !fiche.demo ? ` · ${t('en ligne')}` : ''}</span>
+                  {prixDepuis(fiche.prix_min) && <span className="petit" style={{ color: 'var(--vert-texte)', fontWeight: 600 }}>{prixDepuis(fiche.prix_min)}</span>}
+                </div>
+                <button type="button" className="fermer" onClick={() => setChoisi(null)} aria-label={t('Fermer')}>×</button>
+              </div>
+              <div className="actions">
+                <Link href={`/p/${fiche.id}`} className="btn btn-blanc btn-petit"><T>Voir le profil</T></Link>
+                <Link href={`/p/${fiche.id}#contacter`} className="btn btn-vert btn-petit"><T>Contacter</T></Link>
+              </div>
+            </div>
+          )} />
+          <p className="petit"><T>Touchez un profil pour voir sa fiche. Le point vert indique qu'il est en ligne.</T></p>
         </div>
       )}
 

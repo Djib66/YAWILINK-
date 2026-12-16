@@ -9,7 +9,7 @@ import Chat from '@/components/Chat';
 import DevisLecture from '@/components/DevisLecture';
 import SuiviEtapes from '@/components/SuiviEtapes';
 import { usePapillons } from '@/components/Papillon';
-import { Car, MessageCircle, Phone, Radio, Receipt, UserRound } from 'lucide-react';
+import { Car, KeyRound, MessageCircle, Phone, Radio, Receipt, UserRound } from 'lucide-react';
 import IconeMetier from '@/components/IconeMetier';
 
 const heure = (d) => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -27,7 +27,7 @@ export default function Direct({ onCompte }) {
   async function charger() {
     const hier = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
     const { data } = await supabase.from('requetes')
-      .select('*, prestataires(nom, whatsapp), devis_lignes(*)')
+      .select('*, prestataires(nom, whatsapp, photo_url, derniere_activite), devis_lignes(*)')
       .not('etape', 'is', null).neq('statut', 'annulee')
       .or(`etape.neq.facturee,facture_le.gt."${hier}"`)
       .order('created_at', { ascending: false }).limit(60);
@@ -59,7 +59,7 @@ export default function Direct({ onCompte }) {
       })
       // Position des prestataires en route
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'requetes' }, (p) => {
-        setMissions((ms) => ms && ms.map((x) => (x.id === p.new.id ? { ...x, presta_lat: p.new.presta_lat, presta_lng: p.new.presta_lng, presta_pos_le: p.new.presta_pos_le } : x)));
+        setMissions((ms) => ms && ms.map((x) => (x.id === p.new.id ? { ...x, presta_lat: p.new.presta_lat, presta_lng: p.new.presta_lng, presta_pos_le: p.new.presta_pos_le, client_pos_lat: p.new.client_pos_lat, client_pos_lng: p.new.client_pos_lng, client_pos_le: p.new.client_pos_le } : x)));
       })
       .subscribe();
     const t = setInterval(charger, 30000); // secours si le temps réel n'est pas activé
@@ -95,12 +95,16 @@ export default function Direct({ onCompte }) {
         <div><b>{compte(['facturee'])}</b><span>Terminées (24 h)</span></div>
       </div>
 
-      {enRoute.some((r) => r.presta_lat != null) && (
+      <EnService missions={missions} />
+
+      {(enRoute.some((r) => r.presta_lat != null) || missions.some((r) => r.client_pos_lat != null)) && (
         <section className="carte">
-          <h2 className="titre-icone"><Car size={19} /> Prestataires en route</h2>
-          <Carte hauteur={260} points={enRoute.flatMap((r) => [
-            ...(r.presta_lat != null ? [{ lat: r.presta_lat, lng: r.presta_lng, type: 'presta', titre: `${r.prestataires?.nom} · ${heure(r.presta_pos_le)}` }] : []),
-            ...(r.latitude != null ? [{ lat: r.latitude, lng: r.longitude, type: 'client', titre: `Client · ${r.client_nom || r.client_telephone}` }] : []),
+          <h2 className="titre-icone"><Car size={19} /> Carte en direct</h2>
+          <Carte hauteur={340} outils points={missions.filter((r) => ['acceptee', 'en_route', 'arrive'].includes(r.etape)).flatMap((r) => [
+            ...(r.presta_lat != null ? [{ id: `p-${r.id}`, lat: r.presta_lat, lng: r.presta_lng, type: 'presta', titre: `${r.prestataires?.nom} · ${heure(r.presta_pos_le)}`, etiquette: r.prestataires?.nom, photo: r.prestataires?.photo_url }] : []),
+            ...(r.client_pos_lat != null
+              ? [{ id: `c-${r.id}`, lat: r.client_pos_lat, lng: r.client_pos_lng, type: 'client', titre: `Client · ${r.client_nom || r.client_telephone} (en direct)`, etiquette: r.client_nom || 'Client', initiales: 'C' }]
+              : r.latitude != null ? [{ id: `c-${r.id}`, lat: r.latitude, lng: r.longitude, type: 'client', titre: `Client · ${r.client_nom || r.client_telephone}` }] : []),
           ])} />
           <Legende elements={[['presta', 'Prestataire'], ['client', 'Client']]} />
         </section>
@@ -132,6 +136,7 @@ export default function Direct({ onCompte }) {
               {r.montant_total ? <> · {gnf(r.montant_total)}{r.frais_yawilink ? ` (frais ${gnf(r.frais_yawilink)})` : ''}</> : null}
             </span>
             {r.etape === 'en_route' && r.presta_pos_le && <span className="petit"><Radio size={15} className="ico-inline" />Position reçue à {heure(r.presta_pos_le)}</span>}
+            {r.code_valide_le && <span className="petit"><KeyRound size={15} className="ico-inline" />Code de service validé à {heure(r.code_valide_le)} : les deux personnes se sont rencontrées.</span>}
 
             {aConfirmer && (
               <div className={conteste ? 'erreur' : 'info'} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -193,6 +198,53 @@ function ValiderDevis({ r, onValide, onRenvoi }) {
           setEnvoi(true); await onValide(f); setEnvoi(false);
         }}>Envoyer au client</button>
       </div>
+    </section>
+  );
+}
+
+// Qui est en service : chaque mission active, en une ligne (qui, quoi, où en est-on, depuis quand)
+const ACTIVES = ['a_accepter', 'acceptee', 'en_route', 'arrive', 'diagnostic_fait', 'devis_a_valider', 'devis_envoye', 'devis_accepte', 'devis_refuse', 'travaux'];
+function depuis(d) {
+  if (!d) return '—';
+  const min = Math.round((Date.now() - new Date(d).getTime()) / 60000);
+  if (min < 1) return "à l'instant";
+  if (min < 60) return `il y a ${min} min`;
+  return `il y a ${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`;
+}
+function EnService({ missions }) {
+  const actives = missions.filter((r) => ACTIVES.includes(r.etape));
+  const enService = actives.filter((r) => r.code_valide_le || ['travaux', 'diagnostic_fait', 'devis_a_valider', 'devis_envoye', 'devis_accepte', 'devis_refuse'].includes(r.etape));
+  return (
+    <section className="carte">
+      <div className="entete">
+        <h2 className="titre-icone"><Radio size={19} /> Qui est en service</h2>
+        <span className="petit">{enService.length} en service · {actives.length - enService.length} en approche</span>
+      </div>
+      {actives.length === 0 ? <p className="petit">Aucune mission active en ce moment.</p> : (
+        <div className="tableau-defile">
+          <table className="tableau-service">
+            <thead><tr><th>Prestataire</th><th>Client</th><th>Service</th><th>Étape</th><th>Code</th><th>Position</th><th>Depuis</th></tr></thead>
+            <tbody>
+              {actives.map((r) => {
+                const enLigne = r.prestataires?.derniere_activite && Date.now() - new Date(r.prestataires.derniere_activite).getTime() < 5 * 60000;
+                const pos = r.etape === 'en_route' ? r.presta_pos_le : r.client_pos_le;
+                const perdu = r.etape === 'en_route' && (!r.presta_pos_le || Date.now() - new Date(r.presta_pos_le).getTime() > 3 * 60000);
+                return (
+                  <tr key={r.id}>
+                    <td><span className={`point-etat ${enLigne ? 'on' : ''}`} />{r.prestataires?.nom || '—'}<br /><a className="petit" href={lienAppel(r.prestataires?.whatsapp)}>{r.prestataires?.whatsapp}</a></td>
+                    <td>{r.client_nom || 'Client'}<br /><a className="petit" href={lienAppel(r.client_telephone)}>{r.client_telephone}</a></td>
+                    <td>{trouverMetier(r.metier_slug)?.nom}</td>
+                    <td><span className={`etat ${ETAPES[r.etape]?.classe || ''}`}>{ETAPES[r.etape]?.court}</span></td>
+                    <td>{r.code_valide_le ? <b style={{ color: 'var(--vert)' }}>Validé {heure(r.code_valide_le)}</b> : <span className="petit">En attente</span>}</td>
+                    <td className={perdu ? 'alerte-texte' : ''}>{pos ? depuis(pos) : '—'}{perdu ? ' · signal perdu' : ''}</td>
+                    <td>{depuis(r.code_valide_le || r.depart_le || r.accepte_le || r.created_at)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   );
 }

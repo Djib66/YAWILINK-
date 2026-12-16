@@ -6,8 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { trouverMetier } from '@/lib/metiers';
 import { lienAppel, TELEPHONE_YAWILINK } from '@/lib/config';
 import { gnf, BULLES, rangEtape } from '@/lib/mission';
-import { distanceKm, formaterDistance } from '@/lib/position';
-import Carte, { Legende } from '@/components/Carte';
+import SuiviDirect, { CodeClient, usePartagePosition } from '@/components/SuiviDirect';
 import Chat from '@/components/Chat';
 import DevisLecture from '@/components/DevisLecture';
 import FactureCarte from '@/components/FactureCarte';
@@ -30,6 +29,20 @@ export default function SuiviDemande() {
   const etapeActuelle = useRef(null);
   const [bulle, setBulle] = useState(null); // étape qui vient d'arriver en direct
   const [pasEncore, setPasEncore] = useState(false); // le client a répondu « Pas encore »
+  const [partager, setPartager] = useState(true); // réglage « partager ma position pendant une mission »
+
+  // Réglage du membre (page Confidentialité) ; si la base n'a pas encore ce réglage : partage proposé
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (!data.user) return;
+      supabase.from('profils').select('partager_position').eq('user_id', data.user.id).maybeSingle()
+        .then(({ data: p, error }) => { if (!error && p && p.partager_position === false) setPartager(false); });
+    });
+  }, []);
+  const enCours = r && ['acceptee', 'en_route', 'arrive'].includes(r.etape) && !r.code_valide_le && r.statut !== 'annulee';
+  const etatPartage = usePartagePosition(Boolean(enCours && partager), (lat, lng) => {
+    supabase.rpc('maj_position_client', { p_id: id, p_lat: lat, p_lng: lng });
+  });
 
   async function charger() {
     const { data } = await supabase.from('requetes').select('*, devis_lignes(*)').eq('id', id).maybeSingle();
@@ -39,6 +52,7 @@ export default function SuiviDemande() {
     etapeActuelle.current = `${data.etape}/${data.statut}/${data.arrivee_confirmee_le || ''}`;
     // Nouvelle étape pendant que la page est ouverte : petite bulle animée
     if (avant && !avant.startsWith(`${data.etape}/`) && BULLES.client[data.etape] && data.etape !== 'arrive') setBulle(BULLES.client[data.etape]);
+    if (avant && data.code_valide_le && !avant.endsWith(data.arrivee_confirmee_le || '§')) setBulle(BULLES.client.code_valide);
     if (data.etape !== 'arrive') setPasEncore(false);
     setR(data);
     const { data: ev } = await supabase.from('mission_evenements').select('etape, created_at').eq('requete_id', id).order('id');
@@ -55,7 +69,7 @@ export default function SuiviDemande() {
     const canal = supabase.channel(`demande-${id}`)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'requetes', filter: `id=eq.${id}` }, (p) => {
         if (`${p.new.etape}/${p.new.statut}/${p.new.arrivee_confirmee_le || ''}` !== etapeActuelle.current) charger(); // nouvelle étape : tout relire
-        else setR((x) => (x ? { ...x, presta_lat: p.new.presta_lat, presta_lng: p.new.presta_lng, presta_pos_le: p.new.presta_pos_le } : x)); // position
+        else setR((x) => (x ? { ...x, presta_lat: p.new.presta_lat, presta_lng: p.new.presta_lng, presta_pos_le: p.new.presta_pos_le, client_pos_lat: p.new.client_pos_lat, client_pos_lng: p.new.client_pos_lng, client_pos_le: p.new.client_pos_le } : x)); // positions
       })
       .subscribe();
     // Secours si le temps réel n'est pas activé : on relit toutes les 30 s
@@ -86,8 +100,6 @@ export default function SuiviDemande() {
   const m = trouverMetier(r.metier_slug);
   const rang = rangEtape(r.etape);
   const aConfirmer = r.etape === 'arrive' && r.arrivee_le && !r.arrivee_confirmee_le;
-  const client = r.latitude != null ? { lat: r.latitude, lng: r.longitude } : null;
-  const prestaPos = r.presta_lat != null ? { lat: r.presta_lat, lng: r.presta_lng } : null;
   const annulee = r.statut === 'annulee';
 
   return (
@@ -114,14 +126,29 @@ export default function SuiviDemande() {
         </section>
       )}
 
-      {/* ---------- En route : carte en direct ---------- */}
-      {r.etape === 'en_route' && (
+      {/* ---------- Code de service : à donner au prestataire quand il arrive ---------- */}
+      {enCours && <CodeClient id={r.id} />}
+      {r.code_valide_le && !['facturee'].includes(r.etape) && (
+        <div className="info">{t('Service commencé à {h} : le prestataire a saisi votre code.', { h: new Date(r.code_valide_le).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) })}</div>
+      )}
+
+      {/* ---------- Suivi en direct : les deux positions, la direction, le temps estimé ---------- */}
+      {['acceptee', 'en_route'].includes(r.etape) && (
         <section className="carte">
-          <h2 className="titre-icone"><Car size={19} /> {t('{nom} arrive', { nom: presta?.nom || t('Le prestataire') })}</h2>
-          {prestaPos && client && <p style={{ fontWeight: 600, color: 'var(--vert)' }}>À {formaterDistance(distanceKm(prestaPos, client)).replace('à ', '')} de vous</p>}
-          <Carte hauteur={240} points={[...(client ? [{ ...client, type: 'client', titre: 'Vous' }] : []), ...(prestaPos ? [{ ...prestaPos, type: 'presta', titre: presta?.nom }] : [])]} />
-          <Legende elements={[['client', 'Vous'], ['presta', 'Prestataire']]} />
-          {r.presta_pos_le && <span className="petit">Position mise à jour à {new Date(r.presta_pos_le).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span>}
+          <h2 className="titre-icone"><Car size={19} /> {r.etape === 'en_route' ? t('{nom} arrive', { nom: presta?.nom || t('Le prestataire') }) : t('{nom} va bientôt partir', { nom: presta?.nom || t('Le prestataire') })}</h2>
+          <SuiviDirect mission={r} role="client" nomPresta={presta?.nom} />
+          <div className={`partage-pos ${etatPartage === 'partage' ? '' : 'off'}`}>
+            <i />
+            <span>
+              {etatPartage === 'partage' && <T>Votre position est partagée avec le prestataire jusqu'à son arrivée.</T>}
+              {etatPartage === 'refuse' && <T>Localisation refusée : le prestataire voit seulement l'adresse de votre demande.</T>}
+              {etatPartage === 'inactif' && <T>Votre position n'est pas partagée.</T>}
+              {etatPartage === 'indisponible' && <T>Position introuvable. Activez le GPS.</T>}
+            </span>
+            <button type="button" onClick={() => setPartager((x) => !x)} style={{ font: "inherit", marginLeft: "auto", whiteSpace: "nowrap", background: "none", border: 0, color: "var(--vert-texte)", fontWeight: 600, cursor: "pointer" }}>
+              <T>{partager ? 'Arrêter' : 'Partager'}</T>
+            </button>
+          </div>
         </section>
       )}
 
@@ -129,7 +156,7 @@ export default function SuiviDemande() {
       {aConfirmer && (
         <section className="carte carte-alerte">
           <h2 className="titre-icone"><MapPin size={19} /> {t('{nom} dit qu\'il est arrivé', { nom: presta?.nom || t('Le prestataire') })}</h2>
-          <p className="petit"><T>{pasEncore ? 'Yawilink et le prestataire sont prévenus. Dès qu\'il est là, confirmez ici.' : 'Il est bien chez vous ? Confirmez pour qu\'il commence.'}</T></p>
+          <p className="petit"><T>{pasEncore ? 'Yawilink et le prestataire sont prévenus. Dès qu\'il est là, confirmez ici.' : 'Il est bien devant vous ? Donnez-lui votre code de service, ou confirmez ici.'}</T></p>
           <div className="grille2" style={{ gap: 8 }}>
             <button className="btn btn-blanc btn-petit" disabled={envoi || pasEncore} onClick={() => confirmerArrivee(false)}><T>Pas encore</T></button>
             <button className="btn btn-vert btn-petit" disabled={envoi} onClick={() => confirmerArrivee(true)}><T>Oui, il est arrivé</T></button>

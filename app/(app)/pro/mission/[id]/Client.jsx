@@ -11,6 +11,7 @@ import { gnf, CATEGORIES_LIGNE, ETAPES, FRISE, BULLES, indexFrise, totalLignes }
 import { demanderPosition } from '@/lib/position';
 import Chat from '@/components/Chat';
 import Carte from '@/components/Carte';
+import SuiviDirect, { SaisieCode } from '@/components/SuiviDirect';
 import DevisLecture from '@/components/DevisLecture';
 import SuiviEtapes from '@/components/SuiviEtapes';
 import Papillon from '@/components/Papillon';
@@ -69,6 +70,7 @@ export default function Mission() {
     const canal = supabase.channel(`mission-${id}`)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'requetes', filter: `id=eq.${id}` }, (p) => {
         if (p.new.etape !== m?.etape) charger();
+        else setM((x) => (x ? { ...x, client_pos_lat: p.new.client_pos_lat, client_pos_lng: p.new.client_pos_lng, client_pos_le: p.new.client_pos_le, presta_lat: p.new.presta_lat, presta_lng: p.new.presta_lng, presta_pos_le: p.new.presta_pos_le } : x));
       })
       // Réponses du client (arrivée confirmée, devis accepté…) : bulle animée
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mission_evenements', filter: `requete_id=eq.${id}` }, (p) => {
@@ -145,7 +147,7 @@ export default function Mission() {
         )}
         <span className="petit titre-icone"><UserRound size={15} /> {m.client_nom || 'Client'} · {m.client_telephone}</span>
         {m.repere && <span className="petit titre-icone"><MapPin size={15} /> {m.repere}</span>}
-        {client && m.etape !== 'a_accepter' && (
+        {client && m.etape !== 'a_accepter' && !['acceptee', 'en_route'].includes(m.etape) && (
           <>
             <Carte hauteur={180} points={[{ ...client, type: 'client', titre: 'Client' }]} />
             <a className="btn btn-blanc btn-petit" href={`https://www.google.com/maps/dir/?api=1&destination=${client.lat},${client.lng}`} target="_blank" rel="noreferrer"><Navigation size={18} /> Itinéraire jusqu'au client</a>
@@ -178,23 +180,39 @@ export default function Mission() {
           <h2>Prêt à partir ?</h2>
           <p className="petit">Appuyez quand vous bougez : le client et Yawilink sont prévenus, et le client suit votre trajet sur la carte. Gardez cette page ouverte pendant le trajet.</p>
           <button className="btn btn-vert" onClick={bouger}><Car size={20} /> J'ai bougé</button>
-          <button className="btn btn-blanc btn-petit" onClick={arriver}>Je suis déjà sur place</button>
         </section>
       )}
       {m.etape === 'en_route' && (
         <section className="carte" style={{ borderColor: 'var(--vert)' }}>
           <h2 className="titre-icone"><CircleCheck size={19} /> Vous avez bougé</h2>
-          <p className="petit">Le client et Yawilink le voient. Votre position est partagée avec le client tant que cette page reste ouverte.</p>
-          <button className="btn btn-vert" onClick={arriver}><MapPin size={20} /> Je suis arrivé</button>
+          <p className="petit">Le client et Yawilink suivent votre trajet. Votre position est partagée tant que cette page reste ouverte.</p>
+        </section>
+      )}
+      {['acceptee', 'en_route'].includes(m.etape) && (client || m.client_pos_lat != null) && (
+        <section className="carte">
+          <h2 className="titre-icone"><Navigation size={19} /> Trajet jusqu'au client</h2>
+          <SuiviDirect mission={m} role="pro" />
         </section>
       )}
 
+      {/* ---------- Code de service : confirme la rencontre et lance le service ---------- */}
+      {['acceptee', 'en_route', 'arrive'].includes(m.etape) && !m.code_valide_le && (
+        <>
+          <SaisieCode id={m.id} onValide={async () => { await charger(); setBulle({ message: 'Code validé : le service a commencé. Le client et Yawilink sont prévenus.', ton: 'vert' }); }} />
+          {m.etape !== 'arrive' && (
+            <button className="btn btn-blanc btn-petit" onClick={arriver}><MapPin size={18} /> Le client n'a pas son code : signaler mon arrivée</button>
+          )}
+        </>
+      )}
+
       {m.arrivee_le && !['a_accepter', 'acceptee', 'en_route'].includes(m.etape) && m.etape !== 'facturee' && (
-        m.arrivee_confirmee_le
+        m.code_valide_le
+          ? <div className="info">Code validé à {new Date(m.code_valide_le).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} : le service a commencé.</div>
+          : m.arrivee_confirmee_le
           ? <div className="info">Arrivée confirmée par le client à {new Date(m.arrivee_confirmee_le).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</div>
           : <div className="carte carte-alerte" style={{ gap: 6 }}>
               <b className="titre-icone"><MapPin size={17} /> Vous avez signalé votre arrivée</b>
-              <span className="petit">En attente de la confirmation du client. Vous pouvez commencer le diagnostic.</span>
+              <span className="petit">Saisissez le code du client ci-dessus, ou attendez sa confirmation. Vous pouvez commencer le diagnostic.</span>
             </div>
       )}
 
