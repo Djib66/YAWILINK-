@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yawilink V2 : la proposition</title>
+<meta name="claude:search" content="Proposition de refonte complète de l'application Yawilink, une plateforme qui met en relation des clients avec des artisans et prestataires de services. Maquettes téléphone et ordinateur de la nouvelle page d'accueil, de la connexion unique, du menu selon le rôle (client, prestataire, administrateur) et le plan des changements.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--vert:#00875A;--vf:#00573A;--vc:#E1F3EA;--jaune:#F5B700;--jc:#FFF3CC;--fond:#F7F4EC;--encre:#14171F;--gris:#5B6170;--bord:#E4DFD2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.55 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{letter-spacing:-.4px;margin:0}
+.bande{padding:40px 16px}
+.cont{max-width:1240px;margin:auto}
+.tete{background:var(--vf);color:#fff}
+.tete h1{font-size:clamp(32px,6vw,50px);line-height:1.05;max-width:760px}
+.tete p{color:#cfeadd;max-width:640px;font-size:17px}
+.points{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:24px}
+.point{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:14px}
+.point b{display:flex;gap:8px;align-items:center;color:var(--jaune)}
+.point span{color:#e3f2ea;font-size:15px}
+h2{font-size:30px;line-height:1.1;margin-bottom:6px}
+.sous{color:var(--gris);margin:0 0 22px}
+.ecrans{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:16px}
+.ecran{flex:none;scroll-snap-align:start;width:300px}
+.ecran h3{font-size:16px;margin:12px 4px 2px}
+.ecran p{font-size:14px;color:var(--gris);margin:0 4px}
+/* téléphone */
+.tel{width:300px;height:620px;border-radius:38px;background:#111;padding:10px;box-shadow:0 20px 40px -18px rgba(0,0,0,.45)}
+.tel .vue{width:100%;height:100%;border-radius:30px;background:var(--fond);overflow:hidden;position:relative;display:flex;flex-direction:column;font-size:13px}
+.barre{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 10px;background:#fff;border-bottom:1px solid var(--bord)}
+.logo{display:flex;align-items:center;gap:5px;font-weight:700;font-size:17px;letter-spacing:-.5px}
+.logo i{color:var(--vert);font-style:normal}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;font-weight:600;font-size:12px;padding:7px 11px;border:0}
+.btn.v{background:var(--vert);color:#fff}.btn.c{background:#fff;color:var(--encre);border:1px solid var(--bord)}.btn.j{background:var(--jaune);color:var(--encre)}
+.btn.g{padding:11px 14px;font-size:14px;width:100%}
+.corps{padding:14px;display:flex;flex-direction:column;gap:12px;overflow:hidden;flex:1}
+.heros{background:var(--vf);color:#fff;border-radius:18px;padding:16px}
+.heros h4{font-size:21px;line-height:1.1;margin:0 0 6px}
+.heros small{color:#cfeadd;font-size:12px}
+.rech{display:flex;align-items:center;gap:8px;background:#fff;color:var(--gris);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:13px}
+.grille{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.met{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;text-align:center;font-weight:500}
+.met span{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#fff;border:1px solid var(--bord)}
+.t{font-weight:700;font-size:14px;margin:2px 0 -4px}
+.etapes{display:grid;gap:6px}
+.etape{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--bord);border-radius:12px;padding:8px 10px;font-size:12px}
+.etape b{width:24px;height:24px;border-radius:50%;background:var(--vc);color:var(--vf);display:grid;place-items:center;flex:none;font-size:12px}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--bord);padding:8px 4px 14px;font-size:10px;text-align:center;color:var(--gris)}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:2px}.nav .ici{color:var(--vert);font-weight:600}
+.carte{background:#fff;border:1px solid var(--bord);border-radius:14px;padding:12px}
+.champ{border:1px solid var(--bord);border-radius:10px;padding:10px;color:var(--gris);background:#fff;font-size:13px}
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choix div{border:2px solid var(--bord);border-radius:12px;padding:10px;text-align:center;font-weight:600;background:#fff;display:flex;flex-direction:column;align-items:center;gap:4px}
+.choix .on{border-color:var(--vert);background:var(--vc);color:var(--vf)}
+.voile{position:absolute;inset:0;background:rgba(20,23,31,.45);display:flex;justify-content:flex-end}
+.tiroir{width:84%;height:100%;background:#fff;padding:16px 12px;display:flex;flex-direction:column;gap:6px}
+.profil{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:var(--fond);margin-bottom:6px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--vert);color:#fff;display:grid;place-items:center;font-weight:700}
+.role{font-size:10px;font-weight:700;background:var(--jaune);border-radius:20px;padding:1px 7px}
+.lien{display:flex;gap:10px;align-items:center;padding:9px 8px;border-radius:10px;font-size:13px}
+.lien.admin{background:var(--vf);color:#fff;font-weight:600}
+.gt{font-size:10.5px;font-weight:700;color:var(--gris);margin:8px 8px 0}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat div{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:10px}
+.stat b{display:block;font-size:20px}
+.stat small{color:var(--gris);font-size:11px}
+.ligne{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bord);font-size:12px}
+.pastille{font-size:10px;font-weight:700;border-radius:20px;padding:2px 8px}
+.p-on{background:var(--vc);color:var(--vf)}.p-off{background:#FBE7EA;color:#C8102E}.p-att{background:var(--jc);color:#7a5a00}
+/* ordinateur */
+.pc{border-radius:14px;background:#fff;border:1px solid var(--bord);overflow:hidden;box-shadow:0 24px 50px -28px rgba(0,0,0,.4)}
+.pc-top{display:flex;gap:6px;padding:10px 12px;background:#ECE8DD}.pc-top i{width:10px;height:10px;border-radius:50%;background:#d0cabb}
+.pc .barre{padding:14px 26px}
+.pc-menu{display:flex;gap:22px;align-items:center;font-size:14px;color:var(--gris)}
+.pc-heros{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;padding:34px 26px;background:var(--vf);color:#fff;align-items:center}
+.pc-heros h4{font-size:clamp(26px,3.4vw,42px);line-height:1.05;margin:0 0 10px}
+.pc-heros p{color:#cfeadd;margin:0}
+.pc-heros .rech{font-size:15px;padding:13px 14px}
+.carte-pc{background:#fff;color:var(--encre);border-radius:16px;padding:16px;display:grid;gap:10px}
+.pc-bas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;padding:22px 26px}
+.pc-bas .met span{width:56px;height:56px}
+.pc-bas .met{font-size:13px}
+@media(max-width:760px){.pc-heros{grid-template-columns:minmax(0,1fr)}.pc-menu .cache{display:none}}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.lot{background:#fff;border:1px solid var(--bord);border-radius:16px;padding:18px}
+.lot h3{font-size:18px;display:flex;gap:8px;align-items:center}
+.lot h3 span{background:var(--vert);color:#fff;border-radius:8px;font-size:13px;padding:2px 8px}
+.lot ul{padding-left:18px;margin:10px 0 0}.lot li{margin:4px 0}
+.q{background:var(--jc);border-radius:16px;padding:18px;margin-top:18px}
+.q h3{font-size:18px}
+.q ol{margin:8px 0 0;padding-left:20px}.q li{margin:6px 0}
+.note{font-size:13px;color:var(--gris)}
+svg.lucide{width:1em;height:1em;stroke-width:2}
+</style>
+</head>
+<body>
+
+<section class="bande tete"><div class="cont">
+  <h1>Yawilink V2 : une appli qu'on comprend en 3 secondes</h1>
+  <p>Mêmes couleurs, même logo. On change tout le reste : un accueil court, un vrai bouton « Se connecter », un seul compte pour tout le monde, et votre accès administrateur directement dans le menu.</p>
+  <div class="points">
+    <div class="point"><b><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg> On comprend tout de suite</b><span>Une phrase, une barre de recherche, les métiers. Plus de longue page à faire défiler.</span></div>
+    <div class="point"><b><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-round lucide-user-2" aria-hidden="true"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg> Un compte visible</b><span>« Se connecter » en haut de chaque écran. Une seule page pour créer son compte, client ou prestataire.</span></div>
+    <div class="point"><b><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-check" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg> Admin dans le menu</b><span>Votre compte a le rôle administrateur : le menu ☰ affiche « Administration ». Plus de page cachée en bas du site.</span></div>
+    <div class="point"><b><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone" aria-hidden="true"><path d="M10 14v4"></path><path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7"></path><path d="M7 18h4"></path><rect x="15" y="9" width="7" height="12" rx="2"></rect></svg> Téléphone et ordinateur</b><span>Pensé d'abord pour le téléphone, et une vraie mise en page large sur ordinateur.</span></div>
+  </div>
+</div></section>
+
+<section class="bande"><div class="cont">
+  <h2>Sur le téléphone</h2>
+  <p class="sous">Faites glisser pour voir les 5 écrans.</p>
+  <div class="ecrans">
+
+    <div class="ecran">
+      <div class="tel"><div class="vue">
+        <div class="barre"><span class="logo"><svg width="22" height="22" viewBox="0 0 100 100"><path d="M50 95S15 62 15 37a35 35 0 0 1 70 0c0 25-35 58-35 58z" fill="#F5B700"/><g transform="rotate(-40 50 37)" fill="none" stroke="#00573A" stroke-width="7" stroke-linecap="round"><rect x="25" y="29" width="30" height="16" rx="8"/><rect x="45" y="29" width="30" height="16" rx="8"/></g></svg><span>yawi<i>link</i></span></span><span class="btn v"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-in" aria-hidden="true"><path d="m10 17 5-5-5-5"></path><path d="M15 12H3"></path><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path></svg>Se connecter</span></div>
+        <div class="corps">
+          <div class="heros"><h4>Un artisan vérifié, près de chez vous.</h4><small>Plombier, électricien, mécanicien… à Conakry.</small><div class="rech"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>De quoi avez-vous besoin ?</div></div>
+          <div class="t">Les plus demandés</div>
+          <div class="grille">
+            <div class="met"><span><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-droplet" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7"></path></svg></span>Plombier</div><div class="met"><span><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-zap" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"></path></svg></span>Électricien</div><div class="met"><span><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wrench" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"></path></svg></span>Mécanicien</div><div class="met"><span><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-snowflake" aria-hidden="true"><path d="m10 20-1.25-2.5L6 18"></path><path d="M10 4 8.75 6.5 6 6"></path><path d="m14 20 1.25-2.5L18 18"></path><path d="m14 4 1.25 2.5L18 6"></path><path d="m17 21-3-6h-4"></path><path d="m17 3-3 6 1.5 3"></path><path d="M2 12h6.5L10 9"></path><path d="m20 10-1.5 2 1.5 2"></path><path d="M22 12h-6.5L14 15"></path><path d="m4 10 1.5 2L4 14"></path><path d="m7 21 3-6-1.5-3"></path><path d="m7 3 3 6h4"></path></svg></span>Clim</div>
+          </div>
+          <div class="t">Comment ça marche</div>
+          <div class="etapes"><div class="etape"><b>1</b>Vous dites votre besoin</div><div class="etape"><b>2</b>On envoie le pro le plus proche</div><div class="etape"><b>3</b>Vous suivez et payez après</div></div>
+        </div>
+        <div class="nav"><div class="ici"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-house lucide-home" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>Accueil</div><div><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>Chercher</div><div><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clipboard-list" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg>Demandes</div><div><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-round lucide-user-2" aria-hidden="true"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg>Compte</div></div>
+      </div></div>
+      <h3>1. Accueil</h3><p>Tout tient sur un écran : ce qu'on fait, la recherche, les métiers, 3 étapes.</p>
+    </div>
+
+    <div class="ecran">
+      <div class="tel"><div class="vue">
+        <div class="barre"><span class="btn c"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></span><b>Mon compte</b><span style="width:30px"></span></div>
+        <div class="corps">
+          <div style="font-size:19px;font-weight:700;line-height:1.15">Bienvenue sur Yawilink</div>
+          <div class="choix"><div class="on"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-round lucide-user-2" aria-hidden="true"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg>J'ai besoin d'un service</div><div><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hard-hat" aria-hidden="true"><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"></path><path d="M14 6a6 6 0 0 1 6 6v3"></path><path d="M4 15v-3a6 6 0 0 1 6-6"></path><rect x="2" y="15" width="20" height="4" rx="1"></rect></svg>Je suis prestataire</div></div>
+          <div class="champ">Numéro de téléphone · +224</div>
+          <div class="champ">Mot de passe</div>
+          <span class="btn v g">Créer mon compte</span>
+          <div style="text-align:center;font-size:12px">Déjà un compte ? <b style="color:var(--vert)">Se connecter</b></div>
+          <div class="note" style="text-align:center">Une seule page pour tout le monde. L'équipe Yawilink se connecte ici aussi.</div>
+        </div>
+      </div></div>
+      <h3>2. Connexion unique</h3><p>Client, prestataire ou administrateur : la même porte d'entrée.</p>
+    </div>
+
+    <div class="ecran">
+      <div class="tel"><div class="vue">
+        <div class="barre"><span class="logo"><span>yawi<i>link</i></span></span><span class="btn c"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></span></div>
+        <div class="corps" style="opacity:.4"><div class="heros"><h4>Un artisan vérifié…</h4></div></div>
+        <div class="voile"><div class="tiroir">
+          <div class="profil"><span class="av">DB</span><div><b>Votre compte</b><br><span class="role">ADMINISTRATEUR</span></div></div>
+          <div class="lien admin"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-check" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>Administration</div>
+          <div class="gt">MOI</div>
+          <div class="lien"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clipboard-list" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg>Mes demandes</div>
+          <div class="lien"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-round lucide-user-2" aria-hidden="true"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg>Mon profil</div>
+          <div class="gt">YAWILINK</div>
+          <div class="lien"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hard-hat" aria-hidden="true"><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"></path><path d="M14 6a6 6 0 0 1 6 6v3"></path><path d="M4 15v-3a6 6 0 0 1 6-6"></path><rect x="2" y="15" width="20" height="4" rx="1"></rect></svg>Devenir prestataire</div>
+          <div class="lien"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path></svg>Appeler Yawilink</div>
+          <div class="lien"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-out" aria-hidden="true"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg>Se déconnecter</div>
+        </div></div>
+      </div></div>
+      <h3>3. Le menu ☰ selon le rôle</h3><p>Admin : « Administration » en premier. Prestataire : « Mes missions ». Client : « Mes demandes ».</p>
+    </div>
+
+    <div class="ecran">
+      <div class="tel"><div class="vue">
+        <div class="barre"><span class="btn c"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></span><b>Administration</b><span class="btn c"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bell" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg></span></div>
+        <div class="corps">
+          <div class="stat"><div><b>12</b><small>Demandes du jour</small></div><div><b>3</b><small>En retard</small></div><div><b>27</b><small>Prestataires en ligne</small></div><div><b>5</b><small>Dossiers à vérifier</small></div></div>
+          <div class="carte"><div class="t" style="margin-bottom:4px">Prestataires</div>
+            <div class="ligne">Mamadou · Plombier <span class="pastille p-on">Actif · en ligne</span></div>
+            <div class="ligne">Aïssatou · Couture <span class="pastille p-att">À vérifier</span></div>
+            <div class="ligne">Ibrahima · Mécanicien <span class="pastille p-off">Suspendu</span></div>
+          </div>
+        </div>
+        <div class="nav"><div class="ici"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layout-dashboard" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>Tableau</div><div><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-inbox" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11"></path></svg>Demandes</div><div><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hard-hat" aria-hidden="true"><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"></path><path d="M14 6a6 6 0 0 1 6 6v3"></path><path d="M4 15v-3a6 6 0 0 1 6-6"></path><rect x="2" y="15" width="20" height="4" rx="1"></rect></svg>Pros</div><div><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>Clients</div></div>
+      </div></div>
+      <h3>4. Administration</h3><p>Tableau de bord, demandes, prestataires (activer, suspendre, vérifier), clients.</p>
+      <p class="note">Noms d'exemple.</p>
+    </div>
+
+    <div class="ecran">
+      <div class="tel"><div class="vue">
+        <div class="barre"><span class="btn c"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></span><b>Plombier</b><span style="width:30px"></span></div>
+        <div class="corps">
+          <div class="carte"><b>Votre besoin</b><div class="champ" style="margin-top:8px">Fuite d'eau sous l'évier…</div><div style="display:flex;gap:6px;margin-top:8px"><span class="btn c"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-camera" aria-hidden="true"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"></path><circle cx="12" cy="13" r="3"></circle></svg>Photo</span><span class="btn c"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mic" aria-hidden="true"><path d="M12 19v3"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><rect x="9" y="2" width="6" height="13" rx="3"></rect></svg>Vocal</span><span class="btn c"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>Ma position</span></div></div>
+          <span class="btn v g">Envoyer ma demande</span>
+          <div class="t">Ou choisissez vous-même</div>
+          <div class="carte" style="display:flex;gap:10px;align-items:center"><span class="av">MD</span><div style="flex:1"><b>Mamadou D.</b><br><small style="color:var(--gris)">★ 4,8 · à 1,2 km · dès 50 000 GNF</small></div><span class="pastille p-on">En ligne</span></div>
+        </div>
+      </div></div>
+      <h3>5. Une demande en 1 écran</h3><p>Écrire, photo ou vocal, position : un seul bouton. Ou choisir son pro.</p>
+    </div>
+
+  </div>
+</div></section>
+
+<section class="bande" style="padding-top:0"><div class="cont">
+  <h2>Sur l'ordinateur</h2>
+  <p class="sous">La même page, en large : la recherche à gauche, la demande express à droite.</p>
+  <div class="pc">
+    <div class="pc-top"><i></i><i></i><i></i></div>
+    <div class="barre"><span class="logo" style="font-size:20px"><svg width="26" height="26" viewBox="0 0 100 100"><path d="M50 95S15 62 15 37a35 35 0 0 1 70 0c0 25-35 58-35 58z" fill="#F5B700"/><g transform="rotate(-40 50 37)" fill="none" stroke="#00573A" stroke-width="7" stroke-linecap="round"><rect x="25" y="29" width="30" height="16" rx="8"/><rect x="45" y="29" width="30" height="16" rx="8"/></g></svg><span>yawi<i>link</i></span></span>
+      <div class="pc-menu"><span class="cache">Services</span><span class="cache">Prestataires</span><span class="cache">Devenir prestataire</span><span class="btn v" style="font-size:14px;padding:9px 14px"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-in" aria-hidden="true"><path d="m10 17 5-5-5-5"></path><path d="M15 12H3"></path><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path></svg>Se connecter</span></div></div>
+    <div class="pc-heros">
+      <div><h4>Un artisan vérifié, près de chez vous.</h4><p>Plus de 25 métiers à Conakry. Sans frais pour vous, payez après le travail.</p><div class="rech"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>Plombier, électricien, mécanicien…</div></div>
+      <div class="carte-pc"><b style="font-size:17px">Demande express</b><div class="champ">Votre besoin en quelques mots</div><div class="champ">Votre quartier</div><span class="btn v g">Trouver un prestataire</span></div>
+    </div>
+    <div class="pc-bas">
+      <div class="met"><span><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-droplet" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7"></path></svg></span>Plombier</div><div class="met"><span><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-zap" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"></path></svg></span>Électricien</div><div class="met"><span><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wrench" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"></path></svg></span>Mécanicien</div><div class="met"><span><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-snowflake" aria-hidden="true"><path d="m10 20-1.25-2.5L6 18"></path><path d="M10 4 8.75 6.5 6 6"></path><path d="m14 20 1.25-2.5L18 18"></path><path d="m14 4 1.25 2.5L18 6"></path><path d="m17 21-3-6h-4"></path><path d="m17 3-3 6 1.5 3"></path><path d="M2 12h6.5L10 9"></path><path d="m20 10-1.5 2 1.5 2"></path><path d="M22 12h-6.5L14 15"></path><path d="m4 10 1.5 2L4 14"></path><path d="m7 21 3-6-1.5-3"></path><path d="m7 3 3 6h4"></path></svg></span>Clim / Frigo</div><div class="met"><span><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-scissors" aria-hidden="true"><circle cx="6" cy="6" r="3"></circle><path d="M8.12 8.12 12 12"></path><path d="M20 4 8.12 15.88"></path><circle cx="6" cy="18" r="3"></circle><path d="M14.8 14.8 20 20"></path></svg></span>Couture</div><div class="met"><span><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hammer" aria-hidden="true"><path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"></path><path d="m18 15 4-4"></path><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"></path></svg></span>Maçon</div>
+    </div>
+  </div>
+</div></section>
+
+<section class="bande" style="padding-top:0"><div class="cont">
+  <h2>Le plan de travail</h2>
+  <p class="sous">Dans cet ordre. Je vous envoie le résultat après chaque étape.</p>
+  <div class="plan">
+    <div class="lot"><h3><span>1</span>Comptes et rôles</h3><ul><li>Connexion unique : téléphone + mot de passe, sans SMS</li><li>Rôles client, prestataire, administrateur</li><li>« Se connecter » visible partout</li><li>Votre compte passe administrateur</li></ul></div>
+    <div class="lot"><h3><span>2</span>Accueil et navigation</h3><ul><li>Accueil en un écran, téléphone et ordinateur</li><li>Barre du bas : Accueil, Chercher, Demandes, Compte</li><li>Menu ☰ selon le rôle</li></ul></div>
+    <div class="lot"><h3><span>3</span>Administration</h3><ul><li>Tableau de bord du jour</li><li>Prestataires : activer, suspendre, vérifier, en ligne</li><li>Clients, demandes, réclamations</li></ul></div>
+    <div class="lot"><h3><span>4</span>Demande et suivi</h3><ul><li>Demande en un écran (texte, photo, vocal, position)</li><li>Suivi : heure d'arrivée, retard, validation</li><li>Note et réclamation après la mission</li></ul></div>
+  </div>
+  <div class="q">
+    <h3>Ce qu'il me faut de vous</h3>
+    <ol>
+      <li><b>OK pour ce plan ?</b> Répondez « OK » et je commence par l'étape 1.</li>
+      <li><b>Le client doit-il créer un compte pour faire une demande ?</b> Je conseille : non obligatoire. Il peut demander tout de suite, et on lui propose de créer son compte pour retrouver ses demandes sur n'importe quel téléphone.</li>
+      <li><b>L'email ou le numéro de votre compte</b> à passer administrateur.</li>
+      <li><b>Le vrai numéro de téléphone</b> Yawilink à afficher.</li>
+    </ol>
+  </div>
+</div></section>
+
+</body>
+</html>
