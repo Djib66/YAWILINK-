@@ -114,6 +114,7 @@ export default function Menu({ espace }) {
                 </div>
                 {compte ? (
                   <div className="menu-groupe">
+                    <Lien href="/mon-profil" icone={<CircleUserRound size={18} />}><T>Mon profil</T></Lien>
                     <Lien href="/confidentialite-donnees" icone={<ShieldCheck size={18} />}><T>Confidentialité et données</T></Lien>
                     <button className="menu-lien" onClick={deconnexion}><span aria-hidden><LogOut size={18} /></span><T>Se déconnecter</T></button>
                   </div>

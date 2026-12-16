@@ -40,7 +40,6 @@ export default function Pied() {
           <Link href="/conditions"><T>Conditions d'utilisation</T></Link>
           <Link href="/confidentialite"><T>Confidentialité</T></Link>
           <Link href="/mentions-legales"><T>Mentions légales</T></Link>
-          <Link href="/cookies"><T>Cookies</T></Link>
           <Link href="/charte"><T>Charte de la communauté</T></Link>
           <Link href="/connexion"><T>Se connecter</T></Link>
         </nav>

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { identifiantVersEmail, estNumero } from '@/lib/compte';
+import { identifiantVersEmail } from '@/lib/compte';
 import Retour from '@/components/Retour';
 import { BriefcaseBusiness, Eye, EyeOff, Search } from 'lucide-react';
 import { T } from '@/lib/affichage';
@@ -18,6 +18,8 @@ export default function Connexion() {
   const [type, setType] = useState('client'); // client | prestataire
   const [nom, setNom] = useState('');
   const [identifiant, setIdentifiant] = useState('');
+  const [telephone, setTelephone] = useState('');
+  const [emailPerso, setEmailPerso] = useState('');
   const [mdp, setMdp] = useState('');
   const [voirMdp, setVoirMdp] = useState(false);
   const [erreur, setErreur] = useState('');
@@ -35,9 +37,11 @@ export default function Connexion() {
   async function valider(e) {
     e.preventDefault();
     setErreur('');
-    const email = identifiantVersEmail(identifiant);
-    if (!email) { setErreur('Entrez votre numéro de téléphone (ou votre e-mail).'); return; }
+    // À l'inscription, le numéro de téléphone est l'identifiant ; l'e-mail est facultatif
+    const email = nouveau ? identifiantVersEmail(telephone.replace(/@/g, '')) : identifiantVersEmail(identifiant);
     if (nouveau && nom.trim().length < 2) { setErreur('Entrez votre nom.'); return; }
+    if (!email) { setErreur(nouveau ? 'Entrez un numéro de téléphone valide.' : 'Entrez votre numéro de téléphone (ou votre e-mail).'); return; }
+    if (nouveau && emailPerso.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailPerso.trim())) { setErreur('Adresse e-mail invalide.'); return; }
     setAttente(true);
     try {
       // Demandes faites avant d'avoir un compte : elles suivront dans le nouveau compte
@@ -57,9 +61,9 @@ export default function Connexion() {
 
       if (secret) await supabase.rpc('finir_transfert', { p_secret: secret });
       if (nouveau) {
-        await supabase.from('profils').upsert({
-          user_id: uid, nom: nom.trim(), type_compte: type, telephone: estNumero(identifiant) ? identifiant.trim() : null,
-        });
+        const base = { user_id: uid, nom: nom.trim(), type_compte: type, telephone: telephone.trim() };
+        const { error: e1 } = await supabase.from('profils').upsert({ ...base, email: emailPerso.trim() || null });
+        if (e1) await supabase.from('profils').upsert(base); // base pas encore à jour (0012)
       }
 
       // Où aller ensuite
@@ -107,10 +111,24 @@ export default function Connexion() {
             <input id="nom" autoComplete="name" required value={nom} onChange={(e) => setNom(e.target.value)} />
           </div>
         )}
-        <div className="champ">
-          <label htmlFor="id"><T>Numéro de téléphone ou e-mail</T></label>
-          <input id="id" inputMode={identifiant.includes('@') ? 'email' : 'tel'} autoComplete="username" placeholder="Ex. 621 00 00 00" required value={identifiant} onChange={(e) => setIdentifiant(e.target.value)} />
-        </div>
+        {nouveau ? (
+          <>
+            <div className="champ">
+              <label htmlFor="tel"><T>Numéro de téléphone</T></label>
+              <input id="tel" type="tel" inputMode="tel" autoComplete="tel" placeholder="Ex. 621 00 00 00" required value={telephone} onChange={(e) => setTelephone(e.target.value)} />
+              <span className="petit"><T>Il vous servira à vous connecter.</T></span>
+            </div>
+            <div className="champ">
+              <label htmlFor="mail"><T>E-mail (facultatif)</T></label>
+              <input id="mail" type="email" inputMode="email" autoComplete="email" value={emailPerso} onChange={(e) => setEmailPerso(e.target.value)} />
+            </div>
+          </>
+        ) : (
+          <div className="champ">
+            <label htmlFor="id"><T>Numéro de téléphone ou e-mail</T></label>
+            <input id="id" inputMode={identifiant.includes('@') ? 'email' : 'tel'} autoComplete="username" placeholder="Ex. 621 00 00 00" required value={identifiant} onChange={(e) => setIdentifiant(e.target.value)} />
+          </div>
+        )}
         <div className="champ">
           <label htmlFor="mdp"><T>Mot de passe</T></label>
           <div className="mdp">

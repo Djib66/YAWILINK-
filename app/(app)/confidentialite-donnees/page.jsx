@@ -103,7 +103,7 @@ export default function ConfidentialiteDonnees() {
         <h2><T>Mes données</T></h2>
         <p className="petit"><T>Vous pouvez obtenir une copie de tout ce que Yawilink garde sur vous : compte, profil, demandes, messages et notifications.</T></p>
         <button className="btn btn-blanc btn-petit" onClick={telecharger}><Download size={18} /> <T>Télécharger mes données</T></button>
-        <Link className="btn btn-blanc btn-petit" href="/informations-legales"><FileText size={18} /> <T>Textes légaux et cookies</T></Link>
+        <Link className="btn btn-blanc btn-petit" href="/informations-legales"><FileText size={18} /> <T>Informations légales</T></Link>
       </section>
 
       <section className="carte" style={{ gap: 8 }}>

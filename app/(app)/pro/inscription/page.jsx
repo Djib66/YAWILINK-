@@ -39,6 +39,10 @@ export default function Inscription() {
       const { data: p } = await supabase.from('prestataires').select('id').eq('user_id', u.id).maybeSingle();
       if (p) { router.replace('/pro'); return; }
       setUid(u.id);
+      // Reprendre le nom et le numéro donnés à la création du compte
+      const { data: pr } = await supabase.from('profils').select('nom, telephone').eq('user_id', u.id).maybeSingle();
+      if (pr?.nom) setNom((v) => v || pr.nom);
+      if (pr?.telephone) setWhatsapp((v) => v || pr.telephone);
     });
     supabase.from('metiers').select('id, nom').eq('actif', true).order('id').then(({ data }) => setMetiers(data || []));
     supabase.from('communes').select('id, nom').order('nom').then(({ data }) => setCommunes(data || []));

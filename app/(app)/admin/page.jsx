@@ -7,7 +7,8 @@ import Direct from './Direct';
 import Cockpit from './Cockpit';
 import Prestataires from './Prestataires';
 import Clients from './Clients';
-import { Archive, Gauge, HardHat, Inbox, LogOut, Map as MapIco, Radio, ShieldAlert, Users } from 'lucide-react';
+import Visites from './Visites';
+import { Archive, BarChart3, Gauge, HardHat, Inbox, LogOut, Map as MapIco, Radio, ShieldAlert, Users } from 'lucide-react';
 import Carte, { Legende } from '@/components/Carte';
 
 const LIBELLES = { nouvelle: 'Nouvelle', en_cours: 'En cours', terminee: 'Terminée', annulee: 'Annulée' };
@@ -97,14 +98,15 @@ export default function Admin() {
     if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
   };
   const RUBRIQUES = [
-    ['cockpit', 'Cockpit', <Gauge key="c" />],
-    ['direct', `En direct${aTraiter ? ` · ${aTraiter}` : ''}`, <Radio key="d" />, 'ACTIVITÉ'],
+    ['cockpit', 'Tableau de bord', <Gauge key="c" />],
+    ['direct', `Missions en cours${aTraiter ? ` · ${aTraiter}` : ''}`, <Radio key="d" />, 'ACTIVITÉ'],
     ['requetes', `Demandes${nouvelles ? ` · ${nouvelles}` : ''}`, <Inbox key="r" />],
     ['plaintes', `Réclamations${ouvertes ? ` · ${ouvertes}` : ''}`, <ShieldAlert key="p" />],
     ['prestataires', `Prestataires${dossiers.length ? ` · ${dossiers.length} à vérifier` : ''}`, <HardHat key="h" />, 'MEMBRES'],
     ['clients', 'Clients', <Users key="u" />],
-    ['carte', 'Carte', <MapIco key="m" />, 'AUTRES'],
-    ['anciennes', 'Archives', <Archive key="a" />],
+    ['visites', 'Visites du site', <BarChart3 key="v" />, 'AUTRES'],
+    ['carte', 'Carte', <MapIco key="m" />],
+    ['anciennes', 'Anciennes demandes', <Archive key="a" />],
   ];
 
   return (
@@ -124,6 +126,7 @@ export default function Admin() {
       {onglet === 'cockpit' && <Cockpit aller={aller} ouvrirPresta={(id) => { setPrestaOuvert(id); setOnglet('prestataires'); }} />}
       {onglet === 'prestataires' && <Prestataires filtreInitial={filtrePresta} ouvrirId={prestaOuvert} />}
       {onglet === 'clients' && <Clients />}
+      {onglet === 'visites' && <Visites />}
 
       {/* Toujours montés pour garder les compteurs, les bulles et l'écoute en temps réel */}
       <div style={{ display: onglet === 'direct' ? 'contents' : 'none' }}>
@@ -135,7 +138,8 @@ export default function Admin() {
 
       {onglet === 'anciennes' && (
         <>
-          <h1 style={{ fontSize: 22 }}>Archives : anciennes demandes directes</h1>
+          <h1 style={{ fontSize: 22 }}>Anciennes demandes</h1>
+          <p className="petit">Les demandes envoyées directement aux prestataires avant la nouvelle version de l'application.</p>
           {demandes.length === 0 && <p className="vide">Aucune demande.</p>}
           {demandes.map((d) => (
             <div key={d.id} className="carte" style={{ gap: 8 }}>

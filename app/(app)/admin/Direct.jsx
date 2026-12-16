@@ -82,7 +82,7 @@ export default function Direct({ onCompte }) {
   return (
     <>
       <div className="entete">
-        <h1 style={{ fontSize: 22 }}>Missions en direct</h1>
+        <h1 style={{ fontSize: 22 }}>Missions en cours</h1>
         <button className="btn btn-blanc btn-petit" style={{ width: 'auto' }} onClick={charger}>↻</button>
       </div>
 

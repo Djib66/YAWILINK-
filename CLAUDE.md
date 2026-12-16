@@ -27,10 +27,10 @@
 
 **En ligne** : Netlify, par zip (`scripts/zip-netlify.sh` fabrique
 `yawilink-netlify.zip`, version statique du site). Base Supabase à jour
-jusqu'à la migration 0009. À coller : `supabase/A-COLLER-0010-0011.sql`
-(0010 comptes + 0011 code de service, suivi, confidentialité), puis la ligne
-admin donnée dans la conversation. Connexions anonymes activées, confirmation d'email
-désactivée.
+jusqu'à la migration 0010 (vérifié le 16 déc.). À coller :
+`supabase/A-COLLER-0011-0012.sql` (0011 code de service, suivi,
+confidentialité + 0012 visites et profil complet). Connexions anonymes
+activées, confirmation d'email désactivée.
 
 **Décidé** :
 - Logo A (repère jaune + maillon).
@@ -92,13 +92,22 @@ désactivée.
   ligne), regroupement, « ma position », plein écran, fiche en bas.
 - **Confidentialité** : page « Confidentialité et données » (menu) :
   réglages, télécharger mes données, supprimer mon compte. Textes légaux
-  réécrits en FR/EN (`lib/legal.js`) : conditions, confidentialité, cookies,
-  charte, mentions, page « Informations légales », bandeau cookies une fois.
+  réécrits en FR/EN (`lib/legal.js`) : conditions, confidentialité,
+  charte, mentions, page « Informations légales » (cookies retirés ensuite).
   Cases jaunes = infos société à fournir (`lib/societe.js`). Relecture par
   un juriste guinéen avant lancement.
 - **Prochaines étapes validées en image (maquettes V3)** : accueil avec les
   profils les plus actifs et des filtres, messagerie client ⇄ prestataire
   (en ligne, lu), notifications même application fermée.
+- **16 déc. (suite)** : textes du code réduits à « Code de service » + les
+  chiffres. Départ détecté tout seul (150 m) : le client suit le trajet dès
+  que le prestataire bouge. Étapes : Accepter → « J'ai bougé » (ou auto) →
+  code saisi = arrivé → diagnostic enregistré. Administration en français
+  simple : Tableau de bord, Missions en cours, Visites du site, Anciennes
+  demandes. Mesure des visites maison (table `visites`, sans cookies,
+  13 mois). **Plus de cookies** (bandeau et page retirés). Inscription :
+  nom + téléphone obligatoires, e-mail facultatif ; page « Mon profil »
+  (photo, nom, téléphone, e-mail, quartier).
 
 **En attente d'une décision** :
 - Modèle d'argent : commission sur devis (actuel) ou abonnement des prestataires.

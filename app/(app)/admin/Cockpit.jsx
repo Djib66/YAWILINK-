@@ -4,7 +4,7 @@ import { supabase, initiales } from '@/lib/supabase';
 import { trouverMetier } from '@/lib/metiers';
 import { presence } from '@/lib/marketplace';
 import {
-  Archive, BadgeCheck, ChevronRight, ClockAlert, HardHat, IdCard, Inbox, Map, Radio, ReceiptText, Search, ShieldAlert, Users,
+  Archive, BarChart3, BadgeCheck, ChevronRight, ClockAlert, HardHat, IdCard, Inbox, Map, Radio, ReceiptText, Search, ShieldAlert, Users,
 } from 'lucide-react';
 
 const MIN = 60 * 1000;
@@ -173,12 +173,13 @@ export default function Cockpit({ aller, ouvrirPresta }) {
         {[
           ['prestataires', 'Vérifier', <BadgeCheck key="1" />, 'en_attente'],
           ['requetes', 'Demandes', <Inbox key="2" />],
-          ['direct', 'En direct', <Radio key="3" />],
+          ['direct', 'Missions en cours', <Radio key="3" />],
           ['prestataires', 'Prestataires', <HardHat key="4" />, 'tous'],
           ['clients', 'Clients', <Users key="5" />],
           ['plaintes', 'Réclamations', <ShieldAlert key="6" />],
           ['carte', 'Carte', <Map key="7" />],
-          ['anciennes', 'Archives', <Archive key="8" />],
+          ['visites', 'Visites', <BarChart3 key="9" />],
+          ['anciennes', 'Anciennes demandes', <Archive key="8" />],
         ].map(([r, nom, ico, filtre]) => (
           <button key={nom} onClick={() => aller(r, filtre)}><span>{ico}</span>{nom}</button>
         ))}

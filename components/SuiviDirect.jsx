@@ -131,9 +131,8 @@ export function CodeClient({ id }) {
   if (!code) return null;
   return (
     <section className="carte code-service">
-      <h2><T>Votre code de service</T></h2>
+      <h2><T>Code de service</T></h2>
       <div className="code-chiffres" aria-label={code.split('').join(' ')}>{code.split('').map((c, i) => <span key={i}>{c}</span>)}</div>
-      <p className="petit"><T>Donnez ce code au prestataire seulement quand il est devant vous. Il le saisit dans son application : le service commence et Yawilink sait que vous vous êtes rencontrés.</T></p>
     </section>
   );
 }
@@ -157,12 +156,11 @@ export function SaisieCode({ id, onValide }) {
   }
   return (
     <form className="carte code-service" onSubmit={valider}>
-      <h2>Code de service du client</h2>
-      <p className="petit">Devant le client, demandez-lui son code à 4 chiffres. Le saisir confirme votre arrivée et lance le service.</p>
+      <h2>Code de service</h2>
       <input className="code-saisie" inputMode="numeric" autoComplete="one-time-code" pattern="\d{4}" maxLength={4} placeholder="• • • •"
         value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 4))} aria-label="Code à 4 chiffres" />
       {message && <div className="erreur">{message}</div>}
-      <button className="btn btn-vert" disabled={envoi || code.length !== 4}>Valider le code et commencer</button>
+      <button className="btn btn-vert" disabled={envoi || code.length !== 4}>Valider</button>
     </form>
   );
 }

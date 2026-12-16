@@ -8,7 +8,7 @@ import { trouverMetier } from '@/lib/metiers';
 import { lienAppel } from '@/lib/config';
 import { compresserImage } from '@/lib/images';
 import { gnf, CATEGORIES_LIGNE, ETAPES, FRISE, BULLES, indexFrise, totalLignes } from '@/lib/mission';
-import { demanderPosition } from '@/lib/position';
+import { demanderPosition, distanceKm } from '@/lib/position';
 import Chat from '@/components/Chat';
 import Carte from '@/components/Carte';
 import SuiviDirect, { SaisieCode } from '@/components/SuiviDirect';
@@ -64,6 +64,26 @@ export default function Mission() {
     }, () => {}, { enableHighAccuracy: true, maximumAge: 5000 });
     return () => navigator.geolocation.clearWatch(veille);
   }, [m?.etape, m?.id]);
+
+  // Mission acceptée, page ouverte : si le prestataire s'éloigne de plus de 150 m sans avoir appuyé
+  // sur « J'ai bougé », le départ est signalé tout seul et le client suit le trajet.
+  useEffect(() => {
+    if (m?.etape !== 'acceptee' || !('geolocation' in navigator)) return undefined;
+    let depart = null;
+    let fait = false;
+    const veille = navigator.geolocation.watchPosition((x) => {
+      const ici = { lat: x.coords.latitude, lng: x.coords.longitude };
+      if (x.coords.accuracy > 100) return; // position trop imprécise
+      if (!depart) { depart = ici; return; }
+      if (!fait && distanceKm(depart, ici) >= 0.15) {
+        fait = true;
+        supabase.rpc('partir_mission', { p_id: m.id, p_lat: ici.lat, p_lng: ici.lng }).then(({ error }) => {
+          if (!error) { setBulle({ message: 'Départ détecté : le client suit maintenant votre trajet.', ton: 'vert' }); charger(); }
+        });
+      }
+    }, () => {}, { enableHighAccuracy: true, maximumAge: 10000 });
+    return () => navigator.geolocation.clearWatch(veille);
+  }, [m?.etape, m?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Le client répond au devis : mise à jour en direct (et relecture toutes les 20 s en secours)
   useEffect(() => {
@@ -178,7 +198,7 @@ export default function Mission() {
       {m.etape === 'acceptee' && (
         <section className="carte">
           <h2>Prêt à partir ?</h2>
-          <p className="petit">Appuyez quand vous bougez : le client et Yawilink sont prévenus, et le client suit votre trajet sur la carte. Gardez cette page ouverte pendant le trajet.</p>
+          <p className="petit">Appuyez quand vous partez. Si vous oubliez, le départ est détecté tout seul dès que vous vous éloignez, tant que cette page reste ouverte.</p>
           <button className="btn btn-vert" onClick={bouger}><Car size={20} /> J'ai bougé</button>
         </section>
       )}

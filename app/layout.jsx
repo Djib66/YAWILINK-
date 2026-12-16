@@ -1,7 +1,7 @@
 import './globals.css';
 import { IBM_Plex_Sans } from 'next/font/google';
 import InstallerApp from '@/components/InstallerApp';
-import BandeauCookies from '@/components/BandeauCookies';
+import CompteurVisites from '@/components/CompteurVisites';
 import { SCRIPT_AFFICHAGE } from '@/lib/scriptAffichage';
 
 // Police de la plateforme (la même famille que djofi.com), servie par le site lui-même
@@ -32,7 +32,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="fr" className={plex.variable} data-theme="clair" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: SCRIPT_AFFICHAGE }} /></head>
-      <body>{children}<InstallerApp /><BandeauCookies /></body>
+      <body>{children}<InstallerApp /><CompteurVisites /></body>
     </html>
   );
 }
