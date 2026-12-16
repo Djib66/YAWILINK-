@@ -94,7 +94,7 @@ export default function DevenirPrestataire() {
       <section className="s-section" id="questions">
         <div className="s-conteneur s-faq-grille">
           <div className="s-titre">
-            <span className="s-surtitre">Questions des pros</span>
+            <span className="s-surtitre">Questions des prestataires</span>
             <h2>Vous vous posez des questions ?</h2>
             <div className="s-boutons" style={{ marginTop: 8 }}>
               <Link href="/pro/connexion" className="s-btn s-btn-vert">Je m'inscris <Fleche taille={18} /></Link>

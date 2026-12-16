@@ -27,7 +27,7 @@ export default function Pied() {
           <h4>Prestataires</h4>
           <Link href="/devenir-prestataire">Devenir prestataire</Link>
           <Link href="/pro/connexion?mode=connexion">Espace prestataire</Link>
-          <Link href="/devenir-prestataire#questions">Questions des pros</Link>
+          <Link href="/devenir-prestataire#questions">Questions des prestataires</Link>
         </div>
         <div>
           <h4>Yawilink</h4>
