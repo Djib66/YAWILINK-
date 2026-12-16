@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import Logo from '@/components/Logo';
 import { Menu, Fermer } from '@/components/site/Icones';
 import { Fleche, Telephone } from '@/components/Icones';
-import { lienAppel } from '@/lib/config';
+import { lienAppel, TELEPHONE_YAWILINK } from '@/lib/config';
 
 export const NAVIGATION = [
   { href: '/services', nom: 'Services' },
@@ -34,7 +34,7 @@ export default function EnTete() {
   }, [ouvert]);
 
   return (
-    <header className={`s-entete ${defile || ouvert ? 'defile' : ''}`}>
+    <header className={`s-entete ${defile || ouvert ? 'defile' : ''} ${ouvert ? 'ouvert' : ''}`}>
       <div className="s-entete-int">
         <Logo taille={26} />
         <nav className="s-nav" aria-label="Navigation principale">
@@ -53,14 +53,17 @@ export default function EnTete() {
       {ouvert && (
         <div className="s-mobile">
           <nav aria-label="Navigation mobile">
+            <Link href="/">Accueil <Fleche taille={18} /></Link>
             {NAVIGATION.map((n) => (
               <Link key={n.href} href={n.href}>{n.nom} <Fleche taille={18} /></Link>
             ))}
+            <Link href="/mes-demandes">Suivre ma demande <Fleche taille={18} /></Link>
           </nav>
           <div className="s-mobile-actions">
             <a href={lienAppel()} className="s-btn s-btn-vert"><Telephone taille={18} /> Appeler 24h/24</a>
             <Link href="/app" className="s-btn s-btn-blanc">Faire une demande en ligne</Link>
             <Link href="/pro/connexion?mode=connexion" className="s-btn s-btn-contour">Espace prestataire</Link>
+            <p className="s-mobile-info">Centre d'appel ouvert jour et nuit, 7j/7 · {TELEPHONE_YAWILINK}</p>
           </div>
         </div>
       )}

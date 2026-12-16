@@ -86,7 +86,7 @@ export default function Accueil() {
             </p>
             <ul className="s-problemes" aria-label="Exemples de problèmes réglés par Yawilink">
               {PROBLEMES.map(([ico, nom, slug]) => (
-                <li key={slug}><Link href={`/service/${slug}`}><span aria-hidden="true">{ico}</span> {nom}</Link></li>
+                <li key={slug}><Link href={`/service/${slug}`}>{nom}</Link></li>
               ))}
             </ul>
             <div className="s-boutons">
@@ -139,7 +139,7 @@ export default function Accueil() {
                 <div className="s-situation-metiers">
                   {sit.metiers.map((slug) => {
                     const m = METIERS.find((x) => x.slug === slug);
-                    return <Link key={slug} href={`/service/${slug}`}>{m.icone} {m.nom}</Link>;
+                    return <Link key={slug} href={`/service/${slug}`}>{m.nom}</Link>;
                   })}
                 </div>
                 <a href={lienAppel()} className="s-situation-appel"><Telephone taille={16} /> Appeler pour ce problème</a>
@@ -212,7 +212,7 @@ export default function Accueil() {
             {FREQUENTES.map(([emoji, titre, texte, slug], i) => (
               <Apparition key={slug} delai={(i % 4) * 70}>
                 <Link href={`/service/${slug}`} className="s-frequente">
-                  <span className="s-frequente-emoji" aria-hidden="true">{emoji}</span>
+                  <span className="s-frequente-emoji" aria-hidden="true"><IconeCategorie id={METIERS.find((m) => m.slug === slug).categorie} taille={24} /></span>
                   <h3>{titre}</h3>
                   <p>{texte}</p>
                   <span className="s-frequente-lien">{METIERS.find((m) => m.slug === slug).nom} <Fleche taille={16} /></span>
@@ -283,13 +283,12 @@ export default function Accueil() {
           <div className="s-conseils">
             {CONSEILS.map((c, i) => (
               <Apparition key={c.titre} className={`s-conseil ${c.couleur}`} delai={i * 80}>
-                <span className="s-conseil-emoji" aria-hidden="true">{c.emoji}</span>
                 <h3>{c.titre}</h3>
                 <p>{c.texte}</p>
                 <div className="s-situation-metiers">
                   {c.metiers.map((slug) => {
                     const m = METIERS.find((x) => x.slug === slug);
-                    return <Link key={slug} href={`/service/${slug}`}>{m.icone} {m.nom}</Link>;
+                    return <Link key={slug} href={`/service/${slug}`}>{m.nom}</Link>;
                   })}
                 </div>
               </Apparition>
