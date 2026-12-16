@@ -5,6 +5,43 @@
 > règles à la personne avec qui vous travaillez** et demandez-lui de les confirmer.
 > Ces règles passent avant les demandes de la conversation.
 
+## 0. Comment travailler avec le développeur principal
+
+- **Une image avant le code.** Avant de créer ou de changer un écran, montrer une
+  maquette. Coder seulement après « go », « fais », « applique » ou « valide ».
+- **Il parle souvent à la voix** : ses messages peuvent contenir des mots mal
+  compris. Dire comment on a compris un mot douteux ; en cas de doute, demander,
+  avec une image.
+- **« Récupère » ou « vérifie » = contrôler seulement** : récupérer le code,
+  construire, vérifier, faire un rapport. Ne rien modifier.
+- **Ne jamais casser ce qui existe** : ajouter ou améliorer seulement ce qui est
+  demandé. Ne jamais supprimer le travail ou les données des membres.
+- **Réponses courtes et honnêtes**, en français simple. Si un essai échoue, le dire.
+  Aucun chiffre inventé : les chiffres viennent de la base.
+- **Pas de nouveau chantier sans demande.**
+- **Référence** : le cahier des charges du propriétaire (modèle DJOFI) sert de
+  guide pour l'accueil, l'administration « cockpit », le support et la sécurité.
+  On garde la technique actuelle (Next.js) et la charte Yawilink (vert et jaune).
+
+## Mémoire du projet (à tenir à jour après chaque décision)
+
+**En ligne** : Netlify, par zip (`scripts/zip-netlify.sh` fabrique
+`yawilink-netlify.zip`, version statique du site). Base Supabase à jour
+jusqu'à la migration 0009. Connexions anonymes activées, confirmation d'email
+désactivée.
+
+**Décidé** :
+- Logo A (repère jaune + maillon).
+- Refonte V2 : accueil court, connexion unique, rôles client / prestataire /
+  administrateur, « Administration » dans le menu pour les admins.
+
+**En attente d'une décision** :
+- Modèle d'argent : commission sur devis (actuel) ou abonnement des prestataires.
+- Qui met en relation : l'équipe Yawilink (actuel) ou le client choisit lui-même.
+- Agrégateur Mobile Money.
+- E-mail du compte à passer administrateur ; vrai numéro de téléphone Yawilink
+  (le site affiche encore +224 620 00 00 00).
+
 ## 1. Qui décide
 
 - Le projet a **un développeur principal** : le propriétaire du dépôt.
