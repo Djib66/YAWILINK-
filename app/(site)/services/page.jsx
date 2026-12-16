@@ -11,6 +11,14 @@ export const metadata = {
   description: `${METIERS.length} métiers à Conakry : mécanique, électricité, plomberie, climatisation, soudure, coiffure, ménage… Un artisan vérifié près de chez vous.`,
 };
 
+// Conseils selon la saison et les moments de la vie (rubrique « prenez soin de… »)
+const CONSEILS = [
+  { couleur: 'bleu', emoji: '🌧️', titre: 'Avant la saison des pluies', texte: 'Faites vérifier la toiture, les murs fissurés et videz la fosse avant les grosses pluies.', metiers: ['maconnerie', 'vidange-fosse', 'plomberie'] },
+  { couleur: 'jaune', emoji: '☀️', titre: 'Pendant la chaleur', texte: 'Une clim bien entretenue refroidit mieux et consomme moins. Pensez aussi au frigo.', metiers: ['climatisation', 'electromenager'] },
+  { couleur: 'vert', emoji: '🚗', titre: 'Avant un long voyage', texte: 'Freins, pneus, batterie, huile : un contrôle rapide évite la panne loin de chez vous.', metiers: ['mecanique', 'vulcanisation', 'electricite-auto'] },
+  { couleur: 'rouge', emoji: '🎉', titre: 'Avant une cérémonie', texte: 'Mariage, baptême, cérémonie officielle : coiffure, traiteur et photographe au même endroit.', metiers: ['tresses', 'cuisine', 'photographe'] },
+];
+
 export default function Services() {
   return (
     <>
@@ -18,7 +26,7 @@ export default function Services() {
         <div className="s-conteneur">
           <span className="s-surtitre">Nos services</span>
           <h1>{METIERS.length} métiers. Un seul numéro.</h1>
-          <p>Choisissez le métier dont vous avez besoin : vous décrivez le problème en une minute, ou vous nous appelez, et nous envoyons le professionnel vérifié le plus proche.</p>
+          <p>Choisissez le métier dont vous avez besoin : vous décrivez le problème en une minute, ou vous nous appelez, et nous envoyons l'artisan vérifié le plus proche.</p>
         </div>
       </section>
       <section className="s-conteneur" style={{ paddingBottom: 96 }}>
@@ -41,6 +49,29 @@ export default function Services() {
             </Apparition>
           );
         })}
+      </section>
+      <section className="s-section s-section-serree" style={{ paddingTop: 0 }}>
+        <div className="s-conteneur">
+          <div className="s-titre">
+            <span className="s-surtitre">Bon à savoir</span>
+            <h2>Prenez soin de votre maison, de votre voiture et de vos fêtes.</h2>
+            <p>Un peu d'entretien au bon moment évite les grosses pannes.</p>
+          </div>
+          <div className="s-conseils">
+            {CONSEILS.map((c) => (
+              <div key={c.titre} className={`s-conseil ${c.couleur}`}>
+                <h3>{c.titre}</h3>
+                <p>{c.texte}</p>
+                <div className="s-situation-metiers">
+                  {c.metiers.map((slug) => {
+                    const m = METIERS.find((x) => x.slug === slug);
+                    return <Link key={slug} href={`/service/${slug}`}>{m.nom}</Link>;
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
       <section className="s-section" style={{ paddingTop: 0 }}>
         <div className="s-conteneur">

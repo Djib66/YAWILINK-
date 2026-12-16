@@ -67,6 +67,7 @@ export default function RechercheMetier() {
           </Link>
         ))}
       </nav>
+      <Link href="/services" className="s-ruban-tous">Voir les {METIERS.length} métiers en détail <Fleche taille={16} /></Link>
     </div>
   );
 }

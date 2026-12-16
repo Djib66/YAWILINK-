@@ -438,3 +438,41 @@
 .s-a-remplir { display: inline-block; background: #FFE58A; color: #5C4500; border: 1px dashed #C9A100; border-radius: 6px; padding: 1px 8px; font-weight: 500; font-size: .92em; }
 .s-legal-maj { margin-top: 40px; color: var(--gris) !important; font-size: 14px !important; }
 @media (max-width: 640px) { .s-legal-fiche > div { grid-template-columns: 1fr; gap: 2px; } }
+.s-ruban-tous { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--vert); font-weight: 700; font-size: 15px; text-decoration: none; }
+.s-ruban-tous:hover { text-decoration: underline; }
+
+/* ---------- Version courte : moins d'espace vide, moins de répétitions sur mobile ---------- */
+.s-section { padding: 72px 0; }
+.s-section-serree { padding: 48px 0; }
+.s-titre { margin-bottom: 36px; gap: 12px; }
+.s-hero { padding-bottom: 64px; }
+.s-cta { padding: 48px 48px; }
+@media (max-width: 760px) {
+  .s-section { padding: 48px 0; }
+  .s-section-serree { padding: 36px 0; }
+  .s-titre { margin-bottom: 24px; }
+  .s-cta { padding: 32px 24px; }
+  /* Sur téléphone : pas de maquette de téléphone dans le haut de page (elle revient plus bas) */
+  .s-hero-visuel { display: none; }
+  .s-hero { padding-bottom: 56px; }
+  /* Cartes « situations » : le texte et le bouton d'appel suffisent */
+  .s-situation .s-situation-metiers { display: none; }
+  .s-situation { padding: 22px 20px; gap: 10px; }
+  /* Carte de Conakry : la liste des communes suffit */
+  .s-carte-conakry { display: none; }
+}
+/* Sur téléphone : cartes qu'on fait glisser sur le côté au lieu d'une longue colonne */
+@media (max-width: 760px) {
+  .s-etapes, .s-confiance, .s-avantages, .s-situations {
+    display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+    margin: 0 -20px; padding: 0 20px 12px; scrollbar-width: none;
+  }
+  .s-etapes::-webkit-scrollbar, .s-confiance::-webkit-scrollbar, .s-avantages::-webkit-scrollbar, .s-situations::-webkit-scrollbar { display: none; }
+  .s-etapes > *, .s-confiance > *, .s-avantages > *, .s-situations > * { flex: 0 0 84%; scroll-snap-align: start; }
+  .s-glisser { display: block; }
+}
+.s-glisser { display: none; color: var(--gris); font-size: 13px; margin-top: 4px; }
+/* Les maquettes de téléphone ne doivent pas élargir la colonne de texte */
+.s-split > * { min-width: 0; }
+@media (max-width: 760px) { .s-duo { overflow: hidden; min-height: 0; padding: 24px 0; } .s-duo > :last-child { display: none; } }
+@media (max-width: 760px) { .s-etapes, .s-confiance, .s-avantages, .s-situations { scroll-padding-inline: 20px; } }

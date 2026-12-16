@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import { CATEGORIES, METIERS } from '@/lib/metiers';
+import { METIERS } from '@/lib/metiers';
 import { TELEPHONE_YAWILINK, lienAppel } from '@/lib/config';
-import { DESCRIPTIONS_CATEGORIES, COMMUNES, FAQ_CLIENTS } from '@/lib/site';
+import { COMMUNES, FAQ_CLIENTS } from '@/lib/site';
 import { Bouclier, Bulle, Coche, Etoile, Fleche, Horloge, Repere, Route, Telephone } from '@/components/Icones';
-import { IconeCategorie, Camera, Document, Portefeuille, Personnes, Cadenas, Casque, Croissance, Voiture, Maison, Coeur } from '@/components/site/Icones';
+import { Camera, Document, Portefeuille, Personnes, Cadenas, Casque, Croissance, Voiture, Maison, Coeur } from '@/components/site/Icones';
 import { EcranSuivi, EcranDevis, EcranFacture } from '@/components/site/Maquettes';
 import Apparition from '@/components/site/Apparition';
 import RechercheMetier from '@/components/site/RechercheMetier';
@@ -12,8 +12,6 @@ export const metadata = {
   title: 'Yawilink — La solution à votre problème, tout près de vous. Conakry, 24h/24',
   description: "Voiture en panne, fuite d'eau, plus de courant, clim, soudure, coiffure, ménage, cuisinier… Appelez Yawilink : on vous envoie l'artisan vérifié le plus proche. Suivi du début à la fin, facture dans l'application.",
 };
-
-const POPULAIRES = ['mecanique', 'electricite', 'plomberie', 'climatisation', 'vulcanisation', 'groupe-electrogene', 'soudure', 'menuiserie', 'coiffure', 'menage', 'cuisine', 'photographe'];
 
 // Les problèmes de tous les jours que Yawilink règle (affichés tout en haut)
 const PROBLEMES = [
@@ -27,26 +25,6 @@ const PROBLEMES = [
   ['🧹', 'Femme de ménage', 'menage'],
   ['🍲', 'Cuisinier pour une fête', 'cuisine'],
   ['📷', 'Photographe pour une cérémonie', 'photographe'],
-];
-
-// Les demandes qu'on reçoit le plus souvent (cartes « près de chez vous »)
-const FREQUENTES = [
-  ['🛞', 'Pneu crevé sur la route', 'Le vulcanisateur vient à vous, même au bord de la route.', 'vulcanisation'],
-  ['🔋', 'Batterie à plat', 'La voiture ne démarre plus ? On vous envoie un électricien auto.', 'electricite-auto'],
-  ['🚰', "Fuite d'eau, WC bouché", 'Un plombier vérifié arrive avant que ça empire.', 'plomberie'],
-  ['⚡', 'Coupure de courant', 'Prise qui chauffe, disjoncteur qui saute : un électricien arrive.', 'electricite'],
-  ['❄️', 'Clim qui ne refroidit plus', 'Recharge de gaz, nettoyage, panne : le frigoriste s\'en occupe.', 'climatisation'],
-  ['🔌', 'Groupe qui ne démarre pas', 'Entretien ou panne de groupe électrogène, chez vous ou au bureau.', 'groupe-electrogene'],
-  ['🔥', 'Portail ou grille à souder', 'Le soudeur répare ou fabrique sur place.', 'soudure'],
-  ['🧹', 'Grand ménage avant une fête', 'Une équipe de ménage vérifiée pour une maison propre.', 'menage'],
-];
-
-// Conseils selon la saison et les moments de la vie (rubrique « prenez soin de… »)
-const CONSEILS = [
-  { couleur: 'bleu', emoji: '🌧️', titre: 'Avant la saison des pluies', texte: 'Faites vérifier la toiture, les murs fissurés et videz la fosse avant les grosses pluies.', metiers: ['maconnerie', 'vidange-fosse', 'plomberie'] },
-  { couleur: 'jaune', emoji: '☀️', titre: 'Pendant la chaleur', texte: 'Une clim bien entretenue refroidit mieux et consomme moins. Pensez aussi au frigo.', metiers: ['climatisation', 'electromenager'] },
-  { couleur: 'vert', emoji: '🚗', titre: 'Avant un long voyage', texte: 'Freins, pneus, batterie, huile : un contrôle rapide évite la panne loin de chez vous.', metiers: ['mecanique', 'vulcanisation', 'electricite-auto'] },
-  { couleur: 'rouge', emoji: '🎉', titre: 'Avant une cérémonie', texte: 'Mariage, baptême, cérémonie officielle : coiffure, traiteur et photographe au même endroit.', metiers: ['tresses', 'cuisine', 'photographe'] },
 ];
 
 // Où que vous soyez : sur la route, à la maison, pour vous et votre famille
@@ -146,17 +124,8 @@ export default function Accueil() {
               </Apparition>
             ))}
           </div>
+          <p className="s-glisser">Faites glisser pour voir la suite →</p>
         </div>
-      </section>
-
-      {/* ================= Chiffres ================= */}
-      <section className="s-conteneur">
-        <Apparition className="s-chiffres">
-          <div><b>{METIERS.length}</b><span>métiers disponibles</span></div>
-          <div><b>24h/24</b><span>centre d'appel, 7j/7</span></div>
-          <div><b>5</b><span>communes de Conakry</span></div>
-          <div><b>0 GNF</b><span>pour faire une demande</span></div>
-        </Apparition>
       </section>
 
       {/* ================= Bandeau d'appel ================= */}
@@ -169,58 +138,6 @@ export default function Accueil() {
           </div>
           <a href={lienAppel()} className="s-btn s-btn-jaune s-btn-grand"><Telephone taille={20} /> {TELEPHONE_YAWILINK}</a>
         </Apparition>
-      </section>
-
-      {/* ================= Services ================= */}
-      <section className="s-section" id="services">
-        <div className="s-conteneur">
-          <Apparition className="s-titre">
-            <span className="s-surtitre">Nos services</span>
-            <h2>Tous les métiers du quotidien, <span className="s-souligne">au même endroit</span>.</h2>
-            <p>De la panne de voiture à la coupure de courant, en passant par la coiffure à domicile : un seul numéro, une seule application.</p>
-          </Apparition>
-          <div className="s-categories">
-            {CATEGORIES.map((c, i) => (
-              <Apparition key={c.id} delai={i * 70}>
-                <Link href={`/services#${c.id}`} className="s-categorie" style={{ height: '100%' }}>
-                  <span className="s-ico"><IconeCategorie id={c.id} taille={26} /></span>
-                  <h3>{c.nom}</h3>
-                  <p>{DESCRIPTIONS_CATEGORIES[c.id]}</p>
-                </Link>
-              </Apparition>
-            ))}
-          </div>
-          <Apparition className="s-puces-metiers">
-            {POPULAIRES.map((slug) => {
-              const m = METIERS.find((x) => x.slug === slug);
-              return <Link key={slug} href={`/service/${slug}`} className="s-puce">{m.nom}</Link>;
-            })}
-            <Link href="/services" className="s-puce" style={{ fontWeight: 700, color: 'var(--vert)' }}>Voir les {METIERS.length} métiers <Fleche taille={16} /></Link>
-          </Apparition>
-        </div>
-      </section>
-
-      {/* ================= Demandes fréquentes ================= */}
-      <section className="s-section s-section-serree">
-        <div className="s-conteneur">
-          <Apparition className="s-titre">
-            <span className="s-surtitre">Près de chez vous</span>
-            <h2>Les demandes les plus fréquentes à Conakry</h2>
-            <p>Les problèmes qu'on règle tous les jours. Touchez une carte pour voir le métier, ou appelez-nous directement.</p>
-          </Apparition>
-          <div className="s-frequentes">
-            {FREQUENTES.map(([emoji, titre, texte, slug], i) => (
-              <Apparition key={slug} delai={(i % 4) * 70}>
-                <Link href={`/service/${slug}`} className="s-frequente">
-                  <span className="s-frequente-emoji" aria-hidden="true"><IconeCategorie id={METIERS.find((m) => m.slug === slug).categorie} taille={24} /></span>
-                  <h3>{titre}</h3>
-                  <p>{texte}</p>
-                  <span className="s-frequente-lien">{METIERS.find((m) => m.slug === slug).nom} <Fleche taille={16} /></span>
-                </Link>
-              </Apparition>
-            ))}
-          </div>
-        </div>
       </section>
 
       {/* ================= Comment ça marche ================= */}
@@ -245,6 +162,7 @@ export default function Accueil() {
               </Apparition>
             ))}
           </div>
+          <p className="s-glisser">Faites glisser pour voir la suite →</p>
         </div>
       </section>
 
@@ -261,7 +179,7 @@ export default function Accueil() {
               <div className="s-fonction"><span className="s-ico"><Route /></span><div><h3>Suivi en direct</h3><p>Le prestataire a bougé, il arrive, il est là : vous le voyez sur la carte et vous confirmez son arrivée.</p></div></div>
               <div className="s-fonction"><span className="s-ico"><Document /></span><div><h3>Le prix avant les travaux</h3><p>Après le diagnostic, le prix détaillé (pièces, main-d'œuvre, déplacement) s'affiche. Rien ne commence sans votre accord.</p></div></div>
               <div className="s-fonction"><span className="s-ico"><Bulle /></span><div><h3>Messagerie</h3><p>Échangez avec le prestataire et notre équipe sans donner votre numéro à tout le monde.</p></div></div>
-              <div className="s-fonction"><span className="s-ico"><Portefeuille /></span><div><h3>Facture dans votre espace</h3><p>Numérotée, imprimable, toujours disponible. Paiement Mobile Money bientôt intégré.</p></div></div>
+              <div className="s-fonction"><span className="s-ico"><Portefeuille /></span><div><h3>Vous payez à la fin</h3><p>Le travail est fini, vous payez. La facture numérotée arrive dans l'application, avec les frais Yawilink affichés à part. Mobile Money bientôt.</p></div></div>
             </div>
           </Apparition>
           <Apparition className="s-duo" delai={120}>
@@ -269,31 +187,6 @@ export default function Accueil() {
             <EcranDevis />
             <EcranFacture />
           </Apparition>
-        </div>
-      </section>
-
-      {/* ================= Conseils ================= */}
-      <section className="s-section s-section-serree">
-        <div className="s-conteneur">
-          <Apparition className="s-titre">
-            <span className="s-surtitre">Bon à savoir</span>
-            <h2>Prenez soin de votre maison, de votre voiture et de vos fêtes.</h2>
-            <p>Un peu d'entretien au bon moment évite les grosses pannes. Nos conseils, saison après saison.</p>
-          </Apparition>
-          <div className="s-conseils">
-            {CONSEILS.map((c, i) => (
-              <Apparition key={c.titre} className={`s-conseil ${c.couleur}`} delai={i * 80}>
-                <h3>{c.titre}</h3>
-                <p>{c.texte}</p>
-                <div className="s-situation-metiers">
-                  {c.metiers.map((slug) => {
-                    const m = METIERS.find((x) => x.slug === slug);
-                    return <Link key={slug} href={`/service/${slug}`}>{m.nom}</Link>;
-                  })}
-                </div>
-              </Apparition>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -319,31 +212,7 @@ export default function Accueil() {
               </Apparition>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* ================= Prix transparents ================= */}
-      <section className="s-section">
-        <div className="s-conteneur">
-          <Apparition className="s-prix">
-            <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', gap: 18 }}>
-              <span className="s-surtitre" style={{ color: 'var(--jaune)' }}>Prix clairs</span>
-              <h2>Le prix est fixé avec vous, sur place. Vous payez à la fin.</h2>
-              <p>L'artisan regarde la panne et vous dit ce qu'il faut réparer et combien ça coûte. Yawilink vérifie le prix, vous confirmez dans l'application, le travail est fait, puis vous payez.</p>
-              <div className="s-moyens">
-                <span className="s-moyen">Orange Money<small>bientôt</small></span>
-                <span className="s-moyen">MTN MoMo<small>bientôt</small></span>
-                <span className="s-moyen">Espèces</span>
-              </div>
-            </div>
-            <ul>
-              <li><Coche /> Appel et demande gratuits</li>
-              <li><Coche /> Diagnostic sur place, puis prix détaillé en francs guinéens</li>
-              <li><Coche /> Frais de service Yawilink affichés à part, jamais cachés</li>
-              <li><Coche /> Aucun travail sans votre accord</li>
-              <li><Coche /> Paiement à la fin, facture dans votre application</li>
-            </ul>
-          </Apparition>
+          <p className="s-glisser">Faites glisser pour voir la suite →</p>
         </div>
       </section>
 
@@ -368,6 +237,7 @@ export default function Accueil() {
               </Apparition>
             ))}
           </div>
+          <p className="s-glisser">Faites glisser pour voir la suite →</p>
           <div className="s-boutons">
             <Link href="/devenir-prestataire" className="s-btn s-btn-jaune">Devenir prestataire <Fleche taille={18} /></Link>
             <Link href="/pro/connexion?mode=connexion" className="s-btn s-btn-contour-clair">J'ai déjà un compte</Link>
@@ -404,9 +274,10 @@ export default function Accueil() {
             <p>Une autre question ? Notre centre répond 24h/24 au <a href={lienAppel()}>{TELEPHONE_YAWILINK}</a>.</p>
           </Apparition>
           <div className="s-faq">
-            {FAQ_CLIENTS.map(([q, r]) => (
+            {FAQ_CLIENTS.slice(0, 4).map(([q, r]) => (
               <details key={q}><summary>{q}</summary><p>{r}</p></details>
             ))}
+            <Link href="/comment-ca-marche#questions" className="s-ruban-tous" style={{ marginTop: 12 }}>Toutes les questions <Fleche taille={16} /></Link>
           </div>
         </div>
       </section>
