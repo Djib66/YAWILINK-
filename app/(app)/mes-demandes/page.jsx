@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { trouverMetier } from '@/lib/metiers';
 import { gnf, SUIVI, rangEtape, etapeVue } from '@/lib/mission';
 import Retour from '@/components/Retour';
+import ActiverNotifications from '@/components/ActiverNotifications';
 import IconeMetier from '@/components/IconeMetier';
 import { T, useT } from '@/lib/affichage';
 
@@ -28,6 +29,7 @@ export default function MesDemandes() {
   return (
     <>
       <div className="entete-page"><Retour href="/app" /><h1><T>Mes demandes</T></h1></div>
+      {liste.length > 0 && <ActiverNotifications />}
       {liste.length === 0 && (
         <div className="pile" style={{ gap: 14 }}>
           <p className="vide"><T>Aucune demande pour le moment.</T></p>

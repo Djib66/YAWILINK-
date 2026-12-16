@@ -27,7 +27,10 @@
 
 **En ligne** : Netlify, par zip (`scripts/zip-netlify.sh` fabrique
 `yawilink-netlify.zip`, version statique du site). Base Supabase à jour
-jusqu'à la migration 0012 (vérifié le 16 déc.). Rien à coller pour le moment.
+jusqu'à la migration 0012 (vérifié le 16 déc.). À coller : `supabase/A-COLLER-0013.sql`
+(notifications application fermée), puis la ligne des clés donnée dans la
+conversation (jamais dans le dépôt), et créer la fonction Supabase
+`envoyer-push` (code : `supabase/functions/envoyer-push/index.ts`, « Verify JWT » coupé).
 Connexions anonymes
 activées, confirmation d'email désactivée.
 
@@ -107,6 +110,11 @@ activées, confirmation d'email désactivée.
   13 mois). **Plus de cookies** (bandeau et page retirés). Inscription :
   nom + téléphone obligatoires, e-mail facultatif ; page « Mon profil »
   (photo, nom, téléphone, e-mail, quartier).
+- **Notifications application fermée** (16 déc., migration 0013) : Web Push.
+  Bandeau « Ne ratez rien » (espace pro, mes demandes, administration),
+  réglage dans « Confidentialité et données ». La base appelle la fonction
+  `envoyer-push` à chaque notification ; chaque notification part une fois.
+  Sur iPhone : il faut d'abord ajouter Yawilink à l'écran d'accueil.
 
 **En attente d'une décision** :
 - Modèle d'argent : commission sur devis (actuel) ou abonnement des prestataires.

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { supabase, initiales } from '@/lib/supabase';
 import { trouverMetier } from '@/lib/metiers';
 import { presence } from '@/lib/marketplace';
+import ActiverNotifications from '@/components/ActiverNotifications';
 import {
   Archive, BarChart3, BadgeCheck, ChevronRight, ClockAlert, HardHat, IdCard, Inbox, Map, Radio, ReceiptText, Search, ShieldAlert, Users,
 } from 'lucide-react';
@@ -99,6 +100,7 @@ export default function Cockpit({ aller, ouvrirPresta }) {
 
   return (
     <div className="ck">
+      <ActiverNotifications />
       <div className="ck-tete">
         <h1>Bonjour, voici la journée</h1>
         {d && (

@@ -8,6 +8,7 @@ import { trouverMetier } from '@/lib/metiers';
 import { ETAPES, gnf } from '@/lib/mission';
 import { BadgeCheck, ChevronRight, Star, Store } from 'lucide-react';
 import IconeMetier from '@/components/IconeMetier';
+import ActiverNotifications from '@/components/ActiverNotifications';
 
 const STATUTS = {
   en_attente: 'Votre dossier est en cours de vérification. Votre profil sera visible dès sa validation.',
@@ -65,6 +66,7 @@ export default function EspacePro() {
         <span className="surtitre">Espace pro</span>
         {p.statut === 'valide' && <span className="badge"><BadgeCheck size={14} /> Vérifié</span>}
       </div>
+      <ActiverNotifications />
       {p.statut !== 'valide' && (
         <div className={p.statut === 'en_attente' ? 'info' : 'erreur'}>
           {STATUTS[p.statut]}{p.statut === 'refuse' && p.motif_refus ? ` Motif : ${p.motif_refus}` : ''}

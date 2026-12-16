@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import Retour from '@/components/Retour';
+import ActiverNotifications from '@/components/ActiverNotifications';
 import { T, useT } from '@/lib/affichage';
 import { Download, FileText, Trash2 } from 'lucide-react';
 
@@ -96,6 +97,7 @@ export default function ConfidentialiteDonnees() {
               <input type="checkbox" checked={Boolean(profil[r.cle])} onChange={(e) => changer(r.cle, e.target.checked)} />
             </label>
           ))}
+          <ActiverNotifications mode="reglage" />
         </section>
       )}
 

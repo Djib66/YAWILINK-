@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { desactiverPush } from '@/lib/push';
 import { supabase, initiales } from '@/lib/supabase';
 import { ouvrirAppel } from '@/components/Appel';
 import { BadgeCertifie } from '@/components/Badges';
@@ -61,7 +62,7 @@ export default function Menu({ espace }) {
     </Link>
   );
   const Aide = () => <button className="menu-lien" onClick={() => { fermer(); ouvrirAppel(); }}><span aria-hidden><CircleHelp size={18} /></span><T>Aide et contact</T></button>;
-  const deconnexion = async () => { fermer(); await supabase.auth.signOut(); router.push('/app'); };
+  const deconnexion = async () => { fermer(); await desactiverPush().catch(() => {}); await supabase.auth.signOut(); router.push('/app'); };
   const modeAdmin = espace === 'admin';
 
   return (
