@@ -518,24 +518,29 @@ label { font-size: 13.5px; color: #2E3340; }
 .service-ligne .service-prix { white-space: normal; }
 
 /* ---------- Administration : cockpit (V2) ---------- */
-.adm { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }
-.adm-menu { position: sticky; top: 80px; display: flex; flex-direction: column; gap: 2px; background: #14171F; border-radius: 18px; padding: 12px 8px; }
-.adm-menu small { display: block; color: #7d8697; font-size: 11px; font-weight: 700; letter-spacing: .4px; margin: 12px 10px 4px; }
-.adm-menu button { width: 100%; display: flex; align-items: center; gap: 10px; background: none; border: 0; color: #c9ced8; font: 500 14px var(--police), sans-serif; padding: 10px 12px; border-radius: 10px; cursor: pointer; text-align: left; }
-.adm-menu button svg { width: 18px; height: 18px; flex: none; }
+/* Administration : 5 onglets. Ordinateur = menu à gauche ; téléphone = barre d'onglets en bas */
+.adm { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; align-items: start; }
+.adm-menu { position: sticky; top: 80px; display: flex; flex-direction: column; gap: 2px; background: #14171F; border-radius: 18px; padding: 10px 8px; }
+.adm-menu button { width: 100%; display: flex; align-items: center; gap: 12px; background: none; border: 0; color: #c9ced8; font: 500 14.5px var(--police), sans-serif; padding: 11px 12px; border-radius: 11px; cursor: pointer; text-align: left; }
 .adm-menu button:hover { background: rgba(255,255,255,.06); color: #fff; }
-.adm-menu button.on { background: rgba(255,255,255,.12); color: #fff; font-weight: 600; }
-.adm-quitter { margin-top: 10px; border-top: 1px solid #2A2F3A; padding-top: 8px; }
-.adm-contenu { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.adm-menu button.on { background: var(--vert); color: #fff; font-weight: 600; }
+.adm-ico { position: relative; display: grid; place-items: center; flex: none; }
+.adm-ico svg { width: 19px; height: 19px; }
+.adm-nb { position: absolute; top: -7px; right: -11px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px; background: #D93025; color: #fff; font: 700 10px/17px var(--police), sans-serif; font-style: normal; text-align: center; }
+.adm-menu .adm-quitter { margin-top: 8px; border-top: 1px solid #2A2F3A; border-radius: 0 0 11px 11px; padding-top: 12px; }
+.adm-contenu { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.adm-titre { font-size: 26px; margin: 0; }
 @media (max-width: 900px) {
-  .adm { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .adm-menu { position: sticky; top: 64px; z-index: 5; flex-direction: row; overflow-x: auto; border-radius: 14px; padding: 6px; scrollbar-width: none; }
-  .adm-menu::-webkit-scrollbar { display: none; }
-  .adm-menu small { display: none; }
-  .adm-menu button { white-space: nowrap; padding: 9px 12px; font-size: 13px; }
-  .adm-quitter { margin: 0; border: 0; padding: 0; }
+  .adm { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+  .adm-menu { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 60; flex-direction: row; border-radius: 0; padding: 4px 2px calc(4px + env(safe-area-inset-bottom)); gap: 0; background: var(--surface); border-top: 1px solid var(--bord); }
+  .adm-menu button { flex: 1; min-width: 0; flex-direction: column; gap: 3px; padding: 7px 2px; font-size: 11px; color: var(--gris); text-align: center; border-radius: 10px; }
+  .adm-menu button span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .adm-menu button:hover { background: none; color: var(--encre); }
+  .adm-menu button.on { background: none; color: var(--vert); font-weight: 700; }
+  .adm-ico svg { width: 22px; height: 22px; }
+  .adm-menu .adm-quitter { display: none; } /* « Se déconnecter » reste dans le menu ☰ */
+  .adm-titre { font-size: 22px; }
 }
-.ck { display: flex; flex-direction: column; gap: 16px; }
 .ck-tete { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .ck-tete h1 { font-size: 26px; margin: 0; }
 .ck-etat { display: inline-flex; align-items: center; gap: 8px; background: var(--vert-clair); color: var(--vert-texte); font-weight: 600; font-size: 13px; border-radius: 30px; padding: 6px 12px; }
@@ -572,12 +577,20 @@ label { font-size: 13.5px; color: #2E3340; }
 .ck-barres span { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
 .ck-barres i { width: 100%; background: var(--vert); border-radius: 5px 5px 0 0; min-height: 3px; }
 .ck-barres small { font-size: 10px; color: var(--gris); font-variant-numeric: tabular-nums; }
-.ck-actions { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
-.ck-actions button { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; font: 500 13px var(--police), sans-serif; color: var(--encre); cursor: pointer; padding: 4px 0; }
-.ck-actions button span { width: 54px; height: 54px; border-radius: 16px; background: var(--surface); border: 1px solid var(--bord); display: grid; place-items: center; color: var(--vert-fonce); transition: transform .15s; }
-.ck-actions button:hover span { transform: translateY(-2px); border-color: var(--vert); }
-.ck-actions svg { width: 22px; height: 22px; }
-@media (max-width: 800px) { .ck-actions { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ck-chiffres button { background: var(--surface); border: 1px solid var(--bord); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 2px; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: border-color .15s, transform .15s; }
+.ck-chiffres button:hover { border-color: var(--vert); transform: translateY(-1px); }
+.ck-bloc { display: flex; flex-direction: column; gap: 10px; }
+.ck-at { display: flex; align-items: center; gap: 12px; padding: 11px 10px; }
+.ck-at + .ck-at { border-top: 1px solid var(--bord); }
+.ck-pastille { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--vert); }
+.ck-pastille.rouge { background: var(--rouge); } .ck-pastille.jaune { background: var(--jaune); }
+.ck-at-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ck-at-txt small { color: var(--gris); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-act { flex: none; border: 1px solid var(--vert); background: var(--surface); color: var(--vert-texte); font: 700 13px var(--police), sans-serif; border-radius: 10px; padding: 7px 12px; cursor: pointer; }
+.ck-act.plein { background: var(--vert); color: #fff; }
+.ck-act:hover { filter: brightness(.95); }
+.ck-lien { background: none; border: 0; color: var(--vert-texte); font: 600 14px var(--police), sans-serif; cursor: pointer; padding: 4px; }
+.ck-nb { display: inline-block; margin-left: 6px; min-width: 18px; padding: 0 5px; border-radius: 99px; background: var(--rouge); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
 .ck-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .ck-chips button { white-space: nowrap; border: 1px solid var(--bord); background: var(--surface); border-radius: 30px; padding: 8px 14px; font: 500 14px var(--police), sans-serif; cursor: pointer; color: var(--encre); }
 .ck-chips button.on { background: var(--encre); color: #fff; border-color: var(--encre); }

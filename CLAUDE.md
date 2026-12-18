@@ -120,6 +120,12 @@ activées, confirmation d'email désactivée.
   Accueil de l'application : « Que cherchez-vous ? » + 8 grosses tuiles.
   Si personne ne répond, l'équipe Yawilink garde la main comme avant.
   Ancienne page `/rechercher` redirigée. Maquettes : `docs/maquettes-parcours`.
+- **Administration en 5 onglets** (18 déc.) : Aujourd'hui (4 chiffres, « À traiter
+  maintenant » avec un bouton par ligne, carte), Demandes (une seule liste : À traiter,
+  En cours, Réclamations, Toutes, Anciennes), Prestataires, Clients, Chiffres
+  (14 jours + visites). Ordinateur : menu à gauche ; téléphone : onglets en bas.
+  Un fichier par onglet dans `app/(app)/admin/`. Maquette :
+  `docs/maquettes-parcours/administration.png`.
 
 **En attente d'une décision** :
 - Modèle d'argent : commission sur devis (actuel) ou abonnement des prestataires.

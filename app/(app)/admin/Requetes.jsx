@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase, lienWhatsApp } from '@/lib/supabase';
 import { trouverMetier } from '@/lib/metiers';
 import { lienAppel } from '@/lib/config';
@@ -17,8 +17,11 @@ const FILTRES = [
 ];
 
 // Requêtes envoyées par les clients depuis /service/[slug] (option « Écrire et envoyer une photo »)
-export default function Requetes({ onCompte }) {
-  const [filtre, setFiltre] = useState('a_traiter');
+export default function Requetes({ onCompte, filtreExterne }) {
+  const [filtreInterne, setFiltre] = useState('a_traiter');
+  const filtre = filtreExterne || filtreInterne;
+  const filtreRef = useRef(filtre);
+  filtreRef.current = filtre; // le temps réel recharge avec le filtre affiché
   const [requetes, setRequetes] = useState(null);
   const [prestataires, setPrestataires] = useState([]);
   const [photos, setPhotos] = useState({}); // id requête -> URLs signées
@@ -28,7 +31,7 @@ export default function Requetes({ onCompte }) {
     let req = supabase.from('requetes')
       .select('*, prestataires(nom, whatsapp)')
       .order('created_at', { ascending: false }).limit(100);
-    const f = FILTRES.find((x) => x.id === filtre);
+    const f = FILTRES.find((x) => x.id === filtreRef.current);
     if (f.statuts) req = req.in('statut', f.statuts);
     const { data } = await req;
     setRequetes(data || []);
@@ -74,15 +77,19 @@ export default function Requetes({ onCompte }) {
 
   return (
     <>
-      <div className="entete">
-        <h1 style={{ fontSize: 22 }}>Demandes clients</h1>
-        <button className="btn btn-blanc btn-petit" style={{ width: 'auto' }} onClick={charger}>↻</button>
-      </div>
-      <div className="puces">
-        {FILTRES.map((f) => (
-          <button key={f.id} className={`puce ${filtre === f.id ? 'on' : ''}`} onClick={() => setFiltre(f.id)}>{f.nom}</button>
-        ))}
-      </div>
+      {!filtreExterne && (
+        <>
+          <div className="entete">
+            <h1 style={{ fontSize: 22 }}>Demandes clients</h1>
+            <button className="btn btn-blanc btn-petit" style={{ width: 'auto' }} onClick={charger}>↻</button>
+          </div>
+          <div className="puces">
+            {FILTRES.map((f) => (
+              <button key={f.id} className={`puce ${filtre === f.id ? 'on' : ''}`} onClick={() => setFiltre(f.id)}>{f.nom}</button>
+            ))}
+          </div>
+        </>
+      )}
       {requetes.length === 0 && <p className="vide">Aucune demande.</p>}
       {requetes.map((r) => {
         const m = trouverMetier(r.metier_slug);

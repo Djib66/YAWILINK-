@@ -16,7 +16,7 @@ const heure = (d) => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', 
 const nomEtape = (etape) => [...SUIVI].reverse().find((s) => rangEtape(s.etapes[0]) <= rangEtape(etape))?.admin;
 
 // Back-office : toutes les missions en cours, en direct (étapes, positions, devis à valider)
-export default function Direct({ onCompte }) {
+export default function Direct({ onCompte, integre = false }) {
   const [missions, setMissions] = useState(null);
   const [evenements, setEvenements] = useState({}); // id mission -> événements
   const [ouverte, setOuverte] = useState(null);
@@ -81,10 +81,12 @@ export default function Direct({ onCompte }) {
 
   return (
     <>
-      <div className="entete">
-        <h1 style={{ fontSize: 22 }}>Missions en cours</h1>
-        <button className="btn btn-blanc btn-petit" style={{ width: 'auto' }} onClick={charger}>↻</button>
-      </div>
+      {!integre && (
+        <div className="entete">
+          <h1 style={{ fontSize: 22 }}>Missions en cours</h1>
+          <button className="btn btn-blanc btn-petit" style={{ width: 'auto' }} onClick={charger}>↻</button>
+        </div>
+      )}
 
       <div className="tableau-bord">
         <div className={aValider.length ? 'alerte' : ''}><b>{aValider.length}</b><span>Devis à valider</span></div>

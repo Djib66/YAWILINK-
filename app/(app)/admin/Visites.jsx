@@ -43,9 +43,9 @@ export default function Visites() {
   return (
     <>
       <div className="entete">
-        <h1 style={{ fontSize: 22 }}>Visites du site</h1>
-        <div className="puces">
-          {[7, 30, 90].map((n) => <button key={n} className={`puce ${jours === n ? 'on' : ''}`} onClick={() => setJours(n)}>{n} jours</button>)}
+        <h2 className="ck-h2" style={{ fontSize: 19 }}>Visites du site</h2>
+        <div className="puces" style={{ flexWrap: 'nowrap' }}>
+          {[7, 30, 90].map((n) => <button key={n} className={`puce ${jours === n ? 'on' : ''}`} onClick={() => setJours(n)}>{n} j</button>)}
         </div>
       </div>
       {erreur && <div className="alerte-demo">{erreur}</div>}
