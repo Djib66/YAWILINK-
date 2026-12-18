@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Yawilink · Administration (maquette)</title><style>
+  :root { --vert:#00875A; --vert-f:#00573A; --vert-c:#E3F4EC; --jaune:#F5B700; --fond:#F7F4EC; --encre:#14201B; --gris:#6B746F; --bord:#E6E0D2; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"IBM Plex Sans", system-ui, sans-serif; background:#EDE8DC; color:var(--encre); padding:28px; }
+  h1.titre { font-size:26px; margin-bottom:4px; }
+  p.chapo { color:var(--gris); margin-bottom:22px; font-size:15px; }
+  .rang { display:flex; gap:22px; align-items:flex-start; }
+  .bloc { width:300px; }
+  .etape { display:flex; align-items:center; gap:8px; margin-bottom:10px; font-weight:700; font-size:15px; }
+  .etape b { background:var(--jaune); color:var(--encre); width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-size:14px; }
+  .tel { width:300px; height:640px; background:var(--fond); border-radius:30px; border:7px solid #1D2420; overflow:hidden; position:relative; display:flex; flex-direction:column; }
+  .haut { display:flex; align-items:center; justify-content:space-between; padding:12px 14px 8px; }
+  .logo { font-weight:700; font-size:17px; white-space:nowrap; display:flex; align-items:center; gap:6px; }
+  .logo i { width:16px; height:20px; background:var(--jaune); border-radius:50% 50% 50% 0; transform:rotate(-45deg); display:inline-block; }
+  .logo span { color:var(--vert); }
+  .pp { width:26px; height:26px; border-radius:50%; background:var(--vert-c); color:var(--vert-f); font-size:11px; font-weight:700; display:grid; place-items:center; }
+  .corps { padding:4px 14px 14px; flex:1; overflow:hidden; display:flex; flex-direction:column; gap:10px; }
+  h2 { font-size:21px; line-height:1.15; }
+  .cherche { background:#fff; border:2px solid var(--vert); border-radius:14px; padding:11px 12px; color:var(--gris); font-size:13.5px; display:flex; gap:8px; align-items:center; }
+  .grille { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .cat { background:#fff; border:1px solid var(--bord); border-radius:14px; padding:10px 4px; text-align:center; font-size:11.5px; font-weight:600; }
+  .cat .ic { font-size:22px; display:block; margin-bottom:4px; }
+  .aide { background:var(--vert-f); color:#fff; border-radius:14px; padding:11px 12px; font-size:12.5px; display:flex; justify-content:space-between; align-items:center; }
+  .aide b { font-size:13.5px; display:block; }
+  .puces { display:flex; gap:6px; flex-wrap:nowrap; overflow:hidden; }
+  .puce { border:1px solid var(--bord); background:#fff; border-radius:99px; padding:5px 10px; font-size:11.5px; white-space:nowrap; }
+  .puce.on { background:var(--vert); color:#fff; border-color:var(--vert); }
+  .carte { background:#fff; border:1px solid var(--bord); border-radius:16px; padding:11px; display:flex; flex-direction:column; gap:8px; }
+  .ligne { display:flex; gap:10px; align-items:center; }
+  .av { width:44px; height:44px; border-radius:12px; background:var(--vert-c); color:var(--vert-f); font-weight:700; display:grid; place-items:center; flex:none; position:relative; }
+  .av .on { position:absolute; right:-2px; bottom:-2px; width:12px; height:12px; border-radius:50%; background:#1DB954; border:2px solid #fff; }
+  .nom { font-weight:700; font-size:14px; }
+  .bleu { color:#1877F2; }
+  .meta { color:var(--gris); font-size:11.5px; }
+  .prix { font-weight:700; color:var(--vert-f); font-size:13px; }
+  .boutons { display:flex; gap:6px; }
+  .btn { flex:1; white-space:nowrap; border-radius:11px; padding:8px 4px; font-size:12px; font-weight:700; text-align:center; border:1px solid var(--bord); background:#fff; }
+  .btn.v { background:var(--vert); color:#fff; border-color:var(--vert); }
+  .btn.j { background:var(--jaune); border-color:var(--jaune); }
+  .bas { position:absolute; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--bord); padding:10px 12px 14px; display:flex; gap:6px; }
+  .nav { position:absolute; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--bord); display:flex; justify-content:space-around; padding:8px 0 12px; font-size:10.5px; color:var(--gris); }
+  .nav div { text-align:center; } .nav .ic { font-size:17px; display:block; } .nav .ici { color:var(--vert); font-weight:700; }
+  .entete-profil { background:linear-gradient(135deg,var(--vert-f),var(--vert)); color:#fff; padding:14px; display:flex; gap:12px; align-items:center; }
+  .entete-profil .av { width:58px; height:58px; font-size:20px; border-radius:16px; }
+  .stats { display:flex; gap:6px; }
+  .stat { flex:1; background:#fff; border:1px solid var(--bord); border-radius:12px; padding:7px; text-align:center; font-size:10.5px; color:var(--gris); }
+  .stat b { display:block; color:var(--encre); font-size:14px; }
+  .serv { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--bord); font-size:12.5px; }
+  .serv:last-child { border-bottom:0; }
+  .serv .petitbtn { display:inline-block; margin-top:3px; border:1px solid var(--vert); color:var(--vert); border-radius:9px; padding:4px 9px; font-weight:700; font-size:11.5px; }
+  .tl { display:flex; flex-direction:column; gap:0; }
+  .pas { display:flex; gap:10px; font-size:12.5px; padding-bottom:10px; position:relative; }
+  .pas .rond { width:20px; height:20px; border-radius:50%; background:var(--vert); color:#fff; display:grid; place-items:center; font-size:11px; flex:none; z-index:1; }
+  .pas.gris .rond { background:var(--bord); color:var(--gris); }
+  .pas.ici .rond { background:var(--jaune); color:var(--encre); }
+  .pas:not(:last-child)::before { content:""; position:absolute; left:9px; top:20px; bottom:0; width:2px; background:var(--bord); }
+  .mini-carte { height:96px; border-radius:12px; background:repeating-linear-gradient(45deg,#E7EFE9 0 10px,#EFF4F0 10px 20px); position:relative; border:1px solid var(--bord); }
+  .mini-carte .p1, .mini-carte .p2 { position:absolute; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-size:10px; font-weight:700; color:#fff; }
+  .mini-carte .p1 { left:22px; top:52px; background:var(--vert); }
+  .mini-carte .p2 { right:30px; top:16px; background:var(--jaune); color:var(--encre); }
+  .mini-carte svg { position:absolute; inset:0; }
+  .code { background:#fff; border:2px dashed var(--jaune); border-radius:14px; padding:8px; text-align:center; font-size:11.5px; color:var(--gris); }
+  .code b { display:block; font-size:24px; letter-spacing:8px; color:var(--encre); }
+  .bulle { max-width:78%; padding:8px 10px; border-radius:14px; font-size:12.5px; line-height:1.35; }
+  .bulle.eux { background:#fff; border:1px solid var(--bord); align-self:flex-start; border-bottom-left-radius:4px; }
+  .bulle.moi { background:var(--vert); color:#fff; align-self:flex-end; border-bottom-right-radius:4px; }
+  .bulle small { display:block; font-size:10px; opacity:.75; text-align:right; margin-top:2px; }
+  .saisie { position:absolute; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--bord); padding:10px 12px 14px; display:flex; gap:8px; align-items:center; }
+  .saisie div { flex:1; background:var(--fond); border-radius:99px; padding:9px 12px; font-size:12.5px; color:var(--gris); }
+  .saisie span { width:36px; height:36px; border-radius:50%; background:var(--vert); color:#fff; display:grid; place-items:center; }
+  .note { margin-top:10px; font-size:12.5px; color:#3C4641; line-height:1.4; }
+  .note b { color:var(--vert-f); }
+  .ex { position:absolute; top:6px; right:10px; font-size:9.5px; background:#FFF4CF; color:#7A5B00; border-radius:6px; padding:1px 6px; font-weight:700; }
+</style><style>
+.onglets { display:flex; gap:4px; background:#fff; border-top:1px solid var(--bord); position:absolute; left:0; right:0; bottom:0; padding:7px 4px 12px; justify-content:space-around; font-size:10px; color:var(--gris); }
+.onglets div { text-align:center; flex:1; position:relative; } .onglets .ic { font-size:17px; display:block; } .onglets .ici { color:var(--vert); font-weight:700; }
+.onglets .nb { position:absolute; top:-4px; right:14px; background:#D93025; color:#fff; border-radius:99px; font-size:9px; padding:0 5px; font-weight:700; }
+.kpis { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.kpi { background:#fff; border:1px solid var(--bord); border-radius:14px; padding:9px 10px; }
+.kpi b { font-size:21px; display:block; } .kpi span { font-size:11px; color:var(--gris); } .kpi em { font-style:normal; font-size:10.5px; color:var(--vert); font-weight:700; }
+.atraiter { background:#fff; border:1px solid var(--bord); border-radius:14px; padding:4px 10px; }
+.at { display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--bord); font-size:12px; }
+.at:last-child { border-bottom:0; }
+.at .pastille { width:8px; height:8px; border-radius:50%; background:#D93025; flex:none; }
+.at .pastille.j { background:var(--jaune); } .at .pastille.v { background:var(--vert); }
+.at .act { margin-left:auto; background:var(--vert); color:#fff; border-radius:8px; padding:4px 8px; font-weight:700; font-size:11px; white-space:nowrap; }
+.at .act.b { background:#fff; color:var(--vert); border:1px solid var(--vert); }
+.titre-s { font-size:13px; font-weight:700; margin-top:2px; display:flex; justify-content:space-between; } .titre-s a { color:var(--vert); font-weight:600; font-size:12px; }
+.carte-live { height:92px; border-radius:14px; border:1px solid var(--bord); background:repeating-linear-gradient(45deg,#E7EFE9 0 10px,#EFF4F0 10px 20px); position:relative; }
+.carte-live span { position:absolute; width:22px; height:22px; border-radius:50%; background:var(--vert); color:#fff; font-size:9px; font-weight:700; display:grid; place-items:center; border:2px solid #fff; }
+.filtres { display:flex; gap:5px; flex-wrap:nowrap; overflow:hidden; }
+.dem { background:#fff; border:1px solid var(--bord); border-radius:14px; padding:9px 10px; display:flex; flex-direction:column; gap:4px; font-size:12px; }
+.dem .h { display:flex; justify-content:space-between; align-items:center; }
+.statut { border-radius:6px; padding:1px 7px; font-size:10.5px; font-weight:700; }
+.s-rouge { background:#FDE7E5; color:#B3261E; } .s-jaune { background:#FFF4CF; color:#7A5B00; } .s-vert { background:var(--vert-c); color:var(--vert-f); } .s-bleu { background:#E3EEFD; color:#1A56B8; }
+.fiche-h { display:flex; gap:10px; align-items:center; }
+.docs { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.doc { height:58px; border-radius:10px; background:#EEE9DD; display:grid; place-items:center; font-size:11px; color:var(--gris); }
+.chk { font-size:12px; display:flex; gap:6px; align-items:center; }
+.avant { background:#fff; border-radius:18px; padding:14px; border:1px solid var(--bord); font-size:13px; line-height:1.5; width:280px; }
+.avant h3 { font-size:15px; margin-bottom:6px; color:#B3261E; }
+.avant h3.ok { color:var(--vert-f); }
+.avant li { margin-left:16px; }
+</style></head><body><h1 class="titre">Administration : proposition plus simple</h1><p class="chapo">Maquette. Noms et chiffres d'exemple. Couleurs Yawilink conservées.</p>
+<div class="rang"><div class="bloc"><div class="etape"><b>1</b> Aujourd'hui</div><div class="tel"><span class="ex">exemple</span><div class="haut"><div class="logo"><i></i>Bonjour Djibril</div><div class="pp">DB</div></div><div class="corps" style="gap:9px">
+<div class="kpis"><div class="kpi"><b>12</b><span>Demandes aujourd'hui</span> <em>+4</em></div><div class="kpi"><b>5</b><span>Missions en cours</span></div><div class="kpi"><b>8</b><span>Prestataires en ligne</span></div><div class="kpi"><b>214</b><span>Visites du site</span></div></div>
+<div class="titre-s">À traiter maintenant <a>Tout voir</a></div>
+<div class="atraiter">
+<div class="at"><span class="pastille"></span><div><b>Fuite d'eau · Kipé</b><br><span class="meta">Personne n'a accepté depuis 12 min</span></div><span class="act">Attribuer</span></div>
+<div class="at"><span class="pastille j"></span><div><b>Alpha Sow</b> · Électricien<br><span class="meta">Dossier à vérifier</span></div><span class="act b">Vérifier</span></div>
+<div class="at"><span class="pastille j"></span><div><b>Devis 450 000 GNF</b><br><span class="meta">Garage Madina · à valider</span></div><span class="act b">Valider</span></div>
+</div>
+<div class="titre-s">En service maintenant <a>Carte</a></div>
+<div class="carte-live"><span style="left:30px;top:20px">MD</span><span style="left:120px;top:50px">IB</span><span style="left:210px;top:28px;background:var(--jaune);color:var(--encre)">AS</span></div>
+</div><div class="onglets"><div class="ici"><span class="ic">🏠</span>Aujourd'hui</div><div class=""><span class="ic">📥</span>Demandes<span class="nb">3</span></div><div class=""><span class="ic">🛠️</span>Prestataires<span class="nb">2</span></div><div class=""><span class="ic">👥</span>Clients</div><div class=""><span class="ic">📊</span>Chiffres</div></div></div></div><div class="bloc"><div class="etape"><b>2</b> Demandes : une seule liste</div><div class="tel"><span class="ex">exemple</span><div class="haut"><div class="logo">Demandes</div><div class="pp">YA</div></div><div class="corps" style="gap:8px">
+<div class="cherche" style="padding:8px 10px;border-width:1px">🔍 Client, téléphone, quartier…</div>
+<div class="filtres"><span class="puce on">À traiter 3</span><span class="puce">En cours 5</span><span class="puce">Réclamations 1</span><span class="puce">Terminées</span></div>
+<div class="dem"><div class="h"><b>🚰 Fuite d'eau sous l'évier</b><span class="statut s-rouge">Sans réponse</span></div><span class="meta">Mariama · 621 45 67 89 · Kipé · il y a 12 min</span><span class="meta">3 plombiers prévenus · 1 a vu</span><div class="boutons"><div class="btn">📞 Client</div><div class="btn v">Attribuer</div></div></div>
+<div class="dem"><div class="h"><b>⚡ Plus de courant</b><span class="statut s-bleu">En route</span></div><span class="meta">Ousmane · Dixinn · Ibrahima Bah · arrive dans 6 min</span></div>
+<div class="dem"><div class="h"><b>🔧 Voiture ne démarre pas</b><span class="statut s-jaune">Devis à valider</span></div><span class="meta">Kadiatou · Matam · Garage Madina · 450 000 GNF</span></div>
+<div class="dem"><div class="h"><b>❄️ Clim qui coule</b><span class="statut s-vert">Terminée</span></div><span class="meta">Sékou · Ratoma · ★ 5 · facture F-0042</span></div>
+</div><div class="onglets"><div class=""><span class="ic">🏠</span>Aujourd'hui</div><div class="ici"><span class="ic">📥</span>Demandes<span class="nb">3</span></div><div class=""><span class="ic">🛠️</span>Prestataires<span class="nb">2</span></div><div class=""><span class="ic">👥</span>Clients</div><div class=""><span class="ic">📊</span>Chiffres</div></div></div></div><div class="bloc"><div class="etape"><b>3</b> Fiche prestataire</div><div class="tel"><span class="ex">exemple</span><div class="haut"><div class="logo">‹ Alpha Sow</div><div class="pp">YA</div></div><div class="corps" style="gap:9px">
+<div class="fiche-h"><div class="av" style="width:52px;height:52px">AS</div><div><b style="font-size:15px">Alpha Sow</b><div class="meta">Électricien · Ratoma · inscrit hier</div><span class="statut s-jaune">À vérifier</span></div></div>
+<div class="titre-s">Pièce d'identité et photos</div>
+<div class="docs"><div class="doc">Carte d'identité</div><div class="doc">Photo de profil</div><div class="doc">Réalisation 1</div><div class="doc">Réalisation 2</div></div>
+<div class="titre-s">Vérifications</div>
+<div class="chk">☑ Identité vérifiée</div><div class="chk">☐ Compétences vérifiées</div><div class="chk">☐ Badge bleu « Certifié »</div>
+<div class="meta">📞 +224 622 11 22 33 · WhatsApp</div>
+</div><div class="bas"><div class="btn">Refuser</div><div class="btn v" style="flex:2">Valider le profil</div></div></div></div><div class="bloc"><div class="etape"><b>?</b> Ce qui change</div><div class="avant"><h3>Aujourd'hui</h3><ul><li>9 rubriques dans le menu</li><li>« Missions en cours », « Demandes », « Anciennes demandes » et « Réclamations » séparées alors que c'est la même chose</li><li>« Carte » à part</li><li>9 gros boutons en bas qui répètent le menu</li></ul><h3 class="ok" style="margin-top:10px">Proposé</h3><ul><li><b>5 onglets</b> en bas, comme une appli de téléphone</li><li><b>Aujourd'hui</b> : 4 chiffres, ce qu'il faut faire tout de suite (avec le bouton d'action), la carte en direct</li><li><b>Demandes</b> : une seule liste, avec des filtres (à traiter, en cours, réclamations, terminées)</li><li><b>Fiche</b> : tout sur un écran, le bouton d'action collé en bas</li></ul></div></div></div></body></html>
