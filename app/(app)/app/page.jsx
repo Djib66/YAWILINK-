@@ -1,9 +1,8 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CATEGORIES, METIERS } from '@/lib/metiers';
-import { lienAppel } from '@/lib/config';
-import { ChevronRight, PhoneCall, Store } from 'lucide-react';
+import { ChevronDown, Search } from 'lucide-react';
 import IconeMetier from '@/components/IconeMetier';
 import { T, useT } from '@/lib/affichage';
 
@@ -11,65 +10,79 @@ function sansAccents(t) {
   return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
+// Les métiers les plus demandés, en grosses tuiles sur l'accueil
+const POPULAIRES = ['plomberie', 'electricite', 'mecanique', 'climatisation', 'coiffure', 'menage', 'demenagement', 'telephone'];
+
+function Tuile({ m }) {
+  return (
+    <Link href={`/service/${m.slug}`} className="tuile-metier">
+      <IconeMetier slug={m.slug} taille={46} />
+      <span><T>{m.nom}</T></span>
+    </Link>
+  );
+}
+
+// Accueil de l'application : une seule question, puis le métier → la page « Trouver maintenant »
 export default function Accueil() {
   const t = useT();
   const [recherche, setRecherche] = useState('');
+  const [tout, setTout] = useState(false);
+
+  // Recherche venue de la page d'accueil du site (?q=…)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('q');
+    if (q) setRecherche(q);
+  }, []);
+
   const q = sansAccents(recherche.trim());
-  const filtres = q ? METIERS.filter((m) => sansAccents(m.nom).includes(q) || m.exemples.some((e) => sansAccents(e).includes(q))) : METIERS;
+  const trouves = q ? METIERS.filter((m) => sansAccents(m.nom).includes(q) || m.exemples.some((e) => sansAccents(e).includes(q))) : [];
+  const populaires = POPULAIRES.map((s) => METIERS.find((m) => m.slug === s)).filter(Boolean);
 
   return (
     <>
-      <a href={lienAppel()} className="bandeau-appel">
-        <span className="titre-icone" style={{ color: '#fff' }}><PhoneCall size={18} style={{ color: '#fff' }} /> <T>Besoin d'aide tout de suite ?</T></span>
-        <b><T>Appelez-nous 24h/24</T></b>
-      </a>
+      <h1 style={{ fontSize: 28 }}><T>Que cherchez-vous ?</T></h1>
 
-      <div className="pile" style={{ gap: 6 }}>
-        <h1><T>De quoi avez-vous besoin ?</T></h1>
-        <p className="sous"><T>Choisissez un métier. On vous envoie le professionnel le plus proche.</T></p>
-      </div>
+      <label className="recherche-app">
+        <Search size={20} aria-hidden />
+        <input
+          type="search"
+          placeholder={t('Plombier, coiffure, fuite d\'eau…')}
+          value={recherche}
+          onChange={(e) => setRecherche(e.target.value)}
+          aria-label={t('Que cherchez-vous ?')}
+        />
+      </label>
 
-      <Link href="/prestataires" className="carte carte-lien" style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 }}>
-        <span className="ico-metier" style={{ width: 46, height: 46, borderRadius: 14, background: 'var(--vert-clair)', color: 'var(--vert)' }}><Store size={22} /></span>
-        <span className="pile" style={{ gap: 2, flex: 1 }}>
-          <b style={{ fontSize: 15.5 }}><T>Choisir moi-même mon prestataire</T></b>
-          <span className="petit"><T>Profils vérifiés, prix, réalisations et avis</T></span>
-        </span>
-        <ChevronRight size={20} style={{ color: 'var(--gris)' }} />
-      </Link>
+      {q ? (
+        trouves.length > 0
+          ? <div className="grille-metiers">{trouves.map((m) => <Tuile key={m.slug} m={m} />)}</div>
+          : <p className="vide"><T>Aucun métier trouvé.</T> <Link href="/prestataires"><T>Voir tous les prestataires</T></Link></p>
+      ) : (
+        <>
+          <div className="grille-metiers">{populaires.map((m) => <Tuile key={m.slug} m={m} />)}
+            {!tout && (
+              <button className="tuile-metier tuile-tout" onClick={() => setTout(true)}>
+                <span className="tuile-tout-ico"><ChevronDown size={26} /></span>
+                <span><T>Tout voir</T></span>
+              </button>
+            )}
+          </div>
 
-      <input
-        type="search"
-        placeholder={t("Mécanicien, fuite d'eau, pneu…")}
-        value={recherche}
-        onChange={(e) => setRecherche(e.target.value)}
-        aria-label={t("Chercher un métier")}
-      />
-
-      {filtres.length === 0 && (
-        <p className="vide"><T>Aucun métier trouvé.</T> <a href={lienAppel()}><T>Appelez-nous</T></a><T>, on trouve pour vous.</T></p>
+          {tout && CATEGORIES.map((c) => {
+            const liste = METIERS.filter((m) => m.categorie === c.id && !POPULAIRES.includes(m.slug));
+            if (!liste.length) return null;
+            return (
+              <section key={c.id} className="pile">
+                <h2 className="titre-categorie"><T>{c.nom}</T></h2>
+                <div className="grille-metiers">{liste.map((m) => <Tuile key={m.slug} m={m} />)}</div>
+              </section>
+            );
+          })}
+        </>
       )}
 
-      {CATEGORIES.map((c) => {
-        const liste = filtres.filter((m) => m.categorie === c.id);
-        if (!liste.length) return null;
-        return (
-          <section key={c.id} className="pile">
-            <h2 className="titre-categorie"><T>{c.nom}</T></h2>
-            <div className="grille-metiers">
-              {liste.map((m) => (
-                <Link key={m.slug} href={`/service/${m.slug}`} className="tuile-metier">
-                  <IconeMetier slug={m.slug} taille={46} />
-                  <span><T>{m.nom}</T></span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        );
-      })}
-
       <p className="petit" style={{ marginTop: 'auto', textAlign: 'center', fontSize: 14 }}>
-        <T>Vous êtes un professionnel ?</T> <Link href="/connexion?type=prestataire" style={{ fontWeight: 600 }}><T>Rejoignez Yawilink</T></Link>
+        <T>Vous proposez un service ?</T> <Link href="/connexion?mode=inscription&type=prestataire" style={{ fontWeight: 600 }}><T>Rejoignez Yawilink</T></Link>
       </p>
     </>
   );

@@ -9,6 +9,7 @@ import { ETAPES, gnf } from '@/lib/mission';
 import { BadgeCheck, ChevronRight, Star, Store } from 'lucide-react';
 import IconeMetier from '@/components/IconeMetier';
 import ActiverNotifications from '@/components/ActiverNotifications';
+import OffresProches from '@/components/OffresProches';
 
 const STATUTS = {
   en_attente: 'Votre dossier est en cours de vérification. Votre profil sera visible dès sa validation.',
@@ -87,6 +88,7 @@ export default function EspacePro() {
         </span>
         <ChevronRight size={20} />
       </Link>
+      {p.statut === 'valide' && <OffresProches prestataireId={p.id} />}
       <h1 style={{ fontSize: 24 }}>Mes missions</h1>
       <div className="grille3">
         <div className="carte" style={{ gap: 4, padding: 12 }}><b style={{ fontSize: 20 }}>{nb((x) => x.etape === 'a_accepter')}</b><span className="petit" style={{ fontSize: 12 }}>À accepter</span></div>

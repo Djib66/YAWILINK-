@@ -3,14 +3,15 @@ import { useParametre } from '@/lib/parametre';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { supabase } from '@/lib/supabase';
+import { supabase, initiales } from '@/lib/supabase';
 import { trouverMetier } from '@/lib/metiers';
-import { TELEPHONE_YAWILINK, lienAppel } from '@/lib/config';
+import { lienAppel } from '@/lib/config';
 import { compresserImage } from '@/lib/images';
-import { garderPosition } from '@/lib/position';
+import { garderPosition, positionGardee, formaterDistance } from '@/lib/position';
+import { presence } from '@/lib/marketplace';
 import { exigerCompte, lireBrouillon } from '@/lib/compte';
 import Retour from '@/components/Retour';
-import { Camera, Check, ChevronRight, LocateFixed, MapPin, MapPinOff, PhoneCall, ShieldCheck, Store, X } from 'lucide-react';
+import { Camera, ChevronRight, LocateFixed, MapPin, MapPinOff, X, Zap } from 'lucide-react';
 import IconeMetier from '@/components/IconeMetier';
 import { T, useT } from '@/lib/affichage';
 
@@ -51,37 +52,59 @@ export default function Service() {
 }
 
 function Choix({ metier, onEcrire }) {
+  const t = useT();
+  const [liste, setListe] = useState(null);
+
+  useEffect(() => {
+    const moi = positionGardee();
+    supabase.rpc('marketplace', { p_metier: metier.slug, p_lat: moi?.lat ?? null, p_lng: moi?.lng ?? null, p_commune: null, p_recherche: null })
+      .then(({ data }) => setListe(data || []));
+  }, [metier.slug]);
+
+  const reels = (liste || []).filter((p) => !p.demo);
+  const affiches = (reels.length ? reels : liste || []).slice(0, 12);
+
   return (
     <>
-      <p className="sous"><T>Comment voulez-vous nous expliquer votre besoin ?</T></p>
-
-      {/* Option 1 : appel direct (recommandée) */}
-      <a href={lienAppel()} className="option option-appel">
-        <span className="option-badge"><T>Recommandé · le plus rapide</T></span>
-        <span className="option-icone" aria-hidden><PhoneCall size={24} /></span>
-        <span className="option-titre"><T>Appeler maintenant</T></span>
-        <span className="option-texte">Un conseiller Yawilink vous répond 24h/24 et vous envoie le {metier.nom.toLowerCase()} le plus proche.</span>
-        <span className="option-numero">{TELEPHONE_YAWILINK}</span>
-      </a>
-
-      {/* Option 2 : message + photo */}
-      <button className="option option-ecrire" onClick={onEcrire}>
-        <span className="option-icone" aria-hidden><Camera size={24} /></span>
-        <span className="option-titre"><T>Écrire et envoyer une photo</T></span>
-        <span className="option-texte"><T>Décrivez le problème, ajoutez une photo. Suivez ensuite chaque étape ici, dans l'application.</T></span>
+      {/* 1. Le plus rapide : on prévient les prestataires disponibles autour (comme un VTC) */}
+      <button className="appel-vtc" onClick={onEcrire}>
+        <span className="appel-vtc-titre"><Zap size={20} /> {t('Trouver un {metier} maintenant', { metier: metier.nom.toLowerCase() })}</span>
+        <span className="appel-vtc-texte"><T>Décrivez votre besoin en une phrase : le plus proche disponible accepte et arrive.</T></span>
       </button>
 
-      {/* Option 3 : choisir soi-même sur la marketplace */}
-      <Link href={`/prestataires?metier=${metier.slug}`} className="option option-ecrire" style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <span className="option-icone" aria-hidden style={{ margin: 0 }}><Store size={24} /></span>
-        <span className="pile" style={{ gap: 2, flex: 1 }}>
-          <span className="option-titre" style={{ fontSize: 17 }}>Voir les {metier.nom.toLowerCase()}s</span>
-          <span className="option-texte"><T>Comparez les profils, les prix et les réalisations, puis choisissez.</T></span>
-        </span>
-        <ChevronRight size={20} />
-      </Link>
+      {/* 2. Ou choisir soi-même */}
+      <p className="separateur"><span><T>ou choisissez vous-même</T></span></p>
+      {liste === null && <p className="vide"><T>Chargement…</T></p>}
+      {liste !== null && affiches.length === 0 && (
+        <p className="vide">{t('Aucun {metier} inscrit pour le moment. Utilisez le bouton jaune : l\'équipe Yawilink vous trouve quelqu\'un.', { metier: metier.nom.toLowerCase() })}</p>
+      )}
+      <div className="pile" style={{ gap: 10 }}>
+        {affiches.map((p) => {
+          const info = presence(p.derniere_activite);
+          return (
+            <Link key={p.id} href={`/p/${p.id}`} className="carte presta-ligne">
+              <span className="presta-photo">
+                {p.photo_url ? <img src={p.photo_url} alt="" /> : initiales(p.nom)}
+                {info.enLigne && p.disponible && <i className="point-en-ligne" aria-label={t('En ligne')} />}
+              </span>
+              <span className="pile" style={{ gap: 2, flex: 1, minWidth: 0 }}>
+                <b className="presta-nom">{p.nom}</b>
+                <span className="petit">
+                  {[p.nb_avis ? `★ ${Number(p.note_moyenne).toFixed(1)} (${p.nb_avis})` : t('Nouveau'),
+                    p.distance_km != null ? formaterDistance(p.distance_km) : null,
+                    t(info.cle, info.v)].filter(Boolean).join(' · ')}
+                </span>
+                <span className="presta-prix">{p.prix_min ? t('À partir de {prix}', { prix: `${Math.round(p.prix_min).toLocaleString('fr-FR')} GNF` }) : t('Sur devis')}</span>
+                {p.demo && <span className="badge-exemple"><T>Profil exemple</T></span>}
+              </span>
+              <ChevronRight size={20} style={{ color: 'var(--gris)', flex: 'none' }} />
+            </Link>
+          );
+        })}
+      </div>
+      {affiches.length > 0 && <Link className="lien-btn" style={{ alignSelf: 'center' }} href={`/prestataires?metier=${metier.slug}`}>{t('Voir tous les {metier}s sur la carte', { metier: metier.nom.toLowerCase() })}</Link>}
 
-      <div className="info ligne" style={{ flexWrap: 'wrap', gap: '6px 14px' }}><span className="titre-icone"><ShieldCheck size={17} /> <T>Professionnels vérifiés</T></span><span className="titre-icone"><Check size={17} /> <T>Suivi dans votre compte</T></span></div>
+      <a href={lienAppel()} className="petit" style={{ textAlign: 'center' }}><T>Besoin d'aide ? Appelez Yawilink</T></a>
     </>
   );
 }
@@ -116,11 +139,16 @@ function Formulaire({ metier }) {
   // La position est demandée dès l'ouverture du formulaire
   useEffect(localiser, []);
 
-  // Demande commencée avant la connexion : on la retrouve
+  // Demande commencée avant la connexion : on la retrouve. Sinon : nom et numéro du profil.
   useEffect(() => {
     const b = lireBrouillon();
-    if (!b) return;
-    setDescription(b.description || ''); setTelephone(b.telephone || ''); setNom(b.nom || ''); setRepere(b.repere || '');
+    if (b) { setDescription(b.description || ''); setTelephone(b.telephone || ''); setNom(b.nom || ''); setRepere(b.repere || ''); return; }
+    supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user || data.user.is_anonymous) return;
+      const { data: pr } = await supabase.from('profils').select('nom, telephone').eq('user_id', data.user.id).maybeSingle();
+      if (pr?.telephone) setTelephone((v) => v || pr.telephone);
+      if (pr?.nom) setNom((v) => v || pr.nom);
+    });
   }, []);
 
   // Libère les aperçus des photos quand on quitte la page
@@ -143,7 +171,7 @@ function Formulaire({ metier }) {
   }
 
   function ajouterExemple(ex) {
-    setDescription((d) => (d.trim() ? `${d.trim()}. ${ex}` : ex));
+    setDescription((d) => (!d.trim() ? ex : d.includes(ex) ? d : `${d.trim()}. ${ex}`));
   }
 
   async function envoyer(e) {
@@ -183,7 +211,9 @@ function Formulaire({ metier }) {
         p_photos: chemins,
       });
       if (error) throw new Error(error.message);
-      router.push(`/mes-demandes/${id}`); // suivi en direct de la demande
+      // 3. Comme un VTC : on prévient tout de suite les prestataires disponibles autour
+      await supabase.rpc('diffuser_requete', { p_id: id }); // si la base n'est pas à jour : erreur ignorée, l'équipe s'en occupe
+      router.push(`/mes-demandes/${id}`); // recherche puis suivi en direct
     } catch (err) {
       setErreur(err.message || 'Une erreur est survenue. Réessayez ou appelez-nous.');
     } finally {
@@ -195,18 +225,18 @@ function Formulaire({ metier }) {
     <form className="pile" style={{ gap: 18 }} onSubmit={envoyer}>
       {/* 1. Description */}
       <div className="champ">
-        <label htmlFor="description"><T>1. Quel est le problème ?</T></label>
-        <textarea id="description" rows={4} maxLength={2000} placeholder={t("Ex. : le moteur chauffe et de la fumée sort du capot")} value={description} onChange={(e) => setDescription(e.target.value)} />
+        <label htmlFor="description"><T>Que se passe-t-il ?</T></label>
         <div className="puces">
           {metier.exemples.map((ex) => (
-            <button type="button" key={ex} className="puce" onClick={() => ajouterExemple(ex)}>+ {ex}</button>
+            <button type="button" key={ex} className={`puce ${description.includes(ex) ? 'on' : ''}`} onClick={() => ajouterExemple(ex)}><T>{ex}</T></button>
           ))}
         </div>
+        <textarea id="description" rows={3} maxLength={2000} placeholder={t('Ou décrivez en quelques mots…')} value={description} onChange={(e) => setDescription(e.target.value)} />
       </div>
 
       {/* 2. Photos */}
       <div className="champ">
-        <label><T>2. Photo du problème</T> <span className="petit" style={{ fontWeight: 400 }}>(facultatif, {MAX_PHOTOS} max)</span></label>
+        <label><T>Photo</T> <span className="petit" style={{ fontWeight: 400 }}>(facultatif, {MAX_PHOTOS} max)</span></label>
         <div className="grille3">
           {photos.map((p, i) => (
             <div key={p.apercu} className="vignette">
@@ -227,7 +257,7 @@ function Formulaire({ metier }) {
 
       {/* 3. Position */}
       <div className="champ">
-        <label><T>3. Où êtes-vous ?</T></label>
+        <label><T>Où êtes-vous ?</T></label>
         <div className={`position position-${position.etat}`}>
           {position.etat === 'attente' && <span className="titre-icone"><LocateFixed size={17} /> <T>Recherche de votre position…</T></span>}
           {position.etat === 'ok' && (
@@ -246,17 +276,16 @@ function Formulaire({ metier }) {
 
       {/* 4. Contact */}
       <div className="champ">
-        <label htmlFor="telephone"><T>4. Votre numéro (si on doit vous appeler)</T></label>
+        <label htmlFor="telephone"><T>Votre numéro</T></label>
         <input id="telephone" type="tel" inputMode="tel" autoComplete="tel" placeholder="6XX XX XX XX" value={telephone} onChange={(e) => setTelephone(e.target.value)} />
         <input type="text" autoComplete="name" placeholder={t("Votre prénom (facultatif)")} value={nom} onChange={(e) => setNom(e.target.value)} />
       </div>
 
       {erreur && <div className="erreur"><T>{erreur}</T></div>}
 
-      <button type="submit" className="btn btn-vert" disabled={envoi}>
-        <T>{envoi ? 'Envoi en cours…' : 'Envoyer ma demande'}</T>
+      <button type="submit" className="btn btn-jaune" disabled={envoi}>
+        {envoi ? t('Envoi en cours…') : t('Trouver un {metier}', { metier: metier.nom.toLowerCase() })}
       </button>
-      <a href={lienAppel()} className="petit" style={{ textAlign: 'center' }}>Pressé ? Appelez-nous : {TELEPHONE_YAWILINK}</a>
     </form>
   );
 }

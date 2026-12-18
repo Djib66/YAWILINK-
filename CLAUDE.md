@@ -28,7 +28,7 @@
 **En ligne** : Netlify, par zip (`scripts/zip-netlify.sh` fabrique
 `yawilink-netlify.zip`, version statique du site). Base Supabase à jour
 jusqu'à la migration 0013 et fonction `envoyer-push` installée (16 déc.).
-Rien à coller pour le moment. Connexions anonymes
+À coller : `supabase/A-COLLER-0014.sql` (parcours comme Uber). Connexions anonymes
 activées, confirmation d'email désactivée.
 
 **Décidé** :
@@ -112,6 +112,14 @@ activées, confirmation d'email désactivée.
   réglage dans « Confidentialité et données ». La base appelle la fonction
   `envoyer-push` à chaque notification ; chaque notification part une fois.
   Sur iPhone : il faut d'abord ajouter Yawilink à l'écran d'accueil.
+- **Parcours « comme Uber »** (18 déc., migration 0014) : le client touche un
+  métier → gros bouton jaune « Trouver un … maintenant » (décrire, photo,
+  position) → la demande part aux prestataires disponibles du métier (25 km,
+  15 max) → le premier qui accepte la prend (« Demandes près de vous » dans
+  l'espace pro) → suivi. En dessous : « ou choisissez vous-même » (liste).
+  Accueil de l'application : « Que cherchez-vous ? » + 8 grosses tuiles.
+  Si personne ne répond, l'équipe Yawilink garde la main comme avant.
+  Ancienne page `/rechercher` redirigée. Maquettes : `docs/maquettes-parcours`.
 
 **En attente d'une décision** :
 - Modèle d'argent : commission sur devis (actuel) ou abonnement des prestataires.

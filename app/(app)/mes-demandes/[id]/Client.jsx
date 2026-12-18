@@ -13,6 +13,7 @@ import FactureCarte from '@/components/FactureCarte';
 import SuiviEtapes from '@/components/SuiviEtapes';
 import Papillon from '@/components/Papillon';
 import Retour from '@/components/Retour';
+import RechercheEnCours from '@/components/RechercheEnCours';
 import { BadgeCheck, Car, MapPin, Printer } from 'lucide-react';
 import IconeMetier from '@/components/IconeMetier';
 import { T, useT } from '@/lib/affichage';
@@ -114,6 +115,9 @@ export default function SuiviDemande() {
 
       {annulee && <div className="erreur">Cette demande a été annulée. Une question ? Appelez Yawilink au {TELEPHONE_YAWILINK}.</div>}
 
+      {/* ---------- Recherche en cours : personne n'a encore accepté ---------- */}
+      {!annulee && !r.prestataire_id && r.statut !== 'terminee' && <RechercheEnCours demande={r} metierNom={m?.nom} onChange={charger} />}
+
       {/* ---------- Le prestataire ---------- */}
       {presta && (
         <section className="carte ligne" style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -200,7 +204,7 @@ export default function SuiviDemande() {
       )}
 
       {/* ---------- Étapes ---------- */}
-      {!annulee && (
+      {!annulee && r.prestataire_id && (
         <section className="carte pas-imprimer">
           <h2><T>Suivi</T></h2>
           <SuiviEtapes mission={r} evenements={evenements} role="client" />

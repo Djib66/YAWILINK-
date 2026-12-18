@@ -41,7 +41,7 @@ export default function Accueil() {
   const chercher = (e) => {
     e.preventDefault();
     const texte = q.trim();
-    router.push(texte ? `/prestataires?q=${encodeURIComponent(texte)}` : '/prestataires');
+    router.push(texte ? `/app?q=${encodeURIComponent(texte)}` : '/app');
   };
 
   const enLigne = (profils || []).filter((p) => p.en_ligne).length;
