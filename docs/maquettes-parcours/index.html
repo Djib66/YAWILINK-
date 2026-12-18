@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Yawilink · Nouveau parcours client (maquette)</title>
+<style>
+  :root { --vert:#00875A; --vert-f:#00573A; --vert-c:#E3F4EC; --jaune:#F5B700; --fond:#F7F4EC; --encre:#14201B; --gris:#6B746F; --bord:#E6E0D2; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"IBM Plex Sans", system-ui, sans-serif; background:#EDE8DC; color:var(--encre); padding:28px; }
+  h1.titre { font-size:26px; margin-bottom:4px; }
+  p.chapo { color:var(--gris); margin-bottom:22px; font-size:15px; }
+  .rang { display:flex; gap:22px; align-items:flex-start; }
+  .bloc { width:300px; }
+  .etape { display:flex; align-items:center; gap:8px; margin-bottom:10px; font-weight:700; font-size:15px; }
+  .etape b { background:var(--jaune); color:var(--encre); width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-size:14px; }
+  .tel { width:300px; height:620px; background:var(--fond); border-radius:30px; border:7px solid #1D2420; overflow:hidden; position:relative; display:flex; flex-direction:column; }
+  .haut { display:flex; align-items:center; justify-content:space-between; padding:12px 14px 8px; }
+  .logo { font-weight:700; font-size:17px; white-space:nowrap; display:flex; align-items:center; gap:6px; }
+  .logo i { width:16px; height:20px; background:var(--jaune); border-radius:50% 50% 50% 0; transform:rotate(-45deg); display:inline-block; }
+  .logo span { color:var(--vert); }
+  .pp { width:26px; height:26px; border-radius:50%; background:var(--vert-c); color:var(--vert-f); font-size:11px; font-weight:700; display:grid; place-items:center; }
+  .corps { padding:4px 14px 14px; flex:1; overflow:hidden; display:flex; flex-direction:column; gap:10px; }
+  h2 { font-size:21px; line-height:1.15; }
+  .cherche { background:#fff; border:2px solid var(--vert); border-radius:14px; padding:11px 12px; color:var(--gris); font-size:13.5px; display:flex; gap:8px; align-items:center; }
+  .grille { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .cat { background:#fff; border:1px solid var(--bord); border-radius:14px; padding:10px 4px; text-align:center; font-size:11.5px; font-weight:600; }
+  .cat .ic { font-size:22px; display:block; margin-bottom:4px; }
+  .aide { background:var(--vert-f); color:#fff; border-radius:14px; padding:11px 12px; font-size:12.5px; display:flex; justify-content:space-between; align-items:center; }
+  .aide b { font-size:13.5px; display:block; }
+  .puces { display:flex; gap:6px; flex-wrap:nowrap; overflow:hidden; }
+  .puce { border:1px solid var(--bord); background:#fff; border-radius:99px; padding:5px 10px; font-size:11.5px; white-space:nowrap; }
+  .puce.on { background:var(--vert); color:#fff; border-color:var(--vert); }
+  .carte { background:#fff; border:1px solid var(--bord); border-radius:16px; padding:11px; display:flex; flex-direction:column; gap:8px; }
+  .ligne { display:flex; gap:10px; align-items:center; }
+  .av { width:44px; height:44px; border-radius:12px; background:var(--vert-c); color:var(--vert-f); font-weight:700; display:grid; place-items:center; flex:none; position:relative; }
+  .av .on { position:absolute; right:-2px; bottom:-2px; width:12px; height:12px; border-radius:50%; background:#1DB954; border:2px solid #fff; }
+  .nom { font-weight:700; font-size:14px; }
+  .bleu { color:#1877F2; }
+  .meta { color:var(--gris); font-size:11.5px; }
+  .prix { font-weight:700; color:var(--vert-f); font-size:13px; }
+  .boutons { display:flex; gap:6px; }
+  .btn { flex:1; white-space:nowrap; border-radius:11px; padding:8px 4px; font-size:12px; font-weight:700; text-align:center; border:1px solid var(--bord); background:#fff; }
+  .btn.v { background:var(--vert); color:#fff; border-color:var(--vert); }
+  .btn.j { background:var(--jaune); border-color:var(--jaune); }
+  .bas { position:absolute; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--bord); padding:10px 12px 14px; display:flex; gap:6px; }
+  .nav { position:absolute; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--bord); display:flex; justify-content:space-around; padding:8px 0 12px; font-size:10.5px; color:var(--gris); }
+  .nav div { text-align:center; } .nav .ic { font-size:17px; display:block; } .nav .ici { color:var(--vert); font-weight:700; }
+  .entete-profil { background:linear-gradient(135deg,var(--vert-f),var(--vert)); color:#fff; padding:14px; display:flex; gap:12px; align-items:center; }
+  .entete-profil .av { width:58px; height:58px; font-size:20px; border-radius:16px; }
+  .stats { display:flex; gap:6px; }
+  .stat { flex:1; background:#fff; border:1px solid var(--bord); border-radius:12px; padding:7px; text-align:center; font-size:10.5px; color:var(--gris); }
+  .stat b { display:block; color:var(--encre); font-size:14px; }
+  .serv { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--bord); font-size:12.5px; }
+  .serv:last-child { border-bottom:0; }
+  .serv .petitbtn { display:inline-block; margin-top:3px; border:1px solid var(--vert); color:var(--vert); border-radius:9px; padding:4px 9px; font-weight:700; font-size:11.5px; }
+  .tl { display:flex; flex-direction:column; gap:0; }
+  .pas { display:flex; gap:10px; font-size:12.5px; padding-bottom:10px; position:relative; }
+  .pas .rond { width:20px; height:20px; border-radius:50%; background:var(--vert); color:#fff; display:grid; place-items:center; font-size:11px; flex:none; z-index:1; }
+  .pas.gris .rond { background:var(--bord); color:var(--gris); }
+  .pas.ici .rond { background:var(--jaune); color:var(--encre); }
+  .pas:not(:last-child)::before { content:""; position:absolute; left:9px; top:20px; bottom:0; width:2px; background:var(--bord); }
+  .mini-carte { height:96px; border-radius:12px; background:repeating-linear-gradient(45deg,#E7EFE9 0 10px,#EFF4F0 10px 20px); position:relative; border:1px solid var(--bord); }
+  .mini-carte .p1, .mini-carte .p2 { position:absolute; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-size:10px; font-weight:700; color:#fff; }
+  .mini-carte .p1 { left:22px; top:52px; background:var(--vert); }
+  .mini-carte .p2 { right:30px; top:16px; background:var(--jaune); color:var(--encre); }
+  .mini-carte svg { position:absolute; inset:0; }
+  .code { background:#fff; border:2px dashed var(--jaune); border-radius:14px; padding:8px; text-align:center; font-size:11.5px; color:var(--gris); }
+  .code b { display:block; font-size:24px; letter-spacing:8px; color:var(--encre); }
+  .bulle { max-width:78%; padding:8px 10px; border-radius:14px; font-size:12.5px; line-height:1.35; }
+  .bulle.eux { background:#fff; border:1px solid var(--bord); align-self:flex-start; border-bottom-left-radius:4px; }
+  .bulle.moi { background:var(--vert); color:#fff; align-self:flex-end; border-bottom-right-radius:4px; }
+  .bulle small { display:block; font-size:10px; opacity:.75; text-align:right; margin-top:2px; }
+  .saisie { position:absolute; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--bord); padding:10px 12px 14px; display:flex; gap:8px; align-items:center; }
+  .saisie div { flex:1; background:var(--fond); border-radius:99px; padding:9px 12px; font-size:12.5px; color:var(--gris); }
+  .saisie span { width:36px; height:36px; border-radius:50%; background:var(--vert); color:#fff; display:grid; place-items:center; }
+  .note { margin-top:10px; font-size:12.5px; color:#3C4641; line-height:1.4; }
+  .note b { color:var(--vert-f); }
+  .ex { position:absolute; top:6px; right:10px; font-size:9.5px; background:#FFF4CF; color:#7A5B00; border-radius:6px; padding:1px 6px; font-weight:700; }
+</style>
+</head>
+<body>
+<h1 class="titre">Nouveau parcours client : 5 écrans, 3 gestes pour trouver et contacter</h1>
+<p class="chapo">Maquette. Les noms et les prix sont des exemples. Couleurs Yawilink conservées (vert et jaune).</p>
+
+<div class="rang">
+
+  <!-- 1. ACCUEIL -->
+  <div class="bloc">
+    <div class="etape"><b>1</b> Accueil : je choisis</div>
+    <div class="tel"><span class="ex">exemple</span>
+      <div class="haut"><div class="logo"><i></i>yawi<span style="margin-left:-6px">link</span></div><div class="pp">☰</div></div>
+      <div class="corps">
+        <h2>Que cherchez-vous&nbsp;?</h2>
+        <div class="cherche">🔍 Plombier, coiffure, fuite d'eau…</div>
+        <div class="grille">
+          <div class="cat"><span class="ic">🚰</span>Plombier</div>
+          <div class="cat"><span class="ic">⚡</span>Électricien</div>
+          <div class="cat"><span class="ic">🔧</span>Mécanicien</div>
+          <div class="cat"><span class="ic">❄️</span>Clim</div>
+          <div class="cat"><span class="ic">✂️</span>Coiffure</div>
+          <div class="cat"><span class="ic">🧹</span>Ménage</div>
+          <div class="cat"><span class="ic">🚚</span>Transport</div>
+          <div class="cat"><span class="ic">📱</span>Téléphone</div>
+          <div class="cat"><span class="ic">➕</span>Tout voir</div>
+        </div>
+        <div class="aide"><div><b>Vous ne savez pas qui choisir&nbsp;?</b>Décrivez votre besoin, Yawilink trouve pour vous.</div><span>›</span></div>
+      </div>
+      <div class="nav"><div class="ici"><span class="ic">🏠</span>Accueil</div><div><span class="ic">🔍</span>Chercher</div><div><span class="ic">💬</span>Messages</div><div><span class="ic">📋</span>Mes demandes</div></div>
+    </div>
+    <p class="note">Une seule question, des <b>grosses tuiles</b>. Plus de pages en double (« Rechercher », « Trouvez un artisan… », métiers…).</p>
+  </div>
+
+  <!-- 2. RESULTATS -->
+  <div class="bloc">
+    <div class="etape"><b>2</b> Résultats : je compare</div>
+    <div class="tel"><span class="ex">exemple</span>
+      <div class="haut"><div class="logo">‹ Plombiers</div><div class="pp">🗺️</div></div>
+      <div class="corps">
+        <div class="puces"><span class="puce on">Plus proches</span><span class="puce">En ligne</span><span class="puce">Mieux notés</span><span class="puce">Prix</span></div>
+        <div class="carte">
+          <div class="ligne"><div class="av">MD<span class="on"></span></div><div style="flex:1"><div class="nom">Mamadou Diallo <span class="bleu">✔</span></div><div class="meta">★ 4,8 (12 avis) · 1,2 km · en ligne</div><div class="prix">À partir de 50 000 GNF</div></div></div>
+          <div class="boutons"><div class="btn">📞 Appeler</div><div class="btn">💬 Écrire</div><div class="btn v">Voir</div></div>
+        </div>
+        <div class="carte">
+          <div class="ligne"><div class="av">AS</div><div style="flex:1"><div class="nom">Alpha Sow</div><div class="meta">★ 4,5 (7 avis) · 3,4 km · actif il y a 1 h</div><div class="prix">Sur devis</div></div></div>
+          <div class="boutons"><div class="btn">📞 Appeler</div><div class="btn">💬 Écrire</div><div class="btn v">Voir</div></div>
+        </div>
+        <div class="carte">
+          <div class="ligne"><div class="av">IB<span class="on"></span></div><div style="flex:1"><div class="nom">Ibrahima Bah</div><div class="meta">Nouveau · 5,0 km · en ligne</div><div class="prix">À partir de 40 000 GNF</div></div></div>
+          <div class="boutons"><div class="btn">📞 Appeler</div><div class="btn">💬 Écrire</div><div class="btn v">Voir</div></div>
+        </div>
+      </div>
+      <div class="nav"><div><span class="ic">🏠</span>Accueil</div><div class="ici"><span class="ic">🔍</span>Chercher</div><div><span class="ic">💬</span>Messages</div><div><span class="ic">📋</span>Mes demandes</div></div>
+    </div>
+    <p class="note">Sur chaque carte : <b>note, distance, prix</b> et les boutons <b>Appeler / Écrire</b> tout de suite, sans ouvrir le profil.</p>
+  </div>
+
+  <!-- 3. PROFIL -->
+  <div class="bloc">
+    <div class="etape"><b>3</b> Profil : je contacte</div>
+    <div class="tel"><span class="ex">exemple</span>
+      <div class="entete-profil"><div class="av">MD</div><div><div style="font-weight:700;font-size:16px">Mamadou Diallo <span style="color:#9fd0ff">✔</span></div><div style="font-size:12px;opacity:.9">Plombier · Ratoma · ● en ligne</div></div></div>
+      <div class="corps" style="padding-top:10px">
+        <div class="stats"><div class="stat"><b>★ 4,8</b>12 avis</div><div class="stat"><b>37</b>missions</div><div class="stat"><b>6 ans</b>d'expérience</div></div>
+        <div class="carte" style="gap:0">
+          <div class="nom" style="margin-bottom:2px">Ses services</div>
+          <div class="serv"><div>Réparer une fuite<div class="meta">≈ 1 h</div></div><div style="text-align:right"><div class="prix">50 000 GNF</div><span class="petitbtn">Choisir</span></div></div>
+          <div class="serv"><div>Déboucher WC / évier<div class="meta">≈ 1 h</div></div><div style="text-align:right"><div class="prix">75 000 GNF</div><span class="petitbtn">Choisir</span></div></div>
+          <div class="serv"><div>Installer un chauffe-eau</div><div style="text-align:right"><div class="prix">Sur devis</div><span class="petitbtn">Choisir</span></div></div>
+        </div>
+        <div class="meta">Réalisations (photos) · Avis des clients · Zone : Ratoma, Dixinn</div>
+      </div>
+      <div class="bas"><div class="btn">📞 Appeler</div><div class="btn">💬 Écrire</div><div class="btn j" style="flex:1.4">Demander</div></div>
+    </div>
+    <p class="note">Les 3 boutons restent <b>collés en bas</b>. Un profil sans service affiche les <b>services courants du métier</b> « sur devis » : plus jamais vide.</p>
+  </div>
+
+  <!-- 4. SUIVI -->
+  <div class="bloc">
+    <div class="etape"><b>4</b> Suivi : je vois où il est</div>
+    <div class="tel"><span class="ex">exemple</span>
+      <div class="haut"><div class="logo">‹ Fuite d'eau</div><div class="pp">MD</div></div>
+      <div class="corps">
+        <div class="tl">
+          <div class="pas"><span class="rond">✓</span><div><b>Demande acceptée</b> par Mamadou</div></div>
+          <div class="pas ici"><span class="rond">2</span><div style="flex:1"><b>En route</b> · 2,1 km · environ 8 min
+            <div class="mini-carte" style="margin-top:6px"><svg><path d="M45 65 C 120 80, 150 30, 240 30" stroke="#00875A" stroke-width="3" fill="none" stroke-dasharray="6 5"/></svg><span class="p1">MD</span><span class="p2">Moi</span></div></div></div>
+          <div class="pas gris"><span class="rond">3</span><div><b>Arrivé</b> : donnez votre code</div></div>
+          <div class="pas gris"><span class="rond">4</span><div><b>Devis</b> puis travaux</div></div>
+        </div>
+        <div class="code">Code de service<b>4 8 2 7</b></div>
+      </div>
+      <div class="bas"><div class="btn">📞 Appeler</div><div class="btn v">💬 Écrire</div></div>
+    </div>
+    <p class="note">Une <b>seule ligne de temps</b> claire, la carte au bon moment, le code bien visible. Appeler / Écrire toujours là.</p>
+  </div>
+
+  <!-- 5. MESSAGES -->
+  <div class="bloc">
+    <div class="etape"><b>5</b> Messages : je discute</div>
+    <div class="tel"><span class="ex">exemple</span>
+      <div class="haut"><div class="logo" style="gap:8px">‹ <span class="av" style="width:30px;height:30px;font-size:11px;border-radius:50%;color:var(--vert-f)">MD</span><span style="color:var(--encre);font-size:14px">Mamadou<br><small style="color:#1DB954;font-weight:600;font-size:10.5px">● en ligne</small></span></div><div class="pp">📞</div></div>
+      <div class="corps" style="gap:8px;background:#F1EDE3;padding-top:12px">
+        <div class="bulle moi">Bonjour, j'ai une fuite sous l'évier. Vous pouvez passer aujourd'hui ?<small>10:02 ✓✓ lu</small></div>
+        <div class="bulle eux">Bonjour ! Oui, vers 14 h. Envoyez-moi une photo svp.<small>10:04</small></div>
+        <div class="bulle moi">📷 Photo<small>10:05 ✓✓ lu</small></div>
+        <div class="bulle eux">C'est le joint. Environ 50 000 GNF. Je fais la demande ?<small>10:07</small></div>
+        <div class="carte" style="align-self:center;padding:8px 10px;font-size:12px;text-align:center">Mamadou propose une intervention<div class="boutons" style="margin-top:6px"><div class="btn v">Accepter</div><div class="btn">Plus tard</div></div></div>
+      </div>
+      <div class="saisie"><div>Écrire un message…</div><span>➤</span></div>
+    </div>
+    <p class="note">Discussion avant toute demande, <b>en ligne / lu</b>, photos. Le prestataire peut <b>proposer l'intervention</b> dans le fil.</p>
+  </div>
+
+</div>
+</body>
+</html>
