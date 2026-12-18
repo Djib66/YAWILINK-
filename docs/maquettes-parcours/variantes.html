@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Yawilink · Trois modèles de parcours</title><style>
+  :root { --vert:#00875A; --vert-f:#00573A; --vert-c:#E3F4EC; --jaune:#F5B700; --fond:#F7F4EC; --encre:#14201B; --gris:#6B746F; --bord:#E6E0D2; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"IBM Plex Sans", system-ui, sans-serif; background:#EDE8DC; color:var(--encre); padding:28px; }
+  h1.titre { font-size:26px; margin-bottom:4px; }
+  p.chapo { color:var(--gris); margin-bottom:22px; font-size:15px; }
+  .rang { display:flex; gap:22px; align-items:flex-start; }
+  .bloc { width:270px; }
+  .etape { display:flex; align-items:center; gap:8px; margin-bottom:10px; font-weight:700; font-size:15px; }
+  .etape b { background:var(--jaune); color:var(--encre); width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-size:14px; }
+  .tel { width:270px; height:560px; background:var(--fond); border-radius:30px; border:7px solid #1D2420; overflow:hidden; position:relative; display:flex; flex-direction:column; }
+  .haut { display:flex; align-items:center; justify-content:space-between; padding:12px 14px 8px; }
+  .logo { font-weight:700; font-size:17px; white-space:nowrap; display:flex; align-items:center; gap:6px; }
+  .logo i { width:16px; height:20px; background:var(--jaune); border-radius:50% 50% 50% 0; transform:rotate(-45deg); display:inline-block; }
+  .logo span { color:var(--vert); }
+  .pp { width:26px; height:26px; border-radius:50%; background:var(--vert-c); color:var(--vert-f); font-size:11px; font-weight:700; display:grid; place-items:center; }
+  .corps { padding:4px 14px 14px; flex:1; overflow:hidden; display:flex; flex-direction:column; gap:10px; }
+  h2 { font-size:21px; line-height:1.15; }
+  .cherche { background:#fff; border:2px solid var(--vert); border-radius:14px; padding:11px 12px; color:var(--gris); font-size:13.5px; display:flex; gap:8px; align-items:center; }
+  .grille { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .cat { background:#fff; border:1px solid var(--bord); border-radius:14px; padding:10px 4px; text-align:center; font-size:11.5px; font-weight:600; }
+  .cat .ic { font-size:22px; display:block; margin-bottom:4px; }
+  .aide { background:var(--vert-f); color:#fff; border-radius:14px; padding:11px 12px; font-size:12.5px; display:flex; justify-content:space-between; align-items:center; }
+  .aide b { font-size:13.5px; display:block; }
+  .puces { display:flex; gap:6px; flex-wrap:nowrap; overflow:hidden; }
+  .puce { border:1px solid var(--bord); background:#fff; border-radius:99px; padding:5px 10px; font-size:11.5px; white-space:nowrap; }
+  .puce.on { background:var(--vert); color:#fff; border-color:var(--vert); }
+  .carte { background:#fff; border:1px solid var(--bord); border-radius:16px; padding:11px; display:flex; flex-direction:column; gap:8px; }
+  .ligne { display:flex; gap:10px; align-items:center; }
+  .av { width:44px; height:44px; border-radius:12px; background:var(--vert-c); color:var(--vert-f); font-weight:700; display:grid; place-items:center; flex:none; position:relative; }
+  .av .on { position:absolute; right:-2px; bottom:-2px; width:12px; height:12px; border-radius:50%; background:#1DB954; border:2px solid #fff; }
+  .nom { font-weight:700; font-size:14px; }
+  .bleu { color:#1877F2; }
+  .meta { color:var(--gris); font-size:11.5px; }
+  .prix { font-weight:700; color:var(--vert-f); font-size:13px; }
+  .boutons { display:flex; gap:6px; }
+  .btn { flex:1; white-space:nowrap; border-radius:11px; padding:8px 4px; font-size:12px; font-weight:700; text-align:center; border:1px solid var(--bord); background:#fff; }
+  .btn.v { background:var(--vert); color:#fff; border-color:var(--vert); }
+  .btn.j { background:var(--jaune); border-color:var(--jaune); }
+  .bas { position:absolute; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--bord); padding:10px 12px 14px; display:flex; gap:6px; }
+  .nav { position:absolute; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--bord); display:flex; justify-content:space-around; padding:8px 0 12px; font-size:10.5px; color:var(--gris); }
+  .nav div { text-align:center; } .nav .ic { font-size:17px; display:block; } .nav .ici { color:var(--vert); font-weight:700; }
+  .entete-profil { background:linear-gradient(135deg,var(--vert-f),var(--vert)); color:#fff; padding:14px; display:flex; gap:12px; align-items:center; }
+  .entete-profil .av { width:58px; height:58px; font-size:20px; border-radius:16px; }
+  .stats { display:flex; gap:6px; }
+  .stat { flex:1; background:#fff; border:1px solid var(--bord); border-radius:12px; padding:7px; text-align:center; font-size:10.5px; color:var(--gris); }
+  .stat b { display:block; color:var(--encre); font-size:14px; }
+  .serv { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--bord); font-size:12.5px; }
+  .serv:last-child { border-bottom:0; }
+  .serv .petitbtn { display:inline-block; margin-top:3px; border:1px solid var(--vert); color:var(--vert); border-radius:9px; padding:4px 9px; font-weight:700; font-size:11.5px; }
+  .tl { display:flex; flex-direction:column; gap:0; }
+  .pas { display:flex; gap:10px; font-size:12.5px; padding-bottom:10px; position:relative; }
+  .pas .rond { width:20px; height:20px; border-radius:50%; background:var(--vert); color:#fff; display:grid; place-items:center; font-size:11px; flex:none; z-index:1; }
+  .pas.gris .rond { background:var(--bord); color:var(--gris); }
+  .pas.ici .rond { background:var(--jaune); color:var(--encre); }
+  .pas:not(:last-child)::before { content:""; position:absolute; left:9px; top:20px; bottom:0; width:2px; background:var(--bord); }
+  .mini-carte { height:96px; border-radius:12px; background:repeating-linear-gradient(45deg,#E7EFE9 0 10px,#EFF4F0 10px 20px); position:relative; border:1px solid var(--bord); }
+  .mini-carte .p1, .mini-carte .p2 { position:absolute; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-size:10px; font-weight:700; color:#fff; }
+  .mini-carte .p1 { left:22px; top:52px; background:var(--vert); }
+  .mini-carte .p2 { right:30px; top:16px; background:var(--jaune); color:var(--encre); }
+  .mini-carte svg { position:absolute; inset:0; }
+  .code { background:#fff; border:2px dashed var(--jaune); border-radius:14px; padding:8px; text-align:center; font-size:11.5px; color:var(--gris); }
+  .code b { display:block; font-size:24px; letter-spacing:8px; color:var(--encre); }
+  .bulle { max-width:78%; padding:8px 10px; border-radius:14px; font-size:12.5px; line-height:1.35; }
+  .bulle.eux { background:#fff; border:1px solid var(--bord); align-self:flex-start; border-bottom-left-radius:4px; }
+  .bulle.moi { background:var(--vert); color:#fff; align-self:flex-end; border-bottom-right-radius:4px; }
+  .bulle small { display:block; font-size:10px; opacity:.75; text-align:right; margin-top:2px; }
+  .saisie { position:absolute; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--bord); padding:10px 12px 14px; display:flex; gap:8px; align-items:center; }
+  .saisie div { flex:1; background:var(--fond); border-radius:99px; padding:9px 12px; font-size:12.5px; color:var(--gris); }
+  .saisie span { width:36px; height:36px; border-radius:50%; background:var(--vert); color:#fff; display:grid; place-items:center; }
+  .note { margin-top:10px; font-size:12.5px; color:#3C4641; line-height:1.4; }
+  .note b { color:var(--vert-f); }
+  .ex { position:absolute; top:6px; right:10px; font-size:9.5px; background:#FFF4CF; color:#7A5B00; border-radius:6px; padding:1px 6px; font-weight:700; }
+</style><style>
+ .ligne-modele { background:#fff; border-radius:22px; padding:18px 18px 20px; margin-bottom:22px; border:1px solid var(--bord); }
+ .ligne-modele h2 { font-size:22px; margin-bottom:2px; }
+ .ligne-modele .sous { color:var(--gris); font-size:14px; margin-bottom:14px; }
+ .tag { display:inline-block; background:var(--jaune); border-radius:8px; padding:2px 9px; font-size:13px; font-weight:700; margin-right:6px; }
+ .tag.v { background:var(--vert); color:#fff; }
+ .fleche { align-self:center; font-size:26px; color:var(--vert); margin-top:40px; }
+ .champ { background:#fff; border:1px solid var(--bord); border-radius:12px; padding:10px; font-size:12.5px; color:var(--gris); }
+ .gros { background:var(--jaune); border-radius:16px; padding:14px; font-weight:700; font-size:15px; text-align:center; }
+ .gros small { display:block; font-weight:500; font-size:11.5px; margin-top:2px; }
+ .radar { width:150px; height:150px; border-radius:50%; margin:6px auto; background:radial-gradient(circle, var(--vert) 0 14px, rgba(0,135,90,.18) 15px 40px, rgba(0,135,90,.10) 41px 62px, rgba(0,135,90,.05) 63px 75px); display:grid; place-items:center; color:#fff; font-size:18px; }
+ .sep { text-align:center; color:var(--gris); font-size:11.5px; margin:2px 0; }
+ .mini { display:flex; gap:8px; align-items:center; background:#fff; border:1px solid var(--bord); border-radius:12px; padding:8px; font-size:12px; }
+ .mini .av { width:34px; height:34px; font-size:12px; border-radius:10px; }
+ .plus { color:var(--gris); font-size:11px; }
+ .pour { font-size:13px; margin-top:12px; color:#3C4641; display:flex; gap:24px; }
+ .pour div { flex:1; } .pour b { color:var(--vert-f); }
+</style></head><body><h1 class="titre">Trois façons de trouver un prestataire</h1><p class="chapo">Maquette. Les noms et les prix sont des exemples. Couleurs Yawilink conservées.</p>
+<div class="ligne-modele"><h2><span class="tag">A</span>Je choisis mon prestataire</h2><div class="sous">Comme un annuaire : on compare, puis on appelle, on écrit ou on demande.</div>
+<div class="rang"><div class="tel"><span class="ex">exemple</span><div class="haut"><div class="logo"><i></i>yawi<span style="margin-left:-6px">link</span></div><div class="pp">☰</div></div><div class="corps"><h2>Que cherchez-vous&nbsp;?</h2><div class="cherche">🔍 Plombier, coiffure…</div>
+<div class="grille"><div class="cat" style="outline:3px solid var(--jaune)"><span class="ic">🚰</span>Plombier</div><div class="cat"><span class="ic">⚡</span>Électricien</div><div class="cat"><span class="ic">🔧</span>Mécanicien</div><div class="cat"><span class="ic">❄️</span>Clim</div><div class="cat"><span class="ic">✂️</span>Coiffure</div><div class="cat"><span class="ic">🧹</span>Ménage</div><div class="cat"><span class="ic">🚚</span>Transport</div><div class="cat"><span class="ic">📱</span>Téléphone</div><div class="cat"><span class="ic">➕</span>Tout voir</div></div></div><div class="nav"><div class="ici"><span class="ic">🏠</span>Accueil</div><div><span class="ic">🔍</span>Chercher</div><div><span class="ic">💬</span>Messages</div><div><span class="ic">📋</span>Demandes</div></div></div><div class="fleche">→</div><div class="tel"><span class="ex">exemple</span><div class="haut"><div class="logo">‹ Plombiers</div><div class="pp">☰</div></div><div class="corps"><div class="puces"><span class="puce on">Plus proches</span><span class="puce">En ligne</span><span class="puce">Mieux notés</span></div><div class="carte" style="padding:9px;gap:6px"><div class="ligne"><div class="av" style="width:38px;height:38px">MD<span class="on"></span></div><div style="flex:1"><div class="nom" style="font-size:13px">Mamadou Diallo <span class="bleu">✔</span></div><div class="meta">★ 4,8 · 1,2 km · en ligne</div><div class="prix" style="font-size:12px">À partir de 50 000 GNF</div></div></div><div class="boutons"><div class="btn">📞 Appeler</div><div class="btn">💬 Écrire</div><div class="btn v">Voir</div></div></div><div class="carte" style="padding:9px;gap:6px"><div class="ligne"><div class="av" style="width:38px;height:38px">AS</div><div style="flex:1"><div class="nom" style="font-size:13px">Alpha Sow</div><div class="meta">★ 4,5 · 3,4 km</div><div class="prix" style="font-size:12px">Sur devis</div></div></div><div class="boutons"><div class="btn">📞 Appeler</div><div class="btn">💬 Écrire</div><div class="btn v">Voir</div></div></div><div class="carte" style="padding:9px;gap:6px"><div class="ligne"><div class="av" style="width:38px;height:38px">IB<span class="on"></span></div><div style="flex:1"><div class="nom" style="font-size:13px">Ibrahima Bah</div><div class="meta">Nouveau · 5 km · en ligne</div><div class="prix" style="font-size:12px">À partir de 40 000 GNF</div></div></div><div class="boutons"><div class="btn">📞 Appeler</div><div class="btn">💬 Écrire</div><div class="btn v">Voir</div></div></div></div><div class="nav"><div class="ici"><span class="ic">🏠</span>Accueil</div><div><span class="ic">🔍</span>Chercher</div><div><span class="ic">💬</span>Messages</div><div><span class="ic">📋</span>Demandes</div></div></div><div class="fleche">→</div><div class="tel"><span class="ex">exemple</span><div class="entete-profil"><div class="av">MD</div><div><div style="font-weight:700;font-size:15px">Mamadou Diallo <span style="color:#9fd0ff">✔</span></div><div style="font-size:11.5px;opacity:.9">Plombier · Ratoma · ● en ligne</div></div></div><div class="corps" style="padding-top:10px"><div class="stats"><div class="stat"><b>★ 4,8</b>12 avis</div><div class="stat"><b>37</b>missions</div><div class="stat"><b>6 ans</b>métier</div></div><div class="carte" style="gap:0"><div class="nom">Ses services</div><div class="serv"><div>Réparer une fuite</div><div class="prix">50 000 GNF</div></div><div class="serv"><div>Déboucher WC</div><div class="prix">75 000 GNF</div></div><div class="serv"><div>Chauffe-eau</div><div class="prix">Sur devis</div></div></div></div><div class="bas"><div class="btn">📞 Appeler</div><div class="btn">💬 Écrire</div><div class="btn j" style="flex:1.4">Demander</div></div></div></div>
+<div class="pour"><div><b>+</b> Le client voit les prix, les avis et choisit.</div><div><b>−</b> Il faut de vrais profils bien remplis. Plus de gestes.</div></div></div>
+<div class="ligne-modele"><h2><span class="tag v">B</span>On m'envoie quelqu'un (comme Uber)</h2><div class="sous">On décrit en une phrase, le plombier disponible le plus proche accepte et arrive.</div>
+<div class="rang"><div class="tel"><span class="ex">exemple</span><div class="haut"><div class="logo"><i></i>yawi<span style="margin-left:-6px">link</span></div><div class="pp">☰</div></div><div class="corps"><h2>Que cherchez-vous&nbsp;?</h2><div class="cherche">🔍 Plombier, coiffure…</div>
+<div class="grille"><div class="cat" style="outline:3px solid var(--jaune)"><span class="ic">🚰</span>Plombier</div><div class="cat"><span class="ic">⚡</span>Électricien</div><div class="cat"><span class="ic">🔧</span>Mécanicien</div><div class="cat"><span class="ic">❄️</span>Clim</div><div class="cat"><span class="ic">✂️</span>Coiffure</div><div class="cat"><span class="ic">🧹</span>Ménage</div><div class="cat"><span class="ic">🚚</span>Transport</div><div class="cat"><span class="ic">📱</span>Téléphone</div><div class="cat"><span class="ic">➕</span>Tout voir</div></div></div><div class="nav"><div class="ici"><span class="ic">🏠</span>Accueil</div><div><span class="ic">🔍</span>Chercher</div><div><span class="ic">💬</span>Messages</div><div><span class="ic">📋</span>Demandes</div></div></div><div class="fleche">→</div><div class="tel"><span class="ex">exemple</span><div class="haut"><div class="logo">‹ Plombier</div><div class="pp">☰</div></div><div class="corps"><h2 style="font-size:19px">Que se passe-t-il&nbsp;?</h2>
+<div class="puces" style="flex-wrap:wrap"><span class="puce on">Fuite d'eau</span><span class="puce">WC bouché</span><span class="puce">Chauffe-eau</span><span class="puce">Autre</span></div>
+<div class="champ" style="height:62px">Sous l'évier de la cuisine, ça coule depuis ce matin…</div>
+<div class="champ">📷 Ajouter une photo (facultatif)</div>
+<div class="champ">📍 Kipé, Ratoma <span style="float:right;color:var(--vert);font-weight:700">Changer</span></div>
+<div class="champ">🕑 Maintenant <span style="float:right;color:var(--vert);font-weight:700">Plus tard</span></div></div><div class="bas"><div class="btn j" style="padding:12px;font-size:14px">Trouver un plombier</div></div></div><div class="fleche">→</div><div class="tel"><span class="ex">exemple</span><div class="haut"><div class="logo">Recherche…</div><div class="pp">☰</div></div><div class="corps" style="text-align:center"><div class="radar">🚰</div><h2 style="font-size:18px">On prévient les plombiers proches</h2><div class="meta" style="font-size:12.5px">3 plombiers disponibles à moins de 5 km</div>
+<div class="mini"><div class="av">MD</div><div style="flex:1;text-align:left"><b>Mamadou</b> a vu votre demande</div><span>👀</span></div>
+<div class="mini"><div class="av">IB</div><div style="flex:1;text-align:left"><b>Ibrahima</b> prévenu</div><span>⏳</span></div>
+<div class="plus">En moyenne, réponse en quelques minutes</div></div><div class="bas"><div class="btn">Annuler</div></div></div><div class="fleche">→</div><div class="tel"><span class="ex">exemple</span><div class="haut"><div class="logo">‹ Fuite d'eau</div><div class="pp">☰</div></div><div class="corps"><div class="mini" style="border-color:var(--vert)"><div class="av">MD</div><div style="flex:1"><b>Mamadou a accepté</b><div class="meta">★ 4,8 · Plombier vérifié ✔</div></div></div>
+<div class="mini-carte" style="height:150px"><svg><path d="M40 120 C 110 130, 130 40, 220 30" stroke="#00875A" stroke-width="3" fill="none" stroke-dasharray="6 5"/></svg><span class="p1" style="top:105px">MD</span><span class="p2">Moi</span></div>
+<div style="font-weight:700;font-size:16px">Arrive dans 8 min · 2,1 km</div>
+<div class="code">Code de service<b>4 8 2 7</b></div></div><div class="bas"><div class="btn">📞 Appeler</div><div class="btn v">💬 Écrire</div></div></div></div>
+<div class="pour"><div><b>+</b> Le plus simple : 2 gestes, aucune comparaison à faire.</div><div><b>−</b> Il faut assez de prestataires disponibles à toute heure.</div></div></div>
+<div class="ligne-modele"><h2><span class="tag">B</span><span class="tag v">+ A</span>Les deux sur le même écran (recommandé)</h2><div class="sous">Après « Plombier » : le gros bouton jaune pour aller vite, la liste juste en dessous pour choisir.</div>
+<div class="rang"><div class="tel"><span class="ex">exemple</span><div class="haut"><div class="logo"><i></i>yawi<span style="margin-left:-6px">link</span></div><div class="pp">☰</div></div><div class="corps"><h2>Que cherchez-vous&nbsp;?</h2><div class="cherche">🔍 Plombier, coiffure…</div>
+<div class="grille"><div class="cat" style="outline:3px solid var(--jaune)"><span class="ic">🚰</span>Plombier</div><div class="cat"><span class="ic">⚡</span>Électricien</div><div class="cat"><span class="ic">🔧</span>Mécanicien</div><div class="cat"><span class="ic">❄️</span>Clim</div><div class="cat"><span class="ic">✂️</span>Coiffure</div><div class="cat"><span class="ic">🧹</span>Ménage</div><div class="cat"><span class="ic">🚚</span>Transport</div><div class="cat"><span class="ic">📱</span>Téléphone</div><div class="cat"><span class="ic">➕</span>Tout voir</div></div></div><div class="nav"><div class="ici"><span class="ic">🏠</span>Accueil</div><div><span class="ic">🔍</span>Chercher</div><div><span class="ic">💬</span>Messages</div><div><span class="ic">📋</span>Demandes</div></div></div><div class="fleche">→</div><div class="tel"><span class="ex">exemple</span><div class="haut"><div class="logo">‹ Plombier</div><div class="pp">☰</div></div><div class="corps"><div class="gros">⚡ Trouver un plombier maintenant<small>Décrivez en 1 phrase, le plus proche arrive</small></div>
+<div class="sep">— ou choisissez vous-même —</div>
+<div class="puces"><span class="puce on">Plus proches</span><span class="puce">En ligne</span><span class="puce">Mieux notés</span></div><div class="carte" style="padding:9px;gap:6px"><div class="ligne"><div class="av" style="width:38px;height:38px">MD<span class="on"></span></div><div style="flex:1"><div class="nom" style="font-size:13px">Mamadou Diallo <span class="bleu">✔</span></div><div class="meta">★ 4,8 · 1,2 km · en ligne</div><div class="prix" style="font-size:12px">À partir de 50 000 GNF</div></div></div><div class="boutons"><div class="btn">📞 Appeler</div><div class="btn">💬 Écrire</div><div class="btn v">Voir</div></div></div><div class="carte" style="padding:9px;gap:6px"><div class="ligne"><div class="av" style="width:38px;height:38px">AS</div><div style="flex:1"><div class="nom" style="font-size:13px">Alpha Sow</div><div class="meta">★ 4,5 · 3,4 km</div><div class="prix" style="font-size:12px">Sur devis</div></div></div><div class="boutons"><div class="btn">📞 Appeler</div><div class="btn">💬 Écrire</div><div class="btn v">Voir</div></div></div></div><div class="nav"><div class="ici"><span class="ic">🏠</span>Accueil</div><div><span class="ic">🔍</span>Chercher</div><div><span class="ic">💬</span>Messages</div><div><span class="ic">📋</span>Demandes</div></div></div><div class="fleche">→</div><div style="display:flex;flex-direction:column;gap:10px;align-self:center;font-size:14px;max-width:300px"><div class="carte"><b>Bouton jaune</b> → parcours B (décrire → recherche → il arrive)</div><div class="carte"><b>Un nom dans la liste</b> → parcours A (profil → Appeler · Écrire · Demander)</div><div class="carte"><b>Personne de disponible ?</b> → « Yawilink vous rappelle » en petit</div></div></div>
+<div class="pour"><div><b>+</b> Simple pour ceux qui sont pressés, du choix pour les autres.</div><div><b>+</b> Marche même avec peu de prestataires au début.</div></div></div></body></html>
